@@ -23396,7 +23396,6 @@
   "6b18146e27a119e8": "Seuls ses projets et conversations parviennent à votre téléphone et à vos autres appareils distants. L’accès réseau et Tailscale ne s’appliquent qu’à ce profil ; les autres restent sur cet ordinateur.",
   "34cc2fff2d158e83": "Impossible de changer le profil T3 Mobile",
   "0961de391fd4ee95": "Ce que partagent les profils",
-  "70c29ead447dfc66": "Le profil par défaut ne peut pas être supprimé.",
   "7810310b03ef1a25": "Passez à un autre profil pour supprimer celui-ci.",
   "a97d2b96948c9e29": "Choisissez d’abord un autre profil pour T3 Mobile.",
   "6beaf84627a9c03e": "Fermez la fenêtre de ce profil pour le supprimer.",
@@ -23437,7 +23436,6 @@
     ],
     " Changer de profil ferme cette fenêtre et les arrête."
   ],
-  "72ffe5fca2e81e2c": "Changer de profil",
   "6129659dafc73330": "Affiché dans T3 Mobile",
   "e69c36995d0f19d0": "Cette fenêtre",
   "065e9831eece5fa7": "Ouvert dans une autre fenêtre",
@@ -23705,5 +23703,93 @@
   "2c3e0ec0fbb00819": "Copier le SHA du commit",
   "a045b52b2f442f74": "SHA du commit copié",
   "04e228d8ab05eeb2": "Impossible de copier le SHA du commit",
-  "10f133661b6c6ca9": "Copier le lien : Panneau droit ou fil"
+  "10f133661b6c6ca9": "Copier le lien : Panneau droit ou fil",
+  "1c66d3e3a5ebcdef": "Déplacer vers un profil",
+  "e20a3a69e720a699": "Déplacer le projet vers un profil",
+  "823f4f72a515fb36": ["Impossible de joindre ", ["profile"], "."],
+  "82e99db733d38a07": [
+    "Le projet est maintenant dans ",
+    ["profile"],
+    ", mais il n’a pas pu être retiré de ce profil : ",
+    ["reason"]
+  ],
+  "3880e1a00fa8bd82": [["project"], " déplacé vers ", ["profile"]],
+  "fcb7215bcf4520e2": ["Ouvrir ", ["profile"]],
+  "c095abd43dd04e24": ["Déplacer « ", ["project"], " » vers ", ["profile"], " ?"],
+  "853c20d2c6bc10d7": [
+    "Le projet et ses paramètres passent dans ",
+    ["profile"],
+    " et quittent ce profil."
+  ],
+  "ef97d02bc81a416b": [
+    "Le projet, ses paramètres et ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil"],
+        "other": [["count"], " fils"]
+      }
+    ],
+    " passent dans ",
+    ["profile"],
+    " et quittent ce profil."
+  ],
+  "b53a300bf86c171d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Un fil en cours est d’abord arrêté.",
+        "other": [["count"], " fils en cours sont d’abord arrêtés."]
+      }
+    ]
+  ],
+  "1e30d072d0e2a756": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Le dossier worktree d’un fil est déplacé avec lui vers ", ["profile"], "."],
+        "other": [
+          "Les dossiers worktree de ",
+          ["count"],
+          " fils sont déplacés avec eux vers ",
+          ["profile"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "f7fdcc4db5ec6441": ["Déplacer vers ", ["profile"]],
+  "fdec8d2222993b35": "Arrêt de ses fils et préparation du projet…",
+  "e710c454810d0cbb": [
+    "En attente de la réception par ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "…"
+  ],
+  "1c898f969c0a4fd6": "Retrait de ce profil…",
+  "b4ad1b956748562c": "Vérification du projet…",
+  "dc9dc0e6b8343f3e": "Les fils gardent leur conversation, mais pas leurs diffs ni le détail des outils.",
+  "70ebd71baf510e71": "Impossible d’enregistrer les préférences des profils",
+  "37ae00e464ae4ed8": "Ouverture et changement",
+  "1095b6f067bd5aa7": "Profil au démarrage de l’app",
+  "52114052d9f0ef4f": "Celui qui s’ouvre au lancement de T3 Code.",
+  "9400105ef809effe": "Quand vous choisissez un profil",
+  "52a1d2355089eee1": "Ce que fait un clic dans le sélecteur. L’autre option reste sur le bouton de chaque profil.",
+  "d3ac1e6ac6a9351c": "Le profil d’origine ne peut pas être supprimé. Il utilise le dossier propre de l’app.",
+  "143521662d44a053": ["Désormais, T3 Code ouvrira ", ["name"], " au démarrage."],
+  "4dbb240f02b9889d": "Sa propre fenêtre",
+  "6d73f46070baf1f8": "Même fenêtre",
+  "06693c38a126aff7": "démarrage lancement ouvrir défaut premier profil",
+  "23d7153ca7ee881c": "changer sélecteur clic ouvrir profil nouvelle fenêtre cette fenêtre remplacer",
+  "f534b04c2036958c": ["Passage à ", ["name"], "…"],
+  "f02800e8a2e4547d": ["Profil : ", ["name"]],
+  "63cbb3b4c4c26692": ["Passer à ", ["name"], " dans cette fenêtre"],
+  "8778726bbb69484f": "S’ouvre au démarrage de l’app",
+  "b45f27cae8a443be": "Un clic ouvre le profil dans sa propre fenêtre",
+  "83dbcd41701fce93": "Un clic bascule cette fenêtre sur le profil"
 }

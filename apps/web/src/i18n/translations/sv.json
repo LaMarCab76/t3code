@@ -23134,7 +23134,6 @@
   "6b18146e27a119e8": "Bara dess projekt och trådar når din telefon och andra fjärrenheter. Nätverksåtkomst och Tailscale gäller bara den här profilen; de andra stannar på den här datorn.",
   "34cc2fff2d158e83": "Det gick inte att byta profil för T3 Mobile",
   "0961de391fd4ee95": "Vad profilerna delar",
-  "70c29ead447dfc66": "Standardprofilen kan inte tas bort.",
   "7810310b03ef1a25": "Byt till en annan profil för att ta bort den här.",
   "a97d2b96948c9e29": "Välj en annan profil för T3 Mobile först.",
   "6beaf84627a9c03e": "Stäng den här profilens fönster för att ta bort den.",
@@ -23175,7 +23174,6 @@
     ],
     " Om du byter stängs det här fönstret och de stoppas."
   ],
-  "72ffe5fca2e81e2c": "Byt profil",
   "6129659dafc73330": "Visas i T3 Mobile",
   "e69c36995d0f19d0": "Det här fönstret",
   "065e9831eece5fa7": "Öppen i ett annat fönster",
@@ -23439,5 +23437,93 @@
   "2c3e0ec0fbb00819": "Kopiera commit-SHA",
   "a045b52b2f442f74": "Commit-SHA kopierat",
   "04e228d8ab05eeb2": "Kunde inte kopiera commit-SHA",
-  "10f133661b6c6ca9": "Kopiera länk: Högerpanel eller tråd"
+  "10f133661b6c6ca9": "Kopiera länk: Högerpanel eller tråd",
+  "1c66d3e3a5ebcdef": "Flytta till profil",
+  "e20a3a69e720a699": "Flytta projekt till profil",
+  "823f4f72a515fb36": ["Kunde inte nå ", ["profile"], "."],
+  "82e99db733d38a07": [
+    "Projektet finns nu i ",
+    ["profile"],
+    ", men det gick inte att ta bort från den här profilen: ",
+    ["reason"]
+  ],
+  "3880e1a00fa8bd82": ["Flyttade ", ["project"], " till ", ["profile"]],
+  "fcb7215bcf4520e2": ["Öppna ", ["profile"]],
+  "c095abd43dd04e24": ["Flytta ”", ["project"], "” till ", ["profile"], "?"],
+  "853c20d2c6bc10d7": [
+    "Projektet och dess inställningar flyttas till ",
+    ["profile"],
+    " och försvinner från den här profilen."
+  ],
+  "ef97d02bc81a416b": [
+    "Projektet, dess inställningar och ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd"],
+        "other": [["count"], " trådar"]
+      }
+    ],
+    " flyttas till ",
+    ["profile"],
+    " och försvinner från den här profilen."
+  ],
+  "b53a300bf86c171d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "En tråd som körs stoppas först.",
+        "other": [["count"], " trådar som körs stoppas först."]
+      }
+    ]
+  ],
+  "1e30d072d0e2a756": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["En tråds worktree-mapp flyttas med till ", ["profile"], "."],
+        "other": [
+          "Worktree-mapparna för ",
+          ["count"],
+          " trådar flyttas med till ",
+          ["profile"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "f7fdcc4db5ec6441": ["Flytta till ", ["profile"]],
+  "fdec8d2222993b35": "Stoppar dess trådar och packar projektet…",
+  "e710c454810d0cbb": [
+    "Väntar på att ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " tar emot det…"
+  ],
+  "1c898f969c0a4fd6": "Tar bort det från den här profilen…",
+  "b4ad1b956748562c": "Kontrollerar projektet…",
+  "dc9dc0e6b8343f3e": "Trådarna behåller sin konversation, men inte sina diffar eller verktygsdetaljer.",
+  "70ebd71baf510e71": "Det gick inte att spara profilinställningarna",
+  "37ae00e464ae4ed8": "Öppna och växla",
+  "1095b6f067bd5aa7": "Profil vid appstart",
+  "52114052d9f0ef4f": "Den som öppnas när du startar T3 Code.",
+  "9400105ef809effe": "När du väljer en profil",
+  "52a1d2355089eee1": "Vad ett klick i profilväljaren gör. Det andra alternativet finns kvar på varje profils knapp.",
+  "d3ac1e6ac6a9351c": "Den ursprungliga profilen kan inte tas bort. Den använder appens egen mapp.",
+  "143521662d44a053": ["Från och med nu öppnar T3 Code ", ["name"], " vid start."],
+  "4dbb240f02b9889d": "Eget fönster",
+  "6d73f46070baf1f8": "Samma fönster",
+  "06693c38a126aff7": "start uppstart öppna standard första profil",
+  "23d7153ca7ee881c": "växla växlare klick öppna profil nytt fönster det här fönstret ersätt",
+  "f534b04c2036958c": ["Växlar till ", ["name"], "…"],
+  "f02800e8a2e4547d": ["Profil: ", ["name"]],
+  "63cbb3b4c4c26692": ["Växla till ", ["name"], " i det här fönstret"],
+  "8778726bbb69484f": "Öppnas när appen startar",
+  "b45f27cae8a443be": "Ett klick öppnar profilen i ett eget fönster",
+  "83dbcd41701fce93": "Ett klick växlar det här fönstret till profilen"
 }

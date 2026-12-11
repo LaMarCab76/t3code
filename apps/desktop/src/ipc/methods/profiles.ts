@@ -2,6 +2,7 @@ import {
   DesktopProfileCreateInputSchema,
   DesktopProfileIdSchema,
   DesktopProfileOpenInputSchema,
+  DesktopProfilePreferencesInputSchema,
   DesktopProfileSchema,
   DesktopProfilesStateSchema,
   DesktopProfileUpdateInputSchema,
@@ -67,6 +68,15 @@ export const setMobileProfile = makeIpcMethod({
   }),
 });
 
+export const setProfilePreferences = makeIpcMethod({
+  channel: IpcChannels.PROFILES_SET_PREFERENCES_CHANNEL,
+  payload: DesktopProfilePreferencesInputSchema,
+  result: DesktopProfilesStateSchema,
+  handler: Effect.fn("desktop.ipc.profiles.setPreferences")(function* (input) {
+    return yield* (yield* DesktopProfiles.DesktopProfiles).setPreferences(input);
+  }),
+});
+
 export const openProfile = makeIpcMethod({
   channel: IpcChannels.PROFILES_OPEN_CHANNEL,
   payload: DesktopProfileOpenInputSchema,
@@ -76,15 +86,15 @@ export const openProfile = makeIpcMethod({
     const profiles = yield* DesktopProfiles.DesktopProfiles;
     const currentId = Option.getOrElse(environment.profileId, () => "default");
     if (input.id === currentId) return;
-    const mainWindow = yield* (yield* ElectronWindow.ElectronWindow).currentMainOrFirst;
-    // Switching keeps the window where it is; a new window opens wherever its profile last was.
-    const windowBounds =
-      input.target === "switch"
-        ? Option.map(mainWindow, (window) => window.getNormalBounds())
-        : Option.none();
-    yield* profiles.launch(input.id, { windowBounds });
-    if (input.target === "switch") {
-      yield* (yield* ElectronApp.ElectronApp).quit;
+    if (input.target === "window") {
+      // A new window opens wherever its profile last was.
+      return yield* profiles.launch(input.id, { windowBounds: Option.none() });
     }
+    const mainWindow = yield* (yield* ElectronWindow.ElectronWindow).currentMainOrFirst;
+    // This window stays until the other profile's shows in its place, so a failed launch keeps it.
+    yield* profiles.switchTo(input.id, {
+      windowBounds: Option.map(mainWindow, (window) => window.getNormalBounds()),
+    });
+    yield* (yield* ElectronApp.ElectronApp).quit;
   }),
 });

@@ -501,6 +501,13 @@ import {
   PromptLibrarySubscribeInput,
   PromptLibraryUpdateInput,
 } from "./promptLibrary.ts";
+import {
+  ProfileMoveError,
+  ProfileMoveExportResult,
+  ProfileMoveFinishInput,
+  ProfileMoveInspection,
+  ProfileMoveProjectInput,
+} from "./profileMove.ts";
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
@@ -714,6 +721,10 @@ export const WS_METHODS = {
 
   promptLibrarySubscribe: "promptLibrary.subscribe",
   promptLibraryUpdate: "promptLibrary.update",
+
+  profileMoveInspect: "profileMove.inspect",
+  profileMoveExport: "profileMove.export",
+  profileMoveFinish: "profileMove.finish",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -2688,6 +2699,26 @@ const WsPromptLibraryUpdateRpc = Rpc.make(WS_METHODS.promptLibraryUpdate, {
   error: Schema.Union([PromptLibraryError, EnvironmentAuthorizationError]),
 });
 
+const WsProfileMoveInspectRpc = Rpc.make(WS_METHODS.profileMoveInspect, {
+  payload: ProfileMoveProjectInput,
+  success: ProfileMoveInspection,
+  error: Schema.Union([ProfileMoveError, EnvironmentAuthorizationError]),
+});
+
+/** Stops the project's chats and writes them out for another desktop profile to take in. */
+const WsProfileMoveExportRpc = Rpc.make(WS_METHODS.profileMoveExport, {
+  payload: ProfileMoveProjectInput,
+  success: ProfileMoveExportResult,
+  error: Schema.Union([ProfileMoveError, EnvironmentAuthorizationError]),
+});
+
+/** Removes a project the other profile confirmed it took in. */
+const WsProfileMoveFinishRpc = Rpc.make(WS_METHODS.profileMoveFinish, {
+  payload: ProfileMoveFinishInput,
+  success: Schema.Struct({}),
+  error: Schema.Union([ProfileMoveError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2887,6 +2918,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsDeleteDefinitionRpc,
   WsPromptLibrarySubscribeRpc,
   WsPromptLibraryUpdateRpc,
+  WsProfileMoveInspectRpc,
+  WsProfileMoveExportRpc,
+  WsProfileMoveFinishRpc,
   WsScheduledTasksSubscribeRpc,
   WsScheduledTasksUpsertRpc,
   WsScheduledTasksSetEnabledRpc,

@@ -13,7 +13,12 @@ import { useState } from "react";
 import { CreateProfileDialog } from "../profiles/CreateProfileDialog";
 import { ProfileColorPicker } from "../profiles/ProfileColorPicker";
 import { ProfileAvatar } from "../profiles/ProfileAvatar";
-import { openProfile, runProfileAction, useDesktopProfiles } from "../profiles/useDesktopProfiles";
+import {
+  openProfile,
+  runProfileAction,
+  setProfilePreferences,
+  useDesktopProfiles,
+} from "../profiles/useDesktopProfiles";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -36,6 +41,7 @@ import {
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 
 export function ProfilesSettings() {
@@ -63,6 +69,8 @@ export function ProfilesSettings() {
     );
   }
   const mobileProfile = state.profiles.find((profile) => profile.id === state.mobileProfileId);
+  const startupProfile = state.profiles.find((profile) => profile.id === state.startupProfileId);
+  const originalProfile = state.profiles.find((profile) => profile.isOriginal);
 
   return (
     <SettingsPageContainer>
@@ -87,6 +95,60 @@ export function ProfilesSettings() {
             onDelete={() => setDeleting(profile)}
           />
         ))}
+      </SettingsSection>
+
+      <SettingsSection id="profiles-opening" title={gt`Opening and switching`}>
+        <SettingsRow
+          id="profiles-startup"
+          title={gt`Profile at app start`}
+          description={gt`The one that opens when you start T3 Code.`}
+          control={
+            <Select
+              value={state.startupProfileId}
+              onValueChange={(value) => {
+                if (value === null || value === state.startupProfileId) return;
+                void setProfilePreferences({ startupProfileId: value });
+              }}
+            >
+              <SelectTrigger aria-label={gt`Profile at app start`} size="sm">
+                <SelectValue>
+                  {startupProfile ? <ProfileOption profile={startupProfile} /> : null}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup>
+                {state.profiles.map((profile) => (
+                  <SelectItem key={profile.id} value={profile.id}>
+                    <ProfileOption profile={profile} />
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          }
+        />
+        <SettingsRow
+          id="profiles-open-mode"
+          title={gt`When you pick a profile`}
+          description={gt`What a click in the switcher does. The other option stays on each profile's button.`}
+          control={
+            <ToggleGroup
+              aria-label={gt`When you pick a profile`}
+              value={[state.openMode]}
+              onValueChange={(next) => {
+                const openMode = next[0];
+                if (openMode !== "window" && openMode !== "switch") return;
+                if (openMode === state.openMode) return;
+                void setProfilePreferences({ openMode });
+              }}
+            >
+              <Toggle value="window">
+                <T>Its own window</T>
+              </Toggle>
+              <Toggle value="switch">
+                <T>Same window</T>
+              </Toggle>
+            </ToggleGroup>
+          }
+        />
       </SettingsSection>
 
       <SettingsSection id="profiles-mobile" title={gt`T3 Mobile`}>
@@ -164,8 +226,23 @@ export function ProfilesSettings() {
         onClose={() => setCreating(null)}
       />
       <EditProfileDialog profile={editing} onClose={() => setEditing(null)} />
-      <DeleteProfileDialog profile={deleting} onClose={() => setDeleting(null)} />
+      <DeleteProfileDialog
+        profile={deleting}
+        nextStartupProfileName={
+          deleting?.id === state.startupProfileId ? (originalProfile?.name ?? null) : null
+        }
+        onClose={() => setDeleting(null)}
+      />
     </SettingsPageContainer>
+  );
+}
+
+function ProfileOption({ profile }: { readonly profile: DesktopProfile }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <ProfileAvatar name={profile.name} color={profile.color} />
+      <span className="min-w-0 truncate">{profile.name}</span>
+    </span>
   );
 }
 
@@ -184,8 +261,8 @@ function ProfileRow({
 }) {
   const gt = useGT();
   const isMobile = profile.id === state.mobileProfileId;
-  const deleteBlockedReason = profile.isDefault
-    ? gt`The default profile cannot be deleted.`
+  const deleteBlockedReason = profile.isOriginal
+    ? gt`The original profile can't be deleted. It keeps the app's own folder.`
     : profile.isCurrent
       ? gt`Switch to another profile to delete this one.`
       : isMobile
@@ -200,7 +277,7 @@ function ProfileRow({
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <ProfileAvatar name={profile.name} color={profile.color} size="md" />
           <span className="min-w-0 truncate">{profile.name}</span>
-          {profile.isDefault ? (
+          {profile.id === state.startupProfileId ? (
             <Badge size="sm" variant="secondary">
               <T>Default</T>
             </Badge>
@@ -382,9 +459,11 @@ function EditProfileDialogPopup({
 
 function DeleteProfileDialog({
   profile,
+  nextStartupProfileName,
   onClose,
 }: {
   readonly profile: DesktopProfile | null;
+  readonly nextStartupProfileName: string | null;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -410,6 +489,11 @@ function DeleteProfileDialog({
             <AlertDialogTitle>{gt`Delete ${{ name: profile.name }}?`}</AlertDialogTitle>
             <AlertDialogDescription>
               {gt`This deletes the profile's threads, settings and data folder from this computer. Your project folders are not touched.`}
+              {nextStartupProfileName === null ? null : (
+                <span className="mt-2 block">
+                  {gt`T3 Code will open ${{ name: nextStartupProfileName }} at start from now on.`}
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

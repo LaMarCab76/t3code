@@ -159,7 +159,9 @@ export const PROFILES_CREATE_CHANNEL = "desktop:profiles-create";
 export const PROFILES_UPDATE_CHANNEL = "desktop:profiles-update";
 export const PROFILES_REMOVE_CHANNEL = "desktop:profiles-remove";
 export const PROFILES_SET_MOBILE_CHANNEL = "desktop:profiles-set-mobile";
+export const PROFILES_SET_PREFERENCES_CHANNEL = "desktop:profiles-set-preferences";
 export const PROFILES_OPEN_CHANNEL = "desktop:profiles-open";
+export const PROFILES_MOVE_PROJECT_CHANNEL = "desktop:profiles-move-project";
 export const TAKE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:take-legacy-local-storage";
 export const COMPLETE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:complete-legacy-local-storage";
 

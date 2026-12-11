@@ -23360,7 +23360,6 @@
   "6b18146e27a119e8": "Nur seine Projekte und Threads erreichen dein Telefon und andere Remote-Geräte. Netzwerkzugriff und Tailscale gelten nur für dieses Profil; die anderen bleiben auf diesem Computer.",
   "34cc2fff2d158e83": "T3 Mobile-Profil konnte nicht geändert werden",
   "0961de391fd4ee95": "Was Profile gemeinsam nutzen",
-  "70c29ead447dfc66": "Das Standardprofil kann nicht gelöscht werden.",
   "7810310b03ef1a25": "Wechsle zu einem anderen Profil, um dieses zu löschen.",
   "a97d2b96948c9e29": "Wähle zuerst ein anderes Profil für T3 Mobile.",
   "6beaf84627a9c03e": "Schließe das Fenster dieses Profils, um es zu löschen.",
@@ -23401,7 +23400,6 @@
     ],
     " Beim Wechseln wird dieses Fenster geschlossen und sie werden gestoppt."
   ],
-  "72ffe5fca2e81e2c": "Profil wechseln",
   "6129659dafc73330": "In T3 Mobile angezeigt",
   "e69c36995d0f19d0": "Dieses Fenster",
   "065e9831eece5fa7": "In einem anderen Fenster geöffnet",
@@ -23668,5 +23666,93 @@
   "2c3e0ec0fbb00819": "Commit-SHA kopieren",
   "a045b52b2f442f74": "Commit-SHA kopiert",
   "04e228d8ab05eeb2": "Commit-SHA konnte nicht kopiert werden",
-  "10f133661b6c6ca9": "Link kopieren: Rechtes Panel oder Thread"
+  "10f133661b6c6ca9": "Link kopieren: Rechtes Panel oder Thread",
+  "1c66d3e3a5ebcdef": "In Profil verschieben",
+  "e20a3a69e720a699": "Projekt in Profil verschieben",
+  "823f4f72a515fb36": ["Konnte ", ["profile"], " nicht erreichen."],
+  "82e99db733d38a07": [
+    "Das Projekt ist jetzt in ",
+    ["profile"],
+    ", konnte aber nicht aus diesem Profil entfernt werden: ",
+    ["reason"]
+  ],
+  "3880e1a00fa8bd82": [["project"], " nach ", ["profile"], " verschoben"],
+  "fcb7215bcf4520e2": [["profile"], " öffnen"],
+  "c095abd43dd04e24": ["„", ["project"], "“ nach ", ["profile"], " verschieben?"],
+  "853c20d2c6bc10d7": [
+    "Das Projekt und seine Einstellungen wechseln zu ",
+    ["profile"],
+    " und verlassen dieses Profil."
+  ],
+  "ef97d02bc81a416b": [
+    "Das Projekt, seine Einstellungen und ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread"],
+        "other": [["count"], " Threads"]
+      }
+    ],
+    " wechseln zu ",
+    ["profile"],
+    " und verlassen dieses Profil."
+  ],
+  "b53a300bf86c171d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Ein laufender Thread wird zuerst gestoppt.",
+        "other": [["count"], " laufende Threads werden zuerst gestoppt."]
+      }
+    ]
+  ],
+  "1e30d072d0e2a756": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Der Worktree-Ordner eines Threads wandert mit nach ", ["profile"], "."],
+        "other": [
+          "Die Worktree-Ordner von ",
+          ["count"],
+          " Threads wandern mit nach ",
+          ["profile"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "f7fdcc4db5ec6441": ["Nach ", ["profile"], " verschieben"],
+  "fdec8d2222993b35": "Threads werden gestoppt und das Projekt wird verpackt…",
+  "e710c454810d0cbb": [
+    "Warten, bis ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " es übernimmt…"
+  ],
+  "1c898f969c0a4fd6": "Wird aus diesem Profil entfernt…",
+  "b4ad1b956748562c": "Projekt wird geprüft…",
+  "dc9dc0e6b8343f3e": "Threads behalten ihre Unterhaltung, aber nicht ihre Diffs oder Tool-Details.",
+  "70ebd71baf510e71": "Profileinstellungen konnten nicht gespeichert werden",
+  "37ae00e464ae4ed8": "Öffnen und Wechseln",
+  "1095b6f067bd5aa7": "Profil beim App-Start",
+  "52114052d9f0ef4f": "Das Profil, das beim Start von T3 Code geöffnet wird.",
+  "9400105ef809effe": "Beim Auswählen eines Profils",
+  "52a1d2355089eee1": "Was ein Klick im Profilwechsler bewirkt. Die andere Option bleibt auf der Schaltfläche jedes Profils.",
+  "d3ac1e6ac6a9351c": "Das ursprüngliche Profil kann nicht gelöscht werden. Es nutzt den eigenen Ordner der App.",
+  "143521662d44a053": ["T3 Code öffnet ab jetzt beim Start ", ["name"], "."],
+  "4dbb240f02b9889d": "Eigenes Fenster",
+  "6d73f46070baf1f8": "Gleiches Fenster",
+  "06693c38a126aff7": "start starten öffnen standard erstes profil",
+  "23d7153ca7ee881c": "wechseln umschalter klick öffnen profil neues fenster dieses fenster ersetzen",
+  "f534b04c2036958c": ["Wechsel zu ", ["name"], "…"],
+  "f02800e8a2e4547d": ["Profil: ", ["name"]],
+  "63cbb3b4c4c26692": ["In diesem Fenster zu ", ["name"], " wechseln"],
+  "8778726bbb69484f": "Wird beim App-Start geöffnet",
+  "b45f27cae8a443be": "Ein Klick öffnet ein Profil in einem eigenen Fenster",
+  "83dbcd41701fce93": "Ein Klick wechselt dieses Fenster zum Profil"
 }

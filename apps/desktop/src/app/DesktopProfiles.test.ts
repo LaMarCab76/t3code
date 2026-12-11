@@ -4,15 +4,20 @@ import { assert, describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 
 import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import {
+  applyStartupProfile,
   copiedSecretFileNames,
   DesktopProfiles,
   layer as desktopProfilesLayer,
+  parseRegistry,
+  selectCopiedClientSettings,
   selectCopiedServerSettings,
+  setProfileEnv,
   uniqueProfileId,
 } from "./DesktopProfiles.ts";
 
@@ -42,6 +47,115 @@ describe("selectCopiedServerSettings", () => {
       defaultRuntimeMode: "approval-required",
       mcpServers: { linear: {} },
     });
+  });
+});
+
+describe("selectCopiedClientSettings", () => {
+  it("carries the sidebar artwork from a copied profile, never into one started from scratch", () => {
+    const client = {
+      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+      language: "es",
+      environmentIdentificationMode: "artwork",
+      sidebarWidth: 320,
+    };
+    expect(selectCopiedClientSettings(client, new Set(["rules"]), true)).toEqual({
+      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+      language: "es",
+      environmentIdentificationMode: "artwork",
+    });
+    expect(selectCopiedClientSettings(client, new Set(), false)).toEqual({
+      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+      language: "es",
+    });
+  });
+});
+
+describe("parseRegistry", () => {
+  const work = { id: "work", name: "Work", color: "#14b8a6", createdAt: "2026-01-01T00:00:00Z" };
+
+  it("keeps the profiles of a file from before the preferences, and drops odd preferences", () => {
+    const old = parseRegistry(
+      Option.some(JSON.stringify({ profiles: [work], mobileProfileId: "work" })),
+    );
+    expect(old.profiles.map((profile) => profile.id)).toEqual(["default", "work"]);
+    expect(old).toMatchObject({
+      mobileProfileId: "work",
+      startupProfileId: "default",
+      openMode: "window",
+    });
+
+    const odd = parseRegistry(
+      Option.some(
+        JSON.stringify({
+          profiles: [work],
+          mobileProfileId: "default",
+          startupProfileId: "deleted",
+          openMode: "tabs",
+        }),
+      ),
+    );
+    expect(odd.profiles.map((profile) => profile.id)).toEqual(["default", "work"]);
+    expect(odd).toMatchObject({ startupProfileId: "default", openMode: "window" });
+  });
+});
+
+describe("applyStartupProfile", () => {
+  const registry = JSON.stringify({
+    profiles: [{ id: "work", name: "Work", color: "#14b8a6", createdAt: "2026-01-01T00:00:00Z" }],
+    mobileProfileId: "default",
+    startupProfileId: "work",
+  });
+  const start = (env: Record<string, string | undefined>) => {
+    const read: string[] = [];
+    applyStartupProfile(env, {
+      homeDirectory: "/Users/me",
+      joinPath: (...segments) => segments.join("/"),
+      readFileString: (path) => {
+        read.push(path);
+        return registry;
+      },
+    });
+    return read;
+  };
+
+  it("opens the startup profile on a plain start, as launching it would", () => {
+    const env: Record<string, string | undefined> = { T3CODE_PORT: "3773" };
+    expect(start(env)).toEqual(["/Users/me/.t3/profiles/profiles.json"]);
+    const launched: Record<string, string | undefined> = { T3CODE_PORT: "3773" };
+    setProfileEnv(launched, {
+      id: "work",
+      profilesHome: "/Users/me/.t3/profiles",
+      profilesRootHome: Option.none(),
+      joinPath: (...segments) => segments.join("/"),
+    });
+    expect(env).toEqual(launched);
+    expect(env).toMatchObject({
+      T3CODE_HOME: "/Users/me/.t3/profiles/work",
+      T3CODE_PROFILE: "work",
+      T3CODE_PROFILES_ROOT_PORT: "3773",
+    });
+  });
+
+  it("keeps a profile a launch or an earlier start picked, the original one included", () => {
+    const original: Record<string, string | undefined> = {
+      T3CODE_HOME: "/Users/me/.t3/profiles/work",
+      T3CODE_PROFILE: "work",
+      T3CODE_PROFILES_HOME: "/Users/me/.t3/profiles",
+      T3CODE_PROFILES_ROOT_HOME: "",
+      T3CODE_PROFILES_ROOT_PORT: "3773",
+    };
+    setProfileEnv(original, {
+      id: "default",
+      profilesHome: "/Users/me/.t3/profiles",
+      profilesRootHome: Option.none(),
+      joinPath: (...segments) => segments.join("/"),
+    });
+    expect(original.T3CODE_PROFILE).toBeUndefined();
+    const relaunch = { ...original };
+    expect(start(relaunch)).toEqual([]);
+    expect(relaunch).toEqual(original);
+    expect(relaunch).toMatchObject({ T3CODE_PORT: "3773" });
+    expect(relaunch.T3CODE_HOME).toBeUndefined();
   });
 });
 

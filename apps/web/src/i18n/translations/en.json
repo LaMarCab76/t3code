@@ -22999,7 +22999,6 @@
   "6b18146e27a119e8": "Only its projects and threads reach your phone and other remote devices. Network access and Tailscale apply to this profile alone; the others stay on this computer.",
   "34cc2fff2d158e83": "Could not change the T3 Mobile profile",
   "0961de391fd4ee95": "What profiles share",
-  "70c29ead447dfc66": "The default profile cannot be deleted.",
   "7810310b03ef1a25": "Switch to another profile to delete this one.",
   "a97d2b96948c9e29": "Choose another profile for T3 Mobile first.",
   "6beaf84627a9c03e": "Close this profile's window to delete it.",
@@ -23040,7 +23039,6 @@
     ],
     " Switching closes this window and stops them."
   ],
-  "72ffe5fca2e81e2c": "Switch profile",
   "6129659dafc73330": "Shown in T3 Mobile",
   "e69c36995d0f19d0": "This window",
   "065e9831eece5fa7": "Open in another window",
@@ -23298,5 +23296,93 @@
   "2c3e0ec0fbb00819": "Copy commit SHA",
   "a045b52b2f442f74": "Commit SHA copied",
   "04e228d8ab05eeb2": "Failed to copy commit SHA",
-  "10f133661b6c6ca9": "Copy Link: Right Panel or Thread"
+  "10f133661b6c6ca9": "Copy Link: Right Panel or Thread",
+  "1c66d3e3a5ebcdef": "Move to profile",
+  "e20a3a69e720a699": "Move project to profile",
+  "823f4f72a515fb36": ["Could not reach ", ["profile"], "."],
+  "82e99db733d38a07": [
+    "The project is in ",
+    ["profile"],
+    " now, but it could not be removed from this profile: ",
+    ["reason"]
+  ],
+  "3880e1a00fa8bd82": ["Moved ", ["project"], " to ", ["profile"]],
+  "fcb7215bcf4520e2": ["Open ", ["profile"]],
+  "c095abd43dd04e24": ["Move “", ["project"], "” to ", ["profile"], "?"],
+  "853c20d2c6bc10d7": [
+    "The project and its settings move to ",
+    ["profile"],
+    " and leave this profile."
+  ],
+  "ef97d02bc81a416b": [
+    "The project, its settings and its ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " move to ",
+    ["profile"],
+    " and leave this profile."
+  ],
+  "b53a300bf86c171d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "A running thread is stopped first.",
+        "other": [["count"], " running threads are stopped first."]
+      }
+    ]
+  ],
+  "1e30d072d0e2a756": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["One thread's worktree folder moves to ", ["profile"], " with it."],
+        "other": [
+          "The worktree folders of ",
+          ["count"],
+          " threads move to ",
+          ["profile"],
+          " with them."
+        ]
+      }
+    ]
+  ],
+  "f7fdcc4db5ec6441": ["Move to ", ["profile"]],
+  "fdec8d2222993b35": "Stopping its threads and packing the project…",
+  "e710c454810d0cbb": [
+    "Waiting for ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to take it in…"
+  ],
+  "1c898f969c0a4fd6": "Removing it from this profile…",
+  "b4ad1b956748562c": "Checking the project…",
+  "dc9dc0e6b8343f3e": "Threads keep their conversation, but not their diffs or tool details.",
+  "70ebd71baf510e71": "Could not save profile preferences",
+  "37ae00e464ae4ed8": "Opening and switching",
+  "1095b6f067bd5aa7": "Profile at app start",
+  "52114052d9f0ef4f": "The one that opens when you start T3 Code.",
+  "9400105ef809effe": "When you pick a profile",
+  "52a1d2355089eee1": "What a click in the switcher does. The other option stays on each profile's button.",
+  "d3ac1e6ac6a9351c": "The original profile can't be deleted. It keeps the app's own folder.",
+  "143521662d44a053": ["T3 Code will open ", ["name"], " at start from now on."],
+  "4dbb240f02b9889d": "Its own window",
+  "6d73f46070baf1f8": "Same window",
+  "06693c38a126aff7": "startup launch open default first profile",
+  "23d7153ca7ee881c": "switch switcher click open profile new window this window replace",
+  "f534b04c2036958c": ["Switching to ", ["name"], "…"],
+  "f02800e8a2e4547d": ["Profile: ", ["name"]],
+  "63cbb3b4c4c26692": ["Switch to ", ["name"], " in this window"],
+  "8778726bbb69484f": "Opens when the app starts",
+  "b45f27cae8a443be": "Click opens a profile in its own window",
+  "83dbcd41701fce93": "Click switches this window to the profile"
 }

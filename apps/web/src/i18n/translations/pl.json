@@ -24928,7 +24928,6 @@
   "6b18146e27a119e8": "Tylko jego projekty i wątki trafiają na Twój telefon i inne urządzenia zdalne. Dostęp sieciowy i Tailscale dotyczą wyłącznie tego profilu; pozostałe zostają na tym komputerze.",
   "34cc2fff2d158e83": "Nie udało się zmienić profilu T3 Mobile",
   "0961de391fd4ee95": "Co współdzielą profile",
-  "70c29ead447dfc66": "Nie można usunąć profilu domyślnego.",
   "7810310b03ef1a25": "Przełącz się na inny profil, aby usunąć ten.",
   "a97d2b96948c9e29": "Najpierw wybierz inny profil dla T3 Mobile.",
   "6beaf84627a9c03e": "Zamknij okno tego profilu, aby go usunąć.",
@@ -24971,7 +24970,6 @@
     ],
     " Przełączenie zamknie to okno i je zatrzyma."
   ],
-  "72ffe5fca2e81e2c": "Przełącz profil",
   "6129659dafc73330": "Wyświetlany w T3 Mobile",
   "e69c36995d0f19d0": "To okno",
   "065e9831eece5fa7": "Otwarty w innym oknie",
@@ -25236,5 +25234,115 @@
   "2c3e0ec0fbb00819": "Kopiuj SHA commita",
   "a045b52b2f442f74": "Skopiowano SHA commita",
   "04e228d8ab05eeb2": "Nie udało się skopiować SHA commita",
-  "10f133661b6c6ca9": "Kopiuj link: Prawy panel lub wątek"
+  "10f133661b6c6ca9": "Kopiuj link: Prawy panel lub wątek",
+  "1c66d3e3a5ebcdef": "Przenieś do profilu",
+  "e20a3a69e720a699": "Przenieś projekt do profilu",
+  "823f4f72a515fb36": ["Nie udało się połączyć z profilem ", ["profile"], "."],
+  "82e99db733d38a07": [
+    "Projekt jest już w profilu ",
+    ["profile"],
+    ", ale nie udało się go usunąć z tego profilu: ",
+    ["reason"]
+  ],
+  "3880e1a00fa8bd82": ["Przeniesiono ", ["project"], " do profilu ", ["profile"]],
+  "fcb7215bcf4520e2": ["Otwórz ", ["profile"]],
+  "c095abd43dd04e24": ["Przenieść „", ["project"], "” do profilu ", ["profile"], "?"],
+  "853c20d2c6bc10d7": [
+    "Projekt i jego ustawienia trafią do profilu ",
+    ["profile"],
+    " i znikną z tego profilu."
+  ],
+  "ef97d02bc81a416b": [
+    "Projekt, jego ustawienia i ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek"],
+        "few": [["count"], " wątki"],
+        "many": [["count"], " wątków"],
+        "other": [["count"], " wątku"]
+      }
+    ],
+    " trafią do profilu ",
+    ["profile"],
+    " i znikną z tego profilu."
+  ],
+  "b53a300bf86c171d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Najpierw zostanie zatrzymany jeden działający wątek.",
+        "few": ["Najpierw zostaną zatrzymane ", ["count"], " działające wątki."],
+        "many": ["Najpierw zostanie zatrzymanych ", ["count"], " działających wątków."],
+        "other": ["Najpierw zostanie zatrzymane ", ["count"], " działającego wątku."]
+      }
+    ]
+  ],
+  "1e30d072d0e2a756": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Folder worktree jednego wątku zostanie przeniesiony razem z nim do profilu ",
+          ["profile"],
+          "."
+        ],
+        "few": [
+          "Foldery worktree ",
+          ["count"],
+          " wątków zostaną przeniesione razem z nimi do profilu ",
+          ["profile"],
+          "."
+        ],
+        "many": [
+          "Foldery worktree ",
+          ["count"],
+          " wątków zostaną przeniesione razem z nimi do profilu ",
+          ["profile"],
+          "."
+        ],
+        "other": [
+          "Foldery worktree ",
+          ["count"],
+          " wątków zostaną przeniesione razem z nimi do profilu ",
+          ["profile"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "f7fdcc4db5ec6441": ["Przenieś do profilu ", ["profile"]],
+  "fdec8d2222993b35": "Zatrzymywanie wątków i pakowanie projektu…",
+  "e710c454810d0cbb": [
+    "Czekanie, aż ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " go przejmie…"
+  ],
+  "1c898f969c0a4fd6": "Usuwanie z tego profilu…",
+  "b4ad1b956748562c": "Sprawdzanie projektu…",
+  "dc9dc0e6b8343f3e": "Wątki zachowują rozmowę, ale nie diffy ani szczegóły narzędzi.",
+  "70ebd71baf510e71": "Nie udało się zapisać preferencji profili",
+  "37ae00e464ae4ed8": "Otwieranie i przełączanie",
+  "1095b6f067bd5aa7": "Profil przy uruchamianiu aplikacji",
+  "52114052d9f0ef4f": "Ten, który otwiera się po uruchomieniu T3 Code.",
+  "9400105ef809effe": "Po wybraniu profilu",
+  "52a1d2355089eee1": "Co robi kliknięcie w przełączniku. Druga opcja pozostaje pod przyciskiem każdego profilu.",
+  "d3ac1e6ac6a9351c": "Profilu oryginalnego nie można usunąć. Korzysta z własnego folderu aplikacji.",
+  "143521662d44a053": ["Od teraz T3 Code będzie otwierać ", ["name"], " przy uruchomieniu."],
+  "4dbb240f02b9889d": "Osobne okno",
+  "6d73f46070baf1f8": "To samo okno",
+  "06693c38a126aff7": "start uruchamianie otwieranie domyślny pierwszy profil",
+  "23d7153ca7ee881c": "przełącz przełącznik kliknięcie otwórz profil nowe okno to okno zastąp",
+  "f534b04c2036958c": ["Przełączanie na ", ["name"], "…"],
+  "f02800e8a2e4547d": ["Profil: ", ["name"]],
+  "63cbb3b4c4c26692": ["Przełącz na ", ["name"], " w tym oknie"],
+  "8778726bbb69484f": "Otwiera się przy uruchomieniu aplikacji",
+  "b45f27cae8a443be": "Kliknięcie otwiera profil w osobnym oknie",
+  "83dbcd41701fce93": "Kliknięcie przełącza to okno na profil"
 }
