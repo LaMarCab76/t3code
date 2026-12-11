@@ -6,13 +6,19 @@ import {
   type DesktopProfile,
   type DesktopProfileCopySection,
   type DesktopProfileCreateInput,
+  DesktopProfileOpenModeSchema,
+  type DesktopProfilePreferencesInput,
   type DesktopProfilesState,
   type DesktopProfileUpdateInput,
 } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -26,7 +32,12 @@ import * as DesktopHomeOwner from "../backend/DesktopHomeOwner.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import { readChromiumLocalStorage } from "./chromiumLocalStorage.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
-import { resolveDesktopBaseDir, resolveDesktopStateDir } from "./DesktopStatePaths.ts";
+import {
+  type JoinPath,
+  resolveDesktopBaseDir,
+  resolveDesktopProfilesHome,
+  resolveDesktopStateDir,
+} from "./DesktopStatePaths.ts";
 import * as DesktopUserData from "./DesktopUserData.ts";
 
 export const PROFILE_LOCAL_STORAGE_SEED_FILE_NAME = "profile-local-storage-seed.json";
@@ -86,6 +97,8 @@ const SETTINGS_SECRET_PREFIXES: Record<string, ReadonlyArray<string>> = {
 };
 // Carried even from scratch so a new profile skips onboarding and keeps the user's language.
 const CARRIED_CLIENT_SETTINGS_KEYS = ["onboardingCompletedAt", "language"];
+// The artwork atop the sidebar follows the profile a new one copies, whatever sections it takes.
+const COPIED_CLIENT_SETTINGS_KEYS = ["environmentIdentificationMode"];
 const APPEARANCE_LOCAL_STORAGE_KEYS = [
   "t3code:theme",
   "t3code:themes:v1",
@@ -106,15 +119,138 @@ type ProfileRecord = typeof ProfileRecord.Type;
 const Registry = Schema.Struct({
   profiles: Schema.Array(ProfileRecord),
   mobileProfileId: Schema.String,
+  startupProfileId: Schema.String,
+  openMode: DesktopProfileOpenModeSchema,
 });
 type Registry = typeof Registry.Type;
 
-const decodeRegistry = Schema.decodeUnknownOption(Schema.fromJsonString(Registry));
+// Files from before the preferences existed lack them; an odd one must not reset the profile list.
+const RegistryFile = Schema.Struct({
+  ...Registry.fields,
+  startupProfileId: Schema.optionalKey(Schema.String),
+  openMode: Schema.optionalKey(Schema.String),
+});
+const decodeRegistryFile = Schema.decodeUnknownOption(Schema.fromJsonString(RegistryFile));
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 // The server accepts comments and trailing commas in its settings files, so read them the same way.
 const JsonObject = fromLenientJson(Schema.Record(Schema.String, Schema.Unknown));
 const decodeJsonObject = Schema.decodeUnknownOption(JsonObject);
 const decodeJsonObjectEffect = Schema.decodeUnknownEffect(JsonObject);
+
+const ORIGINAL_PROFILE_RECORD: ProfileRecord = {
+  id: DESKTOP_DEFAULT_PROFILE_ID,
+  name: DEFAULT_PROFILE_NAME,
+  color: DEFAULT_PROFILE_COLOR,
+  createdAt: "1970-01-01T00:00:00.000Z",
+};
+
+// Marks a process whose profile was picked for it; a start without it or T3CODE_PROFILE is the
+// user's own and opens the startup profile.
+const PROFILE_CHOSEN_ENV = "T3CODE_PROFILE_CHOSEN";
+// The pid of a process that keeps its window until this profile's window shows.
+const SWITCH_FROM_ENV = "T3CODE_PROFILE_SWITCH_FROM";
+const SWITCH_TIMEOUT = Duration.seconds(60);
+
+function normalizeRegistry(file: typeof RegistryFile.Type): Registry {
+  const profiles = file.profiles.some((profile) => profile.id === DESKTOP_DEFAULT_PROFILE_ID)
+    ? file.profiles
+    : [ORIGINAL_PROFILE_RECORD, ...file.profiles];
+  const existing = (id: string | undefined) =>
+    id !== undefined && profiles.some((profile) => profile.id === id)
+      ? id
+      : DESKTOP_DEFAULT_PROFILE_ID;
+  return {
+    profiles,
+    mobileProfileId: existing(file.mobileProfileId),
+    startupProfileId: existing(file.startupProfileId),
+    openMode: file.openMode === "switch" ? "switch" : "window",
+  };
+}
+
+/** The registry in profiles.json; an unreadable one leaves the original profile alone. */
+export function parseRegistry(raw: Option.Option<string>) {
+  return normalizeRegistry(
+    Option.getOrElse(Option.flatMap(raw, decodeRegistryFile), () => ({
+      profiles: [],
+      mobileProfileId: DESKTOP_DEFAULT_PROFILE_ID,
+    })),
+  );
+}
+
+/** Points an app process's environment at a profile, for launching it or starting as it. */
+export function setProfileEnv(
+  env: Record<string, string | undefined>,
+  profile: {
+    readonly id: string;
+    readonly profilesHome: string;
+    /** The original profile's T3CODE_HOME; None when it uses the built-in location. */
+    readonly profilesRootHome: Option.Option<string>;
+    readonly joinPath: JoinPath;
+  },
+): void {
+  if (profile.id === DESKTOP_DEFAULT_PROFILE_ID) {
+    delete env.T3CODE_PROFILE;
+    delete env.T3CODE_PROFILES_HOME;
+    delete env.T3CODE_PROFILES_ROOT_HOME;
+    if (Option.isSome(profile.profilesRootHome)) {
+      env.T3CODE_HOME = profile.profilesRootHome.value;
+    } else {
+      delete env.T3CODE_HOME;
+    }
+    // Development pins the original profile's backend port; other profiles pick a free one.
+    if (env.T3CODE_PROFILES_ROOT_PORT !== undefined)
+      env.T3CODE_PORT = env.T3CODE_PROFILES_ROOT_PORT;
+    delete env.T3CODE_PROFILES_ROOT_PORT;
+  } else {
+    env.T3CODE_HOME = profile.joinPath(profile.profilesHome, profile.id);
+    env.T3CODE_PROFILE = profile.id;
+    env.T3CODE_PROFILES_HOME = profile.profilesHome;
+    env.T3CODE_PROFILES_ROOT_HOME = Option.getOrElse(profile.profilesRootHome, () => "");
+    if (env.T3CODE_PORT !== undefined && env.T3CODE_PROFILES_ROOT_PORT === undefined) {
+      env.T3CODE_PROFILES_ROOT_PORT = env.T3CODE_PORT;
+    }
+    delete env.T3CODE_PORT;
+  }
+  env[PROFILE_CHOSEN_ENV] = "1";
+}
+
+/**
+ * Points a plain app start, one no launch or relaunch picked a profile for, at the startup profile.
+ * Run it before anything reads Config: Effect's environment provider keeps its first snapshot.
+ */
+export function applyStartupProfile(
+  env: Record<string, string | undefined>,
+  input: {
+    readonly homeDirectory: string;
+    readonly joinPath: JoinPath;
+    readonly readFileString: (path: string) => string;
+  },
+): void {
+  if (env[PROFILE_CHOSEN_ENV] !== undefined || (env.T3CODE_PROFILE?.trim() ?? "") !== "") return;
+  const t3Home = Option.filter(
+    Option.fromNullishOr(env.T3CODE_HOME?.trim()),
+    (home) => home !== "",
+  );
+  const profilesHome = resolveDesktopProfilesHome({
+    baseDir: resolveDesktopBaseDir({
+      homeDirectory: input.homeDirectory,
+      joinPath: input.joinPath,
+      t3Home,
+    }),
+    isDevelopment: (env.VITE_DEV_SERVER_URL?.trim() ?? "") !== "",
+    joinPath: input.joinPath,
+    t3Home,
+  });
+  const registry = parseRegistry(
+    Option.liftThrowable(input.readFileString)(input.joinPath(profilesHome, REGISTRY_FILE_NAME)),
+  );
+  setProfileEnv(env, {
+    id: registry.startupProfileId,
+    profilesHome,
+    profilesRootHome: t3Home,
+    joinPath: input.joinPath,
+  });
+}
 
 export interface DesktopProfileWindowBounds {
   readonly x: number;
@@ -174,6 +310,10 @@ export class DesktopProfiles extends Context.Service<
     readonly registryChanges: Stream.Stream<void>;
     /** The name to show beside this window's title; none while the default profile is the only one. */
     readonly windowTitleProfileName: Effect.Effect<Option.Option<string>>;
+    /** Where a profile's server keeps its settings and database. */
+    readonly stateDirOf: (id: string) => string;
+    /** Whether an app process serves this profile now; always true for this one. */
+    readonly isRunning: (id: string) => Effect.Effect<boolean>;
     readonly create: (
       input: DesktopProfileCreateInput,
     ) => Effect.Effect<DesktopProfile, DesktopProfilesError>;
@@ -182,11 +322,21 @@ export class DesktopProfiles extends Context.Service<
     ) => Effect.Effect<DesktopProfilesState, DesktopProfilesError>;
     readonly remove: (id: string) => Effect.Effect<DesktopProfilesState, DesktopProfilesError>;
     readonly setMobile: (id: string) => Effect.Effect<DesktopProfilesState, DesktopProfilesError>;
+    readonly setPreferences: (
+      input: DesktopProfilePreferencesInput,
+    ) => Effect.Effect<DesktopProfilesState, DesktopProfilesError>;
     /** Starts the profile's own app process; one already running reveals its window instead. */
     readonly launch: (
       id: string,
       options: { readonly windowBounds: Option.Option<DesktopProfileWindowBounds> },
     ) => Effect.Effect<void, DesktopProfilesError>;
+    /** Launches the profile to take this window's place; succeeds once its window shows. */
+    readonly switchTo: (
+      id: string,
+      options: { readonly windowBounds: Option.Option<DesktopProfileWindowBounds> },
+    ) => Effect.Effect<void, DesktopProfilesError>;
+    /** Lets a process that switched to this profile quit, now that this one's window shows. */
+    readonly announceShown: Effect.Effect<void>;
   }
 >()("@t3tools/desktop/app/DesktopProfiles") {}
 
@@ -229,6 +379,19 @@ export function selectCopiedServerSettings(
   return Object.fromEntries(Object.entries(source).filter(([key]) => keep(key)));
 }
 
+/** Client settings a new profile starts with; `fromProfile` is false when it starts from scratch. */
+export function selectCopiedClientSettings(
+  source: Readonly<Record<string, unknown>>,
+  sections: ReadonlySet<DesktopProfileCopySection>,
+  fromProfile: boolean,
+): Record<string, unknown> {
+  if (sections.has("appearance")) return { ...source };
+  const keys = fromProfile
+    ? [...CARRIED_CLIENT_SETTINGS_KEYS, ...COPIED_CLIENT_SETTINGS_KEYS]
+    : CARRIED_CLIENT_SETTINGS_KEYS;
+  return Object.fromEntries(Object.entries(source).filter(([key]) => keys.includes(key)));
+}
+
 /** Secret files a new profile needs for the settings it copies, and no others. */
 export function copiedSecretFileNames(
   fileNames: ReadonlyArray<string>,
@@ -244,7 +407,13 @@ const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const hostEnv = yield* HostProcess.Environment;
   const writePermit = yield* Semaphore.make(1);
+  // Read once and dropped, so later launches and relaunches of this process don't inherit it.
+  const switchedFromPid = Option.filter(Option.fromNullishOr(hostEnv[SWITCH_FROM_ENV]), (pid) =>
+    /^\d+$/.test(pid),
+  );
+  delete hostEnv[SWITCH_FROM_ENV];
 
   const registryPath = path.join(environment.profilesHome, REGISTRY_FILE_NAME);
   const currentProfileId = Option.getOrElse(
@@ -279,34 +448,16 @@ const make = Effect.gen(function* () {
       Effect.provideService(Path.Path, path),
     );
 
-  const defaultRecord: ProfileRecord = {
-    id: DESKTOP_DEFAULT_PROFILE_ID,
-    name: DEFAULT_PROFILE_NAME,
-    color: DEFAULT_PROFILE_COLOR,
-    createdAt: "1970-01-01T00:00:00.000Z",
-  };
-
-  const readRegistry = Effect.gen(function* () {
-    const raw = yield* fs.readFileString(registryPath).pipe(Effect.option);
-    const registry = Option.flatMap(raw, decodeRegistry);
-    const value: Registry = Option.getOrElse(registry, () => ({
-      profiles: [],
-      mobileProfileId: DESKTOP_DEFAULT_PROFILE_ID,
-    }));
-    const profiles = value.profiles.some((profile) => profile.id === DESKTOP_DEFAULT_PROFILE_ID)
-      ? value.profiles
-      : [defaultRecord, ...value.profiles];
-    const mobileProfileId = profiles.some((profile) => profile.id === value.mobileProfileId)
-      ? value.mobileProfileId
-      : DESKTOP_DEFAULT_PROFILE_ID;
-    return { profiles, mobileProfileId } satisfies Registry;
-  });
+  const readRegistry = fs
+    .readFileString(registryPath)
+    .pipe(Effect.option, Effect.map(parseRegistry));
 
   const writeRegistry = Effect.fn("desktop.profiles.writeRegistry")(
     function* (registry: Registry, _profileId: string) {
       yield* fs.makeDirectory(environment.profilesHome, { recursive: true });
       const staging = `${registryPath}.${process.pid}.tmp`;
-      yield* fs.writeFileString(staging, yield* encodeJson(registry));
+      // A deleted startup profile must not come back when a new one reuses its id.
+      yield* fs.writeFileString(staging, yield* encodeJson(normalizeRegistry(registry)));
       yield* fs.rename(staging, registryPath);
     },
     (effect, _registry, profileId) =>
@@ -444,7 +595,7 @@ const make = Effect.gen(function* () {
       id: record.id,
       name: record.name,
       color: record.color,
-      isDefault: record.id === DESKTOP_DEFAULT_PROFILE_ID,
+      isOriginal: record.id === DESKTOP_DEFAULT_PROFILE_ID,
       isCurrent: record.id === currentProfileId,
       isRunning: running,
       homePath: homeOf(record.id),
@@ -457,6 +608,8 @@ const make = Effect.gen(function* () {
       profiles,
       currentProfileId,
       mobileProfileId: registry.mobileProfileId,
+      startupProfileId: registry.startupProfileId,
+      openMode: registry.openMode,
     } satisfies DesktopProfilesState;
   }).pipe(Effect.withSpan("desktop.profiles.state"));
 
@@ -535,16 +688,11 @@ const make = Effect.gen(function* () {
       }
     }
 
-    const sourceClientSettings = yield* readJsonObject(
-      path.join(sourceStateDir, "client-settings.json"),
+    const clientSettings = selectCopiedClientSettings(
+      yield* readJsonObject(path.join(sourceStateDir, "client-settings.json")),
+      sections,
+      input.copyFromProfileId !== null,
     );
-    const clientSettings = sections.has("appearance")
-      ? sourceClientSettings
-      : Object.fromEntries(
-          Object.entries(sourceClientSettings).filter(([key]) =>
-            CARRIED_CLIENT_SETTINGS_KEYS.includes(key),
-          ),
-        );
     yield* writeJson(path.join(targetStateDir, "client-settings.json"), clientSettings);
 
     if (sections.has("keybindings")) {
@@ -671,6 +819,18 @@ const make = Effect.gen(function* () {
     (effect) => writePermit.withPermit(effect),
   );
 
+  const setPreferences = Effect.fn("desktop.profiles.setPreferences")(
+    function* (input: DesktopProfilePreferencesInput) {
+      const registry = yield* readRegistry;
+      if (input.startupProfileId !== undefined) {
+        yield* requireProfile(registry, input.startupProfileId);
+      }
+      yield* writeRegistry({ ...registry, ...input }, currentProfileId);
+      return yield* state;
+    },
+    (effect) => writePermit.withPermit(effect),
+  );
+
   const writeWindowBounds = Effect.fn("desktop.profiles.writeWindowBounds")(
     function* (id: string, bounds: DesktopProfileWindowBounds) {
       const settingsPath = path.join(stateDirOf(id), "desktop-settings.json");
@@ -685,43 +845,28 @@ const make = Effect.gen(function* () {
     Effect.catch((error) => Effect.logWarning("Could not place the profile's window", error)),
   );
 
-  const launch = Effect.fn("desktop.profiles.launch")(function* (
+  /** Starts the profile's app process; the effect it returns waits for that process to exit. */
+  const spawnProfile = Effect.fn("desktop.profiles.spawn")(function* (
     id: string,
     options: { readonly windowBounds: Option.Option<DesktopProfileWindowBounds> },
+    extraEnv: Readonly<Record<string, string>>,
   ) {
     yield* requireProfile(yield* readRegistry, id);
     if (Option.isSome(options.windowBounds) && !(yield* isRunning(id))) {
       yield* writeWindowBounds(id, options.windowBounds.value);
     }
-    const env: Record<string, string | undefined> = { ...process.env };
-    if (id === DESKTOP_DEFAULT_PROFILE_ID) {
-      delete env.T3CODE_PROFILE;
-      delete env.T3CODE_PROFILES_HOME;
-      delete env.T3CODE_PROFILES_ROOT_HOME;
-      if (Option.isSome(environment.profilesRootHome)) {
-        env.T3CODE_HOME = environment.profilesRootHome.value;
-      } else {
-        delete env.T3CODE_HOME;
-      }
-      // Development pins the default profile's backend port; other profiles pick a free one.
-      if (env.T3CODE_PROFILES_ROOT_PORT !== undefined)
-        env.T3CODE_PORT = env.T3CODE_PROFILES_ROOT_PORT;
-      delete env.T3CODE_PROFILES_ROOT_PORT;
-    } else {
-      env.T3CODE_HOME = homeOf(id);
-      env.T3CODE_PROFILE = id;
-      env.T3CODE_PROFILES_HOME = environment.profilesHome;
-      env.T3CODE_PROFILES_ROOT_HOME = Option.getOrElse(environment.profilesRootHome, () => "");
-      if (env.T3CODE_PORT !== undefined && env.T3CODE_PROFILES_ROOT_PORT === undefined) {
-        env.T3CODE_PROFILES_ROOT_PORT = env.T3CODE_PORT;
-      }
-      delete env.T3CODE_PORT;
-    }
+    const env = { ...hostEnv, ...extraEnv };
+    setProfileEnv(env, {
+      id,
+      profilesHome: environment.profilesHome,
+      profilesRootHome: environment.profilesRootHome,
+      joinPath: path.join,
+    });
     const appLinkPrefix = `${ElectronProtocol.getDesktopScheme(environment.isDevelopment)}:`;
     const args = process.argv
       .slice(1)
       .filter((arg) => !arg.toLowerCase().startsWith(appLinkPrefix));
-    yield* Effect.try({
+    return yield* Effect.try({
       try: () => {
         const child = NodeChildProcess.spawn(process.execPath, args, {
           cwd: process.cwd(),
@@ -730,10 +875,80 @@ const make = Effect.gen(function* () {
           stdio: "ignore",
         });
         child.unref();
+        const exited = Deferred.makeUnsafe<void>();
+        // A failed spawn reports "error" instead of "exit"; unheard, it would crash this process.
+        for (const event of ["exit", "error"]) {
+          child.once(event, () => Deferred.doneUnsafe(exited, Effect.void));
+        }
+        return Deferred.await(exited);
       },
       catch: (cause) => new DesktopProfilesError({ reason: "launch-failed", profileId: id, cause }),
     });
   });
+
+  const launch = Effect.fn("desktop.profiles.launch")(function* (
+    id: string,
+    options: { readonly windowBounds: Option.Option<DesktopProfileWindowBounds> },
+  ) {
+    yield* spawnProfile(id, options, {}).pipe(Effect.asVoid);
+  });
+
+  // The switching process creates it; the profile it launched removes it once its window shows.
+  const switchMarkerPath = (pid: string, id: string) =>
+    path.join(environment.profilesHome, `switching-${pid}-${id}`);
+
+  const switchTo = Effect.fn("desktop.profiles.switchTo")(function* (
+    id: string,
+    options: { readonly windowBounds: Option.Option<DesktopProfileWindowBounds> },
+  ) {
+    if (yield* isRunning(id)) return yield* launch(id, options);
+    const launchFailed = (cause?: unknown) =>
+      new DesktopProfilesError({ reason: "launch-failed", profileId: id, cause });
+    const marker = switchMarkerPath(String(process.pid), id);
+    yield* Effect.addFinalizer(() => fs.remove(marker, { force: true }).pipe(Effect.ignore));
+    yield* fs
+      .makeDirectory(environment.profilesHome, { recursive: true })
+      .pipe(Effect.andThen(fs.writeFileString(marker, "")), Effect.mapError(launchFailed));
+    const watching = yield* Deferred.make<void>();
+    const shown = yield* fs
+      .watch(environment.profilesHome, {
+        onReady: () => Deferred.doneUnsafe(watching, Effect.void),
+      })
+      .pipe(
+        Stream.filter(
+          (event) => event._tag === "Remove" && path.basename(event.path) === path.basename(marker),
+        ),
+        Stream.runHead,
+        Effect.forkScoped,
+      );
+    yield* Deferred.await(watching).pipe(
+      Effect.raceFirst(Fiber.join(shown)),
+      Effect.mapError(launchFailed),
+    );
+    const exited = yield* spawnProfile(id, options, { [SWITCH_FROM_ENV]: String(process.pid) });
+    // An app process that exits first either failed or found the profile already open elsewhere.
+    const handedOff = yield* Fiber.join(shown).pipe(
+      Effect.map(Option.isSome),
+      Effect.mapError(launchFailed),
+      Effect.raceFirst(exited.pipe(Effect.andThen(isRunning(id)))),
+      Effect.timeoutOption(SWITCH_TIMEOUT),
+    );
+    if (!Option.getOrElse(handedOff, () => false)) return yield* launchFailed();
+  }, Effect.scoped);
+
+  const announceShown = yield* Effect.cached(
+    Option.match(switchedFromPid, {
+      onNone: () => Effect.void,
+      onSome: (pid) =>
+        fs
+          .remove(switchMarkerPath(pid, currentProfileId), { force: true })
+          .pipe(
+            Effect.catch((error) =>
+              Effect.logWarning("Could not tell the switching window to close", error),
+            ),
+          ),
+    }),
+  );
 
   const isMobileProfile = readRegistry.pipe(
     Effect.map((registry) => registry.mobileProfileId === currentProfileId),
@@ -771,11 +986,16 @@ const make = Effect.gen(function* () {
           : Option.none(),
       ),
     ),
+    stateDirOf,
+    isRunning,
     create,
     update,
     remove,
     setMobile,
+    setPreferences,
     launch,
+    switchTo,
+    announceShown,
   });
 });
 
@@ -787,4 +1007,6 @@ export const layerTest = Layer.mock(DesktopProfiles, {
   startedAsMobile: true,
   registryChanges: Stream.empty,
   windowTitleProfileName: Effect.succeedNone,
+  stateDirOf: (id) => id,
+  announceShown: Effect.void,
 });

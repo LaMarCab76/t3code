@@ -375,7 +375,10 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     update: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_UPDATE_CHANNEL, input),
     remove: (id) => ipcRenderer.invoke(IpcChannels.PROFILES_REMOVE_CHANNEL, id),
     setMobile: (id) => ipcRenderer.invoke(IpcChannels.PROFILES_SET_MOBILE_CHANNEL, id),
+    setPreferences: (input) =>
+      ipcRenderer.invoke(IpcChannels.PROFILES_SET_PREFERENCES_CHANNEL, input),
     open: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_OPEN_CHANNEL, input),
+    moveProject: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_MOVE_PROJECT_CHANNEL, input),
   },
   onUpdateState: (listener) => {
     const wrappedListener = (_event: Electron.IpcRendererEvent, state: unknown) => {

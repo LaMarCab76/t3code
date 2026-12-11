@@ -1538,6 +1538,20 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "profiles-startup",
+    title: msg("Profile at app start"),
+    to: "/settings/profiles",
+    searchTerms: [msg("startup launch open default first profile")],
+    desktopOnly: true,
+  },
+  {
+    id: "profiles-open-mode",
+    title: msg("When you pick a profile"),
+    to: "/settings/profiles",
+    searchTerms: [msg("switch switcher click open profile new window this window replace")],
+    desktopOnly: true,
+  },
+  {
     id: "profiles-mobile",
     title: msg("Profile shown in T3 Mobile"),
     to: "/settings/profiles",

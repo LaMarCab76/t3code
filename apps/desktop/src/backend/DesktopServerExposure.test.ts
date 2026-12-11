@@ -194,6 +194,7 @@ describe("DesktopServerExposure", () => {
         startedAsMobile: false,
         registryChanges: Stream.empty,
         windowTitleProfileName: Effect.succeedNone,
+        stateDirOf: (id) => id,
       }),
     },
   ];

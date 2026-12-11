@@ -30,6 +30,8 @@ export type ThreadActionMenuId =
   | "share-guest"
   | "move-workspace"
   | "continue-elsewhere"
+  | "move-profile"
+  | `move-profile:${string}`
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -144,6 +146,8 @@ export interface ThreadActionMenuState {
   /** The thread's machine offers links, this client may move threads, and no move is under way. */
   readonly canContinueElsewhere?: boolean;
   readonly canMoveWorkspace?: boolean;
+  /** The other desktop profiles the thread's whole project can move to. */
+  readonly moveToProfiles?: ReadonlyArray<{ readonly id: string; readonly name: string }>;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
 }
@@ -363,6 +367,18 @@ export function buildThreadActionMenuItems(
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.moveToProfiles?.length
+      ? [
+          {
+            id: "move-profile" as const,
+            label: resolve(msg("Move project to profile")),
+            children: state.moveToProfiles.map((profile) => ({
+              id: `move-profile:${profile.id}` as const,
+              label: profile.name,
+            })),
           },
         ]
       : []),

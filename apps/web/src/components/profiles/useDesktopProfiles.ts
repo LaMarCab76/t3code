@@ -1,4 +1,4 @@
-import type { DesktopProfile } from "@t3tools/contracts";
+import type { DesktopProfile, DesktopProfilePreferencesInput } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
 import { m } from "~/i18n/messages";
@@ -61,5 +61,12 @@ export function openProfile(profile: DesktopProfile, target: "switch" | "window"
   return runProfileAction(
     (bridge) => bridge.open({ id: profile.id, target }),
     m(msg`Could not open ${{ name: profile.name }}`),
+  );
+}
+
+export function setProfilePreferences(input: DesktopProfilePreferencesInput) {
+  return runProfileAction(
+    (bridge) => bridge.setPreferences(input),
+    m(msg("Could not save profile preferences")),
   );
 }
