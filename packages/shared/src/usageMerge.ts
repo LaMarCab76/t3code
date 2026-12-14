@@ -69,6 +69,105 @@ export function isModelCostUnknown(model: ModelTotals): boolean {
   return model.records > 0 && model.unpricedRecords >= model.records;
 }
 
+// Effort and release-channel suffixes name a variant of a model, not another family.
+const MODEL_VARIANT_WORDS = new Set([
+  "latest",
+  "preview",
+  "exp",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+]);
+const MODEL_VENDOR_NAMES = new Map([
+  ["claude", "Claude"],
+  ["gpt", "GPT"],
+  ["gemini", "Gemini"],
+]);
+
+/**
+ * A model's family without version, date or effort. `name` also drops the vendor
+ * ("gpt-6.2-sol" → "Sol"); `full` keeps it ("GPT Sol") so vendors never merge.
+ */
+function usageModelFamily(model: string): { readonly name: string; readonly full: string } {
+  const words = model
+    .slice(model.lastIndexOf("/") + 1)
+    .toLowerCase()
+    // Bedrock-style region and vendor prefixes ("us.anthropic.") and bracketed context tiers.
+    .replace(/^(?:[a-z-]+\.)+/, "")
+    .replace(/\[.*$/, "")
+    .split(/[\s._:-]+/)
+    .filter((word) => word !== "" && !/^v?\d/.test(word) && !MODEL_VARIANT_WORDS.has(word));
+  const title = (list: readonly string[]) =>
+    list
+      .map((word) => MODEL_VENDOR_NAMES.get(word) ?? word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  const named = words.filter((word) => !MODEL_VENDOR_NAMES.has(word));
+  const full = title(words) || model;
+  return { full, name: named.length > 0 ? title(named) : full };
+}
+
+export interface ModelFamily {
+  /** `provider:model` for a lone model, so it still opens that model's details. */
+  readonly key: string;
+  /** Sums of `models`, named after the family when it has several. */
+  readonly totals: ModelTotals;
+  readonly models: readonly ModelTotals[];
+}
+
+/** Folds each provider's versions of one model family together, in order of each family's first model. */
+export function usageModelFamilies(models: readonly ModelTotals[]): ModelFamily[] {
+  const families = new Map<string, ModelTotals[]>();
+  for (const model of models) {
+    const key = `${model.provider}:${usageModelFamily(model.model).full}`;
+    families.set(key, [...(families.get(key) ?? []), model]);
+  }
+  const groups = [...families].map(([key, members]) => ({
+    key,
+    members,
+    family: usageModelFamily(members[0]!.model),
+  }));
+  const names = groups.map(({ members, family }) => `${members[0]!.provider}:${family.name}`);
+  return groups.map(({ key, members, family }, index) => {
+    const first = members[0]!;
+    if (members.length === 1) {
+      return { key: `${first.provider}:${first.model}`, totals: first, models: members };
+    }
+    // Two vendors can share a bare name under one provider ("gpt-5-pro", "gemini-3-pro").
+    const shared = names.indexOf(names[index]!) !== names.lastIndexOf(names[index]!);
+    return {
+      key: `family:${key}`,
+      totals: sumModelTotals(shared ? family.full : family.name, members),
+      models: members,
+    };
+  });
+}
+
+/** Totals of one provider's models under a single name, such as their family or provider. */
+export function sumModelTotals(model: string, members: readonly ModelTotals[]): ModelTotals {
+  const sum = (pick: (member: ModelTotals) => number) =>
+    members.reduce((total, member) => total + pick(member), 0);
+  return {
+    model,
+    provider: members[0]!.provider,
+    costUsd: sum((member) => member.costUsd),
+    totalTokens: sum((member) => member.totalTokens),
+    tokens: {
+      uncachedInputTokens: sum((member) => member.tokens.uncachedInputTokens),
+      cachedInputTokens: sum((member) => member.tokens.cachedInputTokens),
+      cacheCreationTokens: sum((member) => member.tokens.cacheCreationTokens),
+      outputTokens: sum((member) => member.tokens.outputTokens),
+      reasoningTokens: sum((member) => member.tokens.reasoningTokens),
+    },
+    records: sum((member) => member.records),
+    unpricedRecords: sum((member) => member.unpricedRecords),
+    unpricedTokens: sum((member) => member.unpricedTokens),
+    costShare: sum((member) => member.costShare),
+    tokenShare: sum((member) => member.tokenShare),
+  };
+}
+
 export function splitOutputTokens({ outputTokens, reasoningTokens }: UsageTokenTotals) {
   const thinking = Math.min(outputTokens, reasoningTokens);
   return { thinking, otherOutput: outputTokens - thinking };
