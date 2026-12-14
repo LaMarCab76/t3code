@@ -86,8 +86,11 @@ const MODEL_VENDOR_NAMES = new Map([
   ["gemini", "Gemini"],
 ]);
 
-/** A model's name without vendor, version, date or effort: "gpt-6.2-sol" → "Sol", "claude-opus-5-5" → "Opus". */
-function usageModelFamily(model: string): string {
+/**
+ * A model's family without version, date or effort. `name` also drops the vendor
+ * ("gpt-6.2-sol" → "Sol"); `full` keeps it ("GPT Sol") so vendors never merge.
+ */
+function usageModelFamily(model: string): { readonly name: string; readonly full: string } {
   const words = model
     .slice(model.lastIndexOf("/") + 1)
     .toLowerCase()
@@ -96,11 +99,13 @@ function usageModelFamily(model: string): string {
     .replace(/\[.*$/, "")
     .split(/[\s._:-]+/)
     .filter((word) => word !== "" && !/^v?\d/.test(word) && !MODEL_VARIANT_WORDS.has(word));
+  const title = (list: readonly string[]) =>
+    list
+      .map((word) => MODEL_VENDOR_NAMES.get(word) ?? word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   const named = words.filter((word) => !MODEL_VENDOR_NAMES.has(word));
-  const family = (named.length > 0 ? named : words)
-    .map((word) => MODEL_VENDOR_NAMES.get(word) ?? word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-  return family === "" ? model : family;
+  const full = title(words) || model;
+  return { full, name: named.length > 0 ? title(named) : full };
 }
 
 export interface ModelFamily {
@@ -115,18 +120,27 @@ export interface ModelFamily {
 export function usageModelFamilies(models: readonly ModelTotals[]): ModelFamily[] {
   const families = new Map<string, ModelTotals[]>();
   for (const model of models) {
-    const key = `${model.provider}:${usageModelFamily(model.model)}`;
+    const key = `${model.provider}:${usageModelFamily(model.model).full}`;
     families.set(key, [...(families.get(key) ?? []), model]);
   }
-  return [...families].map(([key, members]) => {
+  const groups = [...families].map(([key, members]) => ({
+    key,
+    members,
+    family: usageModelFamily(members[0]!.model),
+  }));
+  const names = groups.map(({ members, family }) => `${members[0]!.provider}:${family.name}`);
+  return groups.map(({ key, members, family }, index) => {
     const first = members[0]!;
-    return members.length === 1
-      ? { key: `${first.provider}:${first.model}`, totals: first, models: members }
-      : {
-          key: `family:${key}`,
-          totals: sumModelTotals(usageModelFamily(first.model), members),
-          models: members,
-        };
+    if (members.length === 1) {
+      return { key: `${first.provider}:${first.model}`, totals: first, models: members };
+    }
+    // Two vendors can share a bare name under one provider ("gpt-5-pro", "gemini-3-pro").
+    const shared = names.indexOf(names[index]!) !== names.lastIndexOf(names[index]!);
+    return {
+      key: `family:${key}`,
+      totals: sumModelTotals(shared ? family.full : family.name, members),
+      models: members,
+    };
   });
 }
 
