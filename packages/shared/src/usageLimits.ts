@@ -902,9 +902,26 @@ export function limitCycle(window: ServerProviderUsageWindow, checkedAt: string)
   const end = Date.parse(window.resetsAt);
   const start = end - window.windowDurationMins * MINUTE;
   const observedAt = window.observedAt ?? checkedAt;
-  const at = Date.parse(observedAt);
-  if (!Number.isFinite(start) || !Number.isFinite(at) || at < start || at > end) return null;
-  return { start, end, resetsAt: window.resetsAt, observedAt, at };
+  const observed = Date.parse(observedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(observed) || observed > end) return null;
+  // A window not started yet resets one full length after the provider's clock, which reads
+  // after our stamp, so the reading lands just before the start it reports.
+  const started = observed >= start;
+  return {
+    start,
+    end,
+    resetsAt: window.resetsAt,
+    observedAt,
+    at: Math.max(observed, start),
+    started,
+  };
+}
+
+/** Untouched windows report no reset clock until their first use, so they have no cycle yet. */
+export function limitWindowUnstarted(pool: LimitPoolWindow) {
+  return pool.members.every(
+    (member) => member.window.resetsAt === undefined && member.window.usedPercent === 0,
+  );
 }
 
 export function limitChartMembers(pool: LimitPoolWindow) {

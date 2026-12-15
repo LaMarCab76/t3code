@@ -182,7 +182,8 @@ const make = Effect.gen(function* () {
             const fresh = accounts.flatMap((account) =>
               account.limits.windows.flatMap((window) => {
                 const cycle = limitCycle(window, account.limits.checkedAt);
-                if (!cycle) return [];
+                // An unstarted rolling window reports a new reset on every probe.
+                if (!cycle?.started) return [];
                 const { end } = historyCycleEnd(account.driver, cycle.end);
                 return [
                   {

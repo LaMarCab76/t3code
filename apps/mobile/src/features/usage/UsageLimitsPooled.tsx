@@ -10,6 +10,7 @@ import {
   collectLimitPools,
   displayLimitWindows,
   limitChartMembers,
+  limitWindowUnstarted,
   paceRemainingPercent,
   remainingPercent,
   usageLimitDisplayPercent,
@@ -679,30 +680,35 @@ export function UsageLimitsSection({
             {mode === "chart" &&
               rows.flatMap(({ window, details }) => {
                 const members = limitChartMembers(window);
-                return members.length > 0
-                  ? [
-                      <View
-                        key={`chart:${window.kind}:${window.id}`}
-                        className="gap-2 border-t border-border py-3"
-                      >
-                        <Text className="text-sm font-t3-medium text-foreground">
-                          {details?.label ?? window.label}
-                        </Text>
-                        <LimitChart
-                          members={members}
-                          color={colors[usageProviderKind(pool.driver) ?? "codex"]}
-                          openDetails={(member) =>
-                            navigation.navigate("SettingsUsageAccount", {
-                              accountKey: member.account.key,
-                              windowId: window.id,
-                              windowKind: window.kind,
-                              environmentIds,
-                            })
-                          }
-                        />
-                      </View>,
-                    ]
-                  : [];
+                if (members.length === 0 && !limitWindowUnstarted(window)) return [];
+                return [
+                  <View
+                    key={`chart:${window.kind}:${window.id}`}
+                    className="gap-2 border-t border-border py-3"
+                  >
+                    <Text className="text-sm font-t3-medium text-foreground">
+                      {details?.label ?? window.label}
+                    </Text>
+                    {members.length > 0 ? (
+                      <LimitChart
+                        members={members}
+                        color={colors[usageProviderKind(pool.driver) ?? "codex"]}
+                        openDetails={(member) =>
+                          navigation.navigate("SettingsUsageAccount", {
+                            accountKey: member.account.key,
+                            windowId: window.id,
+                            windowKind: window.kind,
+                            environmentIds,
+                          })
+                        }
+                      />
+                    ) : (
+                      <Text className="text-xs text-foreground-muted">
+                        {gt`This limit starts counting at its first use.`}
+                      </Text>
+                    )}
+                  </View>,
+                ];
               })}
           </View>
         );

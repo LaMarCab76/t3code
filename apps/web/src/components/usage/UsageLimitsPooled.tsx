@@ -5,6 +5,7 @@ import {
   collectLimitPools,
   displayLimitWindows,
   limitChartMembers,
+  limitWindowUnstarted,
   type LimitAccount,
   type LimitPool,
   type LimitPoolMember,
@@ -916,9 +917,10 @@ export function UsageLimitsPooled({
 
 function UsageLimitCharts({ pool }: { readonly pool: LimitPool }) {
   const m = useMessages();
+  const gt = useGT();
   const charts = displayLimitWindows(pool).flatMap((window) => {
     const members = limitChartMembers(window);
-    if (members.length === 0) return [];
+    if (members.length === 0 && !limitWindowUnstarted(window)) return [];
     const details =
       pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
     return [{ key: `${window.kind}:${window.id}`, label: details?.label ?? window.label, members }];
@@ -926,11 +928,17 @@ function UsageLimitCharts({ pool }: { readonly pool: LimitPool }) {
   if (charts.length === 0) return null;
   const color = barColor(pool.driver);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid items-start gap-4 md:grid-cols-2">
       {charts.map(({ key, label, members }) => (
         <div key={key} className="min-w-0 space-y-2 rounded-lg border border-border/60 p-4">
           <h3 className="text-sm font-medium">{label}</h3>
-          <LimitChart members={members} color={color} />
+          {members.length > 0 ? (
+            <LimitChart members={members} color={color} />
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {gt`This limit starts counting at its first use.`}
+            </p>
+          )}
         </div>
       ))}
     </div>
