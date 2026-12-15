@@ -93,7 +93,7 @@ function LimitPlot({
   });
   const allowed = useEnvironmentScope(history?.environmentId ?? null, AuthOrchestrationReadScope);
   const reads = useEnvironmentQuery(
-    ready && allowed && history
+    ready && allowed && history && cycle.started
       ? serverEnvironment.usageLimitHistory({
           environmentId: history.environmentId,
           input: { target: history.target, windowId: window.id, resetsAt: cycle.resetsAt },

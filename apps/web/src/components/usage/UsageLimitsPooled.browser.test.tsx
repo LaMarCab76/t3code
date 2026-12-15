@@ -83,3 +83,44 @@ it("charts every window with a known length in chart mode, then returns to bars"
   await expect.element(weekly).not.toBeInTheDocument();
   await expect.element(session).not.toBeInTheDocument();
 });
+
+it("charts windows that have not started yet", async () => {
+  const antigravity: ServerProvider = {
+    ...managedChatGpt("antigravity", "Antigravity"),
+    driver: ProviderDriverKind.make("antigravity"),
+    usageLimits: {
+      checkedAt,
+      windows: [
+        // The CLI answers after the read is stamped, so an untouched 5h window starts after it.
+        {
+          id: "gemini-5h",
+          kind: "session",
+          label: "Session",
+          usedPercent: 0,
+          resetsAt: "2026-10-25T21:00:04.000Z",
+          windowDurationMins: 300,
+        },
+        {
+          id: "3p-5h",
+          kind: "session",
+          label: "Claude and GPT session",
+          usedPercent: 0,
+          windowDurationMins: 300,
+        },
+      ],
+    },
+  };
+  const presentations = new Map([
+    [
+      EnvironmentId.make("desk"),
+      { entry: { target: { label: "Desk" } }, serverConfig: { providers: [antigravity] } },
+    ],
+  ]);
+  await using screen = await render(
+    <UsageLimitsPooled presentations={presentations} now={Date.parse(checkedAt)} view="chart" />,
+  );
+  await expect.element(screen.getByRole("img", { name: "0% used · 0% expected" })).toBeVisible();
+  await expect
+    .element(screen.getByText("This limit starts counting at its first use."))
+    .toBeVisible();
+});

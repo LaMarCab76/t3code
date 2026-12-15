@@ -1541,4 +1541,10 @@ it("uses the window observation time for the weekly comparison and joins reading
     },
   );
   expect(limitCycle({ ...weekly, windowDurationMins: undefined }, weekly.observedAt)).toBeNull();
+  // Antigravity stamps the read before its CLI reports an untouched 5h window as resetting in 5h.
+  const unstarted = limitCycle(
+    { ...window, usedPercent: 0, resetsAt: "2026-09-03T17:00:04.000Z" },
+    "2026-09-03T12:00:00.000Z",
+  );
+  expect(unstarted).toMatchObject({ at: Date.parse("2026-09-03T12:00:04.000Z"), started: false });
 });
