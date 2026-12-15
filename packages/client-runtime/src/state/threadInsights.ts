@@ -1,4 +1,4 @@
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type {
   EnvironmentId,
@@ -16,7 +16,7 @@ export interface ThreadInsightsAnswer {
 export function mergeThreadInsights(
   root: ScopedThreadRef,
   answers: ReadonlyMap<string, ThreadInsightsAnswer>,
-  resolve: M = mFallback,
+  resolve: M = mSource,
   omitted: ReadonlySet<string> = new Set(),
 ) {
   const pending: (ScopedThreadRef & { title: string })[] = [];

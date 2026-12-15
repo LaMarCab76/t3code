@@ -164,6 +164,7 @@ function SidebarApprovalCard(props: {
       {live ? (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <ComposerPendingApprovalActions
+            environmentId={props.thread.environmentId}
             requestId={approval.requestId}
             isResponding={responding}
             canRespond={shownWhole}

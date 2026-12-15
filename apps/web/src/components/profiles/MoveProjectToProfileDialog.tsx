@@ -4,10 +4,9 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ProfileMoveResult } from "@t3tools/contracts";
-import { msg, part, plural, T, useGT, Var } from "gt-react";
+import { type M, msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { getDesktopProfilesBridge } from "~/state/desktopProfiles";
 import {
@@ -56,7 +55,7 @@ type Step =
   | { readonly kind: "working"; readonly stage: "export" | "move" | "finish" }
   | { readonly kind: "failed"; readonly message: string; readonly resume: Resume | null };
 
-const failureText = (result: Parameters<typeof squashAtomCommandFailure>[0]) => {
+const failureText = (result: Parameters<typeof squashAtomCommandFailure>[0], m: M) => {
   const error = squashAtomCommandFailure(result);
   return error instanceof Error && error.message !== ""
     ? error.message
@@ -71,6 +70,7 @@ function MoveProjectToProfileDialog({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const { environmentId, projectId, projectTitle, target } = request;
   const inspection = useEnvironmentQuery(
     profileMoveInspection({ environmentId, input: { projectId } }),
@@ -89,7 +89,7 @@ function MoveProjectToProfileDialog({
       const exported = await exportProject({ environmentId, input: { projectId } });
       if (exported._tag === "Failure") {
         if (isAtomCommandInterrupted(exported)) return;
-        setStep({ kind: "failed", message: failureText(exported), resume: null });
+        setStep({ kind: "failed", message: failureText(exported, m), resume: null });
         return;
       }
       moveId = exported.value.moveId;
@@ -114,7 +114,7 @@ function MoveProjectToProfileDialog({
       setStep({
         kind: "failed",
         message: m(
-          msg`The project is in ${{ profile: target.name }} now, but it could not be removed from this profile: ${{ reason: failureText(finished) }}`,
+          msg`The project is in ${{ profile: target.name }} now, but it could not be removed from this profile: ${{ reason: failureText(finished, m) }}`,
         ),
         resume: { stage: "finish", moveId },
       });
@@ -127,7 +127,7 @@ function MoveProjectToProfileDialog({
         title: m(msg`Moved ${{ project: projectTitle }} to ${{ profile: target.name }}`),
         actionProps: {
           children: m(msg`Open ${{ profile: target.name }}`),
-          onClick: () => void openProfile(target, "window"),
+          onClick: () => void openProfile(target, "window", m),
         },
       }),
     );

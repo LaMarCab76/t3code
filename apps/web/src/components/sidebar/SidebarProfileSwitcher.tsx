@@ -9,7 +9,7 @@ import {
   SlidersHorizontalIcon,
   SmartphoneIcon,
 } from "lucide-react";
-import { part, plural, T, useGT } from "gt-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
@@ -68,6 +68,7 @@ function WorkingThreadsWarning({ count }: { readonly count: number }) {
 
 export function SidebarProfileSwitcher() {
   const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const { state, current } = useDesktopProfiles();
   const [createOpen, setCreateOpen] = useState(false);
@@ -82,14 +83,14 @@ export function SidebarProfileSwitcher() {
   // Resolves once the other profile's window shows, which takes a few seconds.
   const runSwitch = async (profile: DesktopProfile) => {
     setSwitchingTo(profile);
-    await openProfile(profile, "switch");
+    await openProfile(profile, "switch", m);
     setSwitchingTo(null);
   };
 
   const openIn = (profile: DesktopProfile, target: DesktopProfileOpenMode) => {
     if (profile.isCurrent) return;
     if (target === "window") {
-      void openProfile(profile, "window");
+      void openProfile(profile, "window", m);
       return;
     }
     if (switchingTo !== null) return;

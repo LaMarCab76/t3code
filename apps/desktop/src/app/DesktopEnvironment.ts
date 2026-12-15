@@ -49,6 +49,7 @@ export class DesktopEnvironment extends Context.Service<
     readonly homeDirectory: string;
     readonly appDataDirectory: string;
     readonly baseDir: string;
+    readonly configuredT3Home: Option.Option<string>;
     readonly stateDir: string;
     /** None in the default profile, which keeps the app's original T3 home. */
     readonly profileId: Option.Option<string>;
@@ -221,6 +222,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     homeDirectory,
     appDataDirectory,
     baseDir,
+    configuredT3Home: config.t3Home,
     stateDir,
     profileId,
     profilesHome,

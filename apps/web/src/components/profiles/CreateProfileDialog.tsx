@@ -108,11 +108,12 @@ function CreateProfileDialogPopup({
           copy: start === "copy" ? copy : [],
         }),
       gt`Could not create the profile`,
+      resolve,
     );
     setBusy(false);
     if (created === null) return;
     onClose();
-    if (openInWindow) void openProfile(created, "window");
+    if (openInWindow) void openProfile(created, "window", resolve);
   };
 
   return (

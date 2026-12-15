@@ -6,7 +6,7 @@ import { msg } from "gt-react";
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 
-import { m } from "../i18n/messages";
+import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 
 type DesktopProfilesBridge = NonNullable<DesktopBridge["profiles"]>;
 
@@ -26,7 +26,11 @@ class DesktopProfilesUnavailableError extends Schema.TaggedError<DesktopProfiles
   {},
 ) {
   override get message(): string {
-    return m(msg("Profiles are unavailable."));
+    return markedTextEnglish(this.i18nMessage);
+  }
+
+  get i18nMessage(): MarkedText {
+    return [msg("Profiles are unavailable.")];
   }
 }
 
@@ -35,7 +39,11 @@ class DesktopProfilesLoadError extends Schema.TaggedError<DesktopProfilesLoadErr
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return m(msg("Failed to load profiles."));
+    return markedTextEnglish(this.i18nMessage);
+  }
+
+  get i18nMessage(): MarkedText {
+    return [msg("Failed to load profiles.")];
   }
 }
 

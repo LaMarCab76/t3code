@@ -1,7 +1,6 @@
 import type { DesktopProfile, DesktopProfilePreferencesInput } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { type M, msg } from "gt-react";
 
-import { m } from "~/i18n/messages";
 import { useEnvironmentQuery } from "~/state/query";
 import {
   desktopProfilesStateAtom,
@@ -28,6 +27,7 @@ export function useDesktopProfiles() {
 export function runProfileAction<A>(
   action: (bridge: NonNullable<ReturnType<typeof getDesktopProfilesBridge>>) => Promise<A>,
   failureTitle: string,
+  m: M,
 ): Promise<A | null> {
   const bridge = getDesktopProfilesBridge();
   if (!bridge) return Promise.resolve(null);
@@ -57,16 +57,18 @@ export function runProfileAction<A>(
   );
 }
 
-export function openProfile(profile: DesktopProfile, target: "switch" | "window") {
+export function openProfile(profile: DesktopProfile, target: "switch" | "window", m: M) {
   return runProfileAction(
     (bridge) => bridge.open({ id: profile.id, target }),
     m(msg`Could not open ${{ name: profile.name }}`),
+    m,
   );
 }
 
-export function setProfilePreferences(input: DesktopProfilePreferencesInput) {
+export function setProfilePreferences(input: DesktopProfilePreferencesInput, m: M) {
   return runProfileAction(
     (bridge) => bridge.setPreferences(input),
     m(msg("Could not save profile preferences")),
+    m,
   );
 }

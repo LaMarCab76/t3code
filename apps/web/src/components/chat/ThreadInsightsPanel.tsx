@@ -66,7 +66,7 @@ export function ThreadInsightsPanel({
       ))}
       {merged.pending.map((ref) => (
         <p key={scopedThreadKey(ref)} className="mb-2 text-muted-foreground">
-          {ref.title}:{" "}
+          {scopedThreadKey(ref) === scopedThreadKey(target) ? gt`This thread` : ref.title}:{" "}
           {configs.get(ref.environmentId)?.threadInsights === true
             ? gt`Loading or unavailable`
             : gt`Environment unavailable or server update required`}{" "}

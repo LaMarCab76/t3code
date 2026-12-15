@@ -17,6 +17,8 @@ export const THREAD_DETAILS_PANEL_LABEL_CLASS =
 
 const THREAD_DETAILS_PANEL_CONTROL_CLASS = `h-8 min-w-0 rounded-lg border-transparent ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} text-[13px] font-medium text-foreground/80`;
 
+export const THREAD_DETAILS_PANEL_INLINE_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} border-0 px-2 ${THREAD_DETAILS_PANEL_RESTING_BUTTON_SURFACE_CLASS}`;
+
 export const THREAD_DETAILS_PANEL_ROW_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} w-full justify-start ${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS}`;
 
 export const THREAD_DETAILS_PANEL_SELECT_ROW_CLASS = `${THREAD_DETAILS_PANEL_ROW_CLASS} gap-0 px-0 [&_[data-slot=select-icon]]:-me-px [&_[data-slot=select-icon]]:relative [&_[data-slot=select-icon]]:flex [&_[data-slot=select-icon]]:h-full [&_[data-slot=select-icon]]:w-8 [&_[data-slot=select-icon]]:shrink-0 [&_[data-slot=select-icon]]:items-center [&_[data-slot=select-icon]]:justify-center [&_[data-slot=select-icon]]:before:absolute [&_[data-slot=select-icon]]:before:-left-px [&_[data-slot=select-icon]]:before:top-1/2 [&_[data-slot=select-icon]]:before:h-4 [&_[data-slot=select-icon]]:before:w-px [&_[data-slot=select-icon]]:before:-translate-y-1/2 [&_[data-slot=select-icon]]:before:bg-transparent hover:[&_[data-slot=select-icon]]:before:bg-border/65 data-popup-open:[&_[data-slot=select-icon]]:before:bg-border/65 [&_[data-slot=select-icon]>svg]:me-0 [&_[data-slot=select-icon]>svg]:size-4 [&_[data-slot=select-icon]>svg]:text-muted-foreground [&_[data-slot=select-icon]>svg]:opacity-100`;
@@ -48,3 +50,10 @@ export const THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS =
 
 export const THREAD_LINEAGE_ROW_CLASS =
   "group/lineage relative has-[[data-slot=thread-insights-menu]]:hover:[&_[data-slot=lineage-meta]]:invisible has-[[data-slot=thread-insights-menu]]:focus-within:[&_[data-slot=lineage-meta]]:invisible has-[[data-slot=thread-insights-menu]_[data-popup-open]]:[&_[data-slot=lineage-meta]]:invisible pointer-coarse:has-[[data-slot=thread-insights-menu]]:[&_[data-slot=lineage-meta]]:invisible [@media(hover:none)]:has-[[data-slot=thread-insights-menu]]:[&_[data-slot=lineage-meta]]:invisible";
+
+export const BACKGROUND_WORK_TOOLTIP = {
+  side: "top",
+  align: "center",
+  sideOffset: 4,
+  collisionAvoidance: { align: "shift", fallbackAxisSide: "none" },
+} as const;

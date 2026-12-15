@@ -7,7 +7,7 @@ import {
   SmartphoneIcon,
   Trash2Icon,
 } from "lucide-react";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { CreateProfileDialog } from "../profiles/CreateProfileDialog";
@@ -46,6 +46,7 @@ import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsL
 
 export function ProfilesSettings() {
   const gt = useGT();
+  const m = useMessages();
   const { state, error, refresh } = useDesktopProfiles();
   const [creating, setCreating] = useState<{ readonly copyFromId: string | null } | null>(null);
   const [editing, setEditing] = useState<DesktopProfile | null>(null);
@@ -107,7 +108,7 @@ export function ProfilesSettings() {
               value={state.startupProfileId}
               onValueChange={(value) => {
                 if (value === null || value === state.startupProfileId) return;
-                void setProfilePreferences({ startupProfileId: value });
+                void setProfilePreferences({ startupProfileId: value }, m);
               }}
             >
               <SelectTrigger aria-label={gt`Profile at app start`} size="sm">
@@ -137,7 +138,7 @@ export function ProfilesSettings() {
                 const openMode = next[0];
                 if (openMode !== "window" && openMode !== "switch") return;
                 if (openMode === state.openMode) return;
-                void setProfilePreferences({ openMode });
+                void setProfilePreferences({ openMode }, m);
               }}
             >
               <Toggle value="window">
@@ -163,6 +164,7 @@ export function ProfilesSettings() {
                 void runProfileAction(
                   (bridge) => bridge.setMobile(value),
                   gt`Could not change the T3 Mobile profile`,
+                  m,
                 );
               }}
             >
@@ -260,6 +262,7 @@ function ProfileRow({
   readonly onDelete: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const isMobile = profile.id === state.mobileProfileId;
   const deleteBlockedReason = profile.isOriginal
     ? gt`The original profile can't be deleted. It keeps the app's own folder.`
@@ -336,7 +339,7 @@ function ProfileRow({
                   aria-label={gt`Open ${{ name: profile.name }} in a new window`}
                   size="icon-sm"
                   variant="ghost"
-                  onClick={() => void openProfile(profile, "window")}
+                  onClick={() => void openProfile(profile, "window", m)}
                 />
               }
             >
@@ -394,6 +397,7 @@ function EditProfileDialogPopup({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const [name, setName] = useState(profile.name);
   const [color, setColor] = useState(profile.color);
   const [busy, setBusy] = useState(false);
@@ -406,6 +410,7 @@ function EditProfileDialogPopup({
     const saved = await runProfileAction(
       (bridge) => bridge.update({ id: profile.id, name: trimmedName, color }),
       gt`Could not save the profile`,
+      m,
     );
     setBusy(false);
     if (saved !== null) onClose();
@@ -467,11 +472,16 @@ function DeleteProfileDialog({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const [busy, setBusy] = useState(false);
 
   const remove = async (target: DesktopProfile) => {
     setBusy(true);
-    await runProfileAction((bridge) => bridge.remove(target.id), gt`Could not delete the profile`);
+    await runProfileAction(
+      (bridge) => bridge.remove(target.id),
+      gt`Could not delete the profile`,
+      m,
+    );
     setBusy(false);
     onClose();
   };

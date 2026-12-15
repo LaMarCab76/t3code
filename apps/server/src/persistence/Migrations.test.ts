@@ -96,6 +96,9 @@ describe("runMigrations", () => {
         [145, "ThreadWorktreeLookupIndex"],
         [146, "IssueThreadIndex"],
         [147, "ScheduledTaskSendMode"],
+        [148, "SubagentResultTransferIndex"],
+        [149, "EffectOutboxPruneIndex"],
+        [150, "WorkflowStepThreadIndex"],
       ]);
       assert.deepStrictEqual(yield* history, migrationManifest);
       assert.deepStrictEqual(yield* sql`SELECT cents FROM usage_subscription_payments`, [

@@ -1,4 +1,4 @@
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 import { Atom, AsyncResult } from "effect/reactivity";
 import * as Option from "effect/Option";
 import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
@@ -6,7 +6,6 @@ import {
   mergeThreadInsights,
   type ThreadInsightsAnswer,
 } from "@t3tools/client-runtime/state/thread-insights";
-import { m } from "../i18n/messages";
 import { orchestrationEnvironment } from "./orchestration";
 import { environmentPresentations } from "./presentation";
 import { environmentThreadShells } from "./threads";
@@ -51,7 +50,7 @@ export const threadInsightsViewAtom = Atom.family((key: string) => {
     }
     const omitted = new Set(queue.map(scopedThreadKey).filter((key) => !visited.has(key)));
     return {
-      ...mergeThreadInsights(target, answers, m, omitted),
+      ...mergeThreadInsights(target, answers, mSource, omitted),
       queries,
       errors: environmentFailed ? [environmentFailure] : [],
       loading,

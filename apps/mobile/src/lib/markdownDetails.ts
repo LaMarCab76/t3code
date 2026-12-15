@@ -2,8 +2,8 @@ import type { RootContent } from "mdast";
 import { splitAssistantInsights } from "@t3tools/shared/markdownPipeline";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
-import { msg } from "gt-react-native";
-import { m, type MessageResolver } from "../i18n/messages";
+import { mSource, msg } from "gt-react-native";
+import type { MessageResolver } from "../i18n/messages";
 
 import { decodeHtmlEntities, markdownHtmlTags, splitLeadingBom } from "./markdownDocument";
 
@@ -34,7 +34,7 @@ const SUMMARY_INNER_TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
  */
 export function splitMarkdownDetails(
   markdown: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<MarkdownDetailsSegment> {
   if (!/<details\b/i.test(markdown)) return [{ kind: "markdown", markdown, sourceOffset: 0 }];
 
@@ -114,7 +114,7 @@ export function splitMarkdownDetails(
   return segments;
 }
 
-export function splitAssistantMarkdownFolds(markdown: string, resolve: MessageResolver = m) {
+export function splitAssistantMarkdownFolds(markdown: string, resolve: MessageResolver = mSource) {
   return splitMarkdownDetails(markdown, resolve).flatMap<
     ReturnType<typeof splitAssistantInsights>[number] | MarkdownDetailsSegment
   >((block) =>

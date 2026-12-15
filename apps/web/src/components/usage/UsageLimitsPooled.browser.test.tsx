@@ -72,12 +72,7 @@ it("charts every window with a known length in chart mode, then returns to bars"
     ],
   ]);
   const pooled = (view: "bars" | "chart") => (
-    <UsageLimitsPooled
-      presentations={presentations}
-      now={Date.parse(checkedAt)}
-      view={view}
-      accessPrompts={[]}
-    />
+    <UsageLimitsPooled presentations={presentations} now={Date.parse(checkedAt)} view={view} />
   );
   await using screen = await render(pooled("chart"));
   const weekly = screen.getByRole("img", { name: "42% used · 57% expected" });
