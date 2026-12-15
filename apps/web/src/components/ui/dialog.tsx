@@ -66,8 +66,9 @@ function useDialogActionInitialFocus() {
   return { popupRef, initialFocus };
 }
 
-function DialogPortal(props: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal container={usePortalContainer()} {...props} />;
+function DialogPortal({ container, ...props }: DialogPrimitive.Portal.Props) {
+  const portalContainer = usePortalContainer();
+  return <DialogPrimitive.Portal container={container ?? portalContainer} {...props} />;
 }
 
 function DialogTrigger(props: DialogPrimitive.Trigger.Props) {
