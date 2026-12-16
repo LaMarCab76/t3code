@@ -12957,6 +12957,7 @@
   "afbadb4e8f9cf280": "OpenRouter에서 로그인을 마친 후 여기로 돌아오세요.",
   "394673f8222519ae": "또는 API 키 붙여넣기",
   "e26f668651d90a25": "음성 모델을 불러올 수 없습니다. 환경 연결과 음성 서버 설정을 확인하세요.",
+  "929573e3cfc82ae9": "모델은 한 번에 하나만 다운로드하거나 변경할 수 있습니다. 현재 작업이 끝난 후 다시 시도하세요.",
   "d36051f565e7adbe": "모델을 다운로드할 수 없습니다. 환경의 연결 상태와 디스크 공간을 확인하세요.",
   "0a75e07822f0a9dc": "모델을 변경할 수 없습니다. 다시 시도하세요.",
   "60558c23fb38674e": [
@@ -13467,81 +13468,6 @@
       }
     ]
   ],
-  "86ad7096817496c8": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["모델 ", ["formatted"], "개"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "이 스레드",
-  "eb11084233d31557": "Branch cleanup incomplete",
-  "a3990db65dd951b1": "Merge and delete branch",
-  "a7f2f76a2458ff20": [
-    "Merge and delete the source branch ",
-    ["branch"],
-    " from the remote and this project? Its clean T3 Code worktree will also be removed."
-  ],
-  "77e6dface4e54d1a": "Snooze until scheduled task runs",
-  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
-  "4ffb3506a1cd56ea": "동기화 중…",
-  "deb1ae7570296599": "사용량을 동기화하지 못했습니다.",
-  "7cc534c2b3bca8ce": "일부 사본을 동기화하지 못했습니다. 다시 시도하세요.",
-  "1259a9d9d8bfd0b5": "사용량 동기화를 확인했습니다.",
-  "d710394b38e869a2": "사용량 동기화",
-  "2531c2280458e5a0": "연결된 환경은 턴이 끝나면 사용량을 저장합니다. 원본이 오프라인이어도 저장된 사본을 사용할 수 있습니다.",
-  "b700919b0b439148": "온라인",
-  "b4e86a500d5ca62e": [["environment"], "에 저장됨 · ", ["date"]],
-  "76e0f3757e9321b3": "지금 동기화",
-  "91abf641626b0075": ["제목 ", ["level"]],
-  "f04700434c174637": "굵게",
-  "e385758f0b6eff93": "기울임꼴",
-  "89191180e8960dd9": "전체 화면에서 프롬프트 편집",
-  "4a72ee3ae0cee5eb": ["첨부 파일(", ["count"], ")"],
-  "7a9985a238bc69ba": "프롬프트 편집기 닫기",
-  "a11b64718a056671": "프롬프트 편집",
-  "73aa44f35aa128cb": "인사이트",
-  "77dd81237100503e": [
-    [
-      "total",
-      "plural",
-      {
-        "one": [["done"], "/", ["total"], " task"],
-        "other": [["done"], "/", ["total"], " tasks"]
-      }
-    ]
-  ],
-  "bd7bf50ade9be535": "요금제 한도",
-  "f05ee16a8f501563": "막대",
-  "418a9041682d44bf": "차트",
-  "8b0f4fd2fc72dc41": [["start"], "~", ["end"]],
-  "3bde9d9632b1ecca": "최근 1년",
-  "3ab4f889a53e08cf": "전체 기간",
-  "7d8ffe2859155d11": "사용자 지정",
-  "58ed033cca5d7eb0": "시작",
-  "738d58543bd97d2f": "종료",
-  "89491e122de77c33": [["start"], "부터 · ", ["end"], "까지"],
-  "46f0bf07a021151c": "전체 기록",
-  "3b27a6a490c52fa4": "적용",
-  "4a726f374f2dc342": "API 비용",
-  "267628a40892a577": "차트 유형",
-  "58616fde92206082": "시간별",
-  "1aba15d288267a0f": "일별",
-  "ccf4f8cd85bccec5": "누적",
-  "0473a22515dc4e3b": "사용량 계산",
-  "988c50e4064bcff2": ["계정 ", ["number"]],
-  "d91bbeb187ad4369": "사용량 한도 계정",
-  "a36511c78c420633": "계정 세부 정보",
-  "038c6261e277170e": ["사용 ", ["used"], "% · 예상 ", ["expected"], "%"],
-  "fc99da62bc4ebff7": ["마지막 측정 ", ["time"]],
-  "73f9230617c07ff3": ["시작 ", ["time"]],
-  "655e5ff47f47156c": ["초기화 ", ["resetsAt"]],
-  "1066a3b5e677540d": "실제 사용량",
-  "49d276d76df39d0b": "예상 사용 속도",
-  "84a4d8488c492fc1": "이전 한도 측정값을 사용할 수 없습니다.",
-  "5fe260368ddf5104": "Claude 인사이트 접기",
   "5743338afcf5b9ca": "T3 Code에서 에이전트에게 위젯을 만들어 달라고 요청하세요",
   "16c8e9fab922a117": "이 위젯은 삭제되었습니다",
   "78ec8705c8d14b46": "업데이트: {time}",
@@ -13635,5 +13561,82 @@
     ["title"],
     "”을(를) 선택하세요."
   ],
+  "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
+  "184a922d82984a2b": "이 스킬 지침을 넣으면 메시지가 너무 길어 보낼 수 없습니다. 초안을 줄이거나 더 짧은 스킬을 선택하세요.",
+  "86ad7096817496c8": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["모델 ", ["formatted"], "개"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "이 스레드",
+  "eb11084233d31557": "Branch cleanup incomplete",
+  "a3990db65dd951b1": "Merge and delete branch",
+  "a7f2f76a2458ff20": [
+    "Merge and delete the source branch ",
+    ["branch"],
+    " from the remote and this project? Its clean T3 Code worktree will also be removed."
+  ],
+  "77e6dface4e54d1a": "Snooze until scheduled task runs",
+  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
+  "4ffb3506a1cd56ea": "동기화 중…",
+  "deb1ae7570296599": "사용량을 동기화하지 못했습니다.",
+  "7cc534c2b3bca8ce": "일부 사본을 동기화하지 못했습니다. 다시 시도하세요.",
+  "1259a9d9d8bfd0b5": "사용량 동기화를 확인했습니다.",
+  "d710394b38e869a2": "사용량 동기화",
+  "2531c2280458e5a0": "연결된 환경은 턴이 끝나면 사용량을 저장합니다. 원본이 오프라인이어도 저장된 사본을 사용할 수 있습니다.",
+  "b700919b0b439148": "온라인",
+  "b4e86a500d5ca62e": [["environment"], "에 저장됨 · ", ["date"]],
+  "76e0f3757e9321b3": "지금 동기화",
+  "91abf641626b0075": ["제목 ", ["level"]],
+  "f04700434c174637": "굵게",
+  "e385758f0b6eff93": "기울임꼴",
+  "89191180e8960dd9": "전체 화면에서 프롬프트 편집",
+  "4a72ee3ae0cee5eb": ["첨부 파일(", ["count"], ")"],
+  "7a9985a238bc69ba": "프롬프트 편집기 닫기",
+  "a11b64718a056671": "프롬프트 편집",
+  "73aa44f35aa128cb": "인사이트",
+  "77dd81237100503e": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["done"], "/", ["total"], " task"],
+        "other": [["done"], "/", ["total"], " tasks"]
+      }
+    ]
+  ],
+  "bd7bf50ade9be535": "요금제 한도",
+  "f05ee16a8f501563": "막대",
+  "418a9041682d44bf": "차트",
+  "8b0f4fd2fc72dc41": [["start"], "~", ["end"]],
+  "3bde9d9632b1ecca": "최근 1년",
+  "3ab4f889a53e08cf": "전체 기간",
+  "7d8ffe2859155d11": "사용자 지정",
+  "58ed033cca5d7eb0": "시작",
+  "738d58543bd97d2f": "종료",
+  "89491e122de77c33": [["start"], "부터 · ", ["end"], "까지"],
+  "46f0bf07a021151c": "전체 기록",
+  "3b27a6a490c52fa4": "적용",
+  "4a726f374f2dc342": "API 비용",
+  "267628a40892a577": "차트 유형",
+  "58616fde92206082": "시간별",
+  "1aba15d288267a0f": "일별",
+  "ccf4f8cd85bccec5": "누적",
+  "0473a22515dc4e3b": "사용량 계산",
+  "988c50e4064bcff2": ["계정 ", ["number"]],
+  "d91bbeb187ad4369": "사용량 한도 계정",
+  "a36511c78c420633": "계정 세부 정보",
+  "038c6261e277170e": ["사용 ", ["used"], "% · 예상 ", ["expected"], "%"],
+  "fc99da62bc4ebff7": ["마지막 측정 ", ["time"]],
+  "73f9230617c07ff3": ["시작 ", ["time"]],
+  "655e5ff47f47156c": ["초기화 ", ["resetsAt"]],
+  "1066a3b5e677540d": "실제 사용량",
+  "49d276d76df39d0b": "예상 사용 속도",
+  "84a4d8488c492fc1": "이전 한도 측정값을 사용할 수 없습니다.",
+  "5fe260368ddf5104": "Claude 인사이트 접기",
   "73322ea62cad21ce": "이 한도는 처음 사용할 때부터 계산됩니다."
 }

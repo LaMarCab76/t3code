@@ -12647,6 +12647,7 @@
   "afbadb4e8f9cf280": "在 OpenRouter 上完成登录，然后回到这里。",
   "394673f8222519ae": "或粘贴 API 密钥",
   "e26f668651d90a25": "无法加载语音模型。请检查环境连接和语音服务器设置。",
+  "929573e3cfc82ae9": "一次只能下载或更改一个模型。请等待当前操作完成后重试。",
   "d36051f565e7adbe": "无法下载模型。请检查环境的连接和磁盘空间。",
   "0a75e07822f0a9dc": "无法更改模型。请重试。",
   "60558c23fb38674e": [
@@ -13154,81 +13155,6 @@
       }
     ]
   ],
-  "86ad7096817496c8": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["formatted"], " 个模型"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "此对话",
-  "eb11084233d31557": "Branch cleanup incomplete",
-  "a3990db65dd951b1": "Merge and delete branch",
-  "a7f2f76a2458ff20": [
-    "Merge and delete the source branch ",
-    ["branch"],
-    " from the remote and this project? Its clean T3 Code worktree will also be removed."
-  ],
-  "77e6dface4e54d1a": "Snooze until scheduled task runs",
-  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
-  "4ffb3506a1cd56ea": "正在同步…",
-  "deb1ae7570296599": "使用量同步失败。",
-  "7cc534c2b3bca8ce": "部分副本未能同步。请重试。",
-  "1259a9d9d8bfd0b5": "已确认使用量同步。",
-  "d710394b38e869a2": "用量同步",
-  "2531c2280458e5a0": "已连接的环境会在每轮结束后保存使用量。来源离线时仍可查看已保存的副本。",
-  "b700919b0b439148": "在线",
-  "b4e86a500d5ca62e": ["已保存到 ", ["environment"], " · ", ["date"]],
-  "76e0f3757e9321b3": "立即同步",
-  "91abf641626b0075": [["level"], " 级标题"],
-  "f04700434c174637": "粗体",
-  "e385758f0b6eff93": "斜体",
-  "89191180e8960dd9": "全屏编辑提示词",
-  "4a72ee3ae0cee5eb": ["附件（", ["count"], "）"],
-  "7a9985a238bc69ba": "关闭提示词编辑器",
-  "a11b64718a056671": "编辑提示词",
-  "73aa44f35aa128cb": "见解",
-  "77dd81237100503e": [
-    [
-      "total",
-      "plural",
-      {
-        "one": [["done"], "/", ["total"], " task"],
-        "other": [["done"], "/", ["total"], " tasks"]
-      }
-    ]
-  ],
-  "bd7bf50ade9be535": "套餐限额",
-  "f05ee16a8f501563": "条形图",
-  "418a9041682d44bf": "图表",
-  "8b0f4fd2fc72dc41": [["start"], " 至 ", ["end"]],
-  "3bde9d9632b1ecca": "最近一年",
-  "3ab4f889a53e08cf": "全部时间",
-  "7d8ffe2859155d11": "自定义",
-  "58ed033cca5d7eb0": "开始日期",
-  "738d58543bd97d2f": "结束日期",
-  "89491e122de77c33": ["从 ", ["start"], " · 到 ", ["end"]],
-  "46f0bf07a021151c": "全部历史记录",
-  "3b27a6a490c52fa4": "应用",
-  "4a726f374f2dc342": "API 费用",
-  "267628a40892a577": "图表类型",
-  "58616fde92206082": "按小时",
-  "1aba15d288267a0f": "按天",
-  "ccf4f8cd85bccec5": "累计",
-  "0473a22515dc4e3b": "使用量统计",
-  "988c50e4064bcff2": ["账户 ", ["number"]],
-  "d91bbeb187ad4369": "使用限额账户",
-  "a36511c78c420633": "账户详情",
-  "038c6261e277170e": ["已使用 ", ["used"], "% · 预期 ", ["expected"], "%"],
-  "fc99da62bc4ebff7": ["上次读取时间 ", ["time"]],
-  "73f9230617c07ff3": ["开始时间 ", ["time"]],
-  "655e5ff47f47156c": ["重置时间 ", ["resetsAt"]],
-  "1066a3b5e677540d": "实际使用量",
-  "49d276d76df39d0b": "预期进度",
-  "84a4d8488c492fc1": "早先的限额读数不可用。",
-  "5fe260368ddf5104": "折叠 Claude 见解",
   "5743338afcf5b9ca": "让 T3 Code 中的智能体制作一个小组件",
   "16c8e9fab922a117": "此小组件已被删除",
   "78ec8705c8d14b46": "更新于 {time}",
@@ -13322,5 +13248,82 @@
     ["title"],
     "”。"
   ],
+  "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
+  "184a922d82984a2b": "插入这些技能说明会使消息过长而无法发送。请缩短草稿或选择更短的技能。",
+  "86ad7096817496c8": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["formatted"], " 个模型"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "此对话",
+  "eb11084233d31557": "Branch cleanup incomplete",
+  "a3990db65dd951b1": "Merge and delete branch",
+  "a7f2f76a2458ff20": [
+    "Merge and delete the source branch ",
+    ["branch"],
+    " from the remote and this project? Its clean T3 Code worktree will also be removed."
+  ],
+  "77e6dface4e54d1a": "Snooze until scheduled task runs",
+  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
+  "4ffb3506a1cd56ea": "正在同步…",
+  "deb1ae7570296599": "使用量同步失败。",
+  "7cc534c2b3bca8ce": "部分副本未能同步。请重试。",
+  "1259a9d9d8bfd0b5": "已确认使用量同步。",
+  "d710394b38e869a2": "用量同步",
+  "2531c2280458e5a0": "已连接的环境会在每轮结束后保存使用量。来源离线时仍可查看已保存的副本。",
+  "b700919b0b439148": "在线",
+  "b4e86a500d5ca62e": ["已保存到 ", ["environment"], " · ", ["date"]],
+  "76e0f3757e9321b3": "立即同步",
+  "91abf641626b0075": [["level"], " 级标题"],
+  "f04700434c174637": "粗体",
+  "e385758f0b6eff93": "斜体",
+  "89191180e8960dd9": "全屏编辑提示词",
+  "4a72ee3ae0cee5eb": ["附件（", ["count"], "）"],
+  "7a9985a238bc69ba": "关闭提示词编辑器",
+  "a11b64718a056671": "编辑提示词",
+  "73aa44f35aa128cb": "见解",
+  "77dd81237100503e": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["done"], "/", ["total"], " task"],
+        "other": [["done"], "/", ["total"], " tasks"]
+      }
+    ]
+  ],
+  "bd7bf50ade9be535": "套餐限额",
+  "f05ee16a8f501563": "条形图",
+  "418a9041682d44bf": "图表",
+  "8b0f4fd2fc72dc41": [["start"], " 至 ", ["end"]],
+  "3bde9d9632b1ecca": "最近一年",
+  "3ab4f889a53e08cf": "全部时间",
+  "7d8ffe2859155d11": "自定义",
+  "58ed033cca5d7eb0": "开始日期",
+  "738d58543bd97d2f": "结束日期",
+  "89491e122de77c33": ["从 ", ["start"], " · 到 ", ["end"]],
+  "46f0bf07a021151c": "全部历史记录",
+  "3b27a6a490c52fa4": "应用",
+  "4a726f374f2dc342": "API 费用",
+  "267628a40892a577": "图表类型",
+  "58616fde92206082": "按小时",
+  "1aba15d288267a0f": "按天",
+  "ccf4f8cd85bccec5": "累计",
+  "0473a22515dc4e3b": "使用量统计",
+  "988c50e4064bcff2": ["账户 ", ["number"]],
+  "d91bbeb187ad4369": "使用限额账户",
+  "a36511c78c420633": "账户详情",
+  "038c6261e277170e": ["已使用 ", ["used"], "% · 预期 ", ["expected"], "%"],
+  "fc99da62bc4ebff7": ["上次读取时间 ", ["time"]],
+  "73f9230617c07ff3": ["开始时间 ", ["time"]],
+  "655e5ff47f47156c": ["重置时间 ", ["resetsAt"]],
+  "1066a3b5e677540d": "实际使用量",
+  "49d276d76df39d0b": "预期进度",
+  "84a4d8488c492fc1": "早先的限额读数不可用。",
+  "5fe260368ddf5104": "折叠 Claude 见解",
   "73322ea62cad21ce": "此限额从首次使用时开始计算。"
 }

@@ -13805,6 +13805,7 @@
   "afbadb4e8f9cf280": "Schließe die Anmeldung bei OpenRouter ab und komm dann hierher zurück.",
   "394673f8222519ae": "oder füge einen API-Schlüssel ein",
   "e26f668651d90a25": "Sprachmodelle konnten nicht geladen werden. Prüfen Sie die Verbindung zur Umgebung und die Einrichtung des Sprachservers.",
+  "929573e3cfc82ae9": "Es kann immer nur ein Modell gleichzeitig heruntergeladen oder geändert werden. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist, und versuchen Sie es dann erneut.",
   "d36051f565e7adbe": "Das Modell konnte nicht heruntergeladen werden. Prüfen Sie die Verbindung und den Speicherplatz der Umgebung.",
   "0a75e07822f0a9dc": "Das Modell konnte nicht geändert werden. Versuchen Sie es erneut.",
   "60558c23fb38674e": [
@@ -14347,82 +14348,6 @@
       }
     ]
   ],
-  "86ad7096817496c8": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["formatted"], " Modell"],
-        "other": [["formatted"], " Modelle"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Dieser Thread",
-  "eb11084233d31557": "Branch cleanup incomplete",
-  "a3990db65dd951b1": "Merge and delete branch",
-  "a7f2f76a2458ff20": [
-    "Merge and delete the source branch ",
-    ["branch"],
-    " from the remote and this project? Its clean T3 Code worktree will also be removed."
-  ],
-  "77e6dface4e54d1a": "Snooze until scheduled task runs",
-  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
-  "4ffb3506a1cd56ea": "Synchronisierung läuft…",
-  "deb1ae7570296599": "Die Synchronisierung der Nutzungsdaten ist fehlgeschlagen.",
-  "7cc534c2b3bca8ce": "Einige Kopien konnten nicht synchronisiert werden. Versuche es erneut.",
-  "1259a9d9d8bfd0b5": "Synchronisierung der Nutzungsdaten bestätigt.",
-  "d710394b38e869a2": "Nutzung synchronisieren",
-  "2531c2280458e5a0": "Verbundene Umgebungen speichern die Nutzung nach einem Durchlauf. Gespeicherte Kopien sind auch verfügbar, wenn die Quelle offline ist.",
-  "b700919b0b439148": "Online",
-  "b4e86a500d5ca62e": ["Gespeichert auf ", ["environment"], " · ", ["date"]],
-  "76e0f3757e9321b3": "Jetzt synchronisieren",
-  "91abf641626b0075": ["Überschrift ", ["level"]],
-  "f04700434c174637": "Fett",
-  "e385758f0b6eff93": "Kursiv",
-  "89191180e8960dd9": "Prompt im Vollbild bearbeiten",
-  "4a72ee3ae0cee5eb": ["Anhänge (", ["count"], ")"],
-  "7a9985a238bc69ba": "Prompt-Editor schließen",
-  "a11b64718a056671": "Prompt bearbeiten",
-  "73aa44f35aa128cb": "Insight",
-  "77dd81237100503e": [
-    [
-      "total",
-      "plural",
-      {
-        "one": [["done"], "/", ["total"], " task"],
-        "other": [["done"], "/", ["total"], " tasks"]
-      }
-    ]
-  ],
-  "bd7bf50ade9be535": "Tariflimits",
-  "f05ee16a8f501563": "Balken",
-  "418a9041682d44bf": "Diagramm",
-  "8b0f4fd2fc72dc41": [["start"], " bis ", ["end"]],
-  "3bde9d9632b1ecca": "Letzte 12 Monate",
-  "3ab4f889a53e08cf": "Gesamter Zeitraum",
-  "7d8ffe2859155d11": "Benutzerdefiniert",
-  "58ed033cca5d7eb0": "Von",
-  "738d58543bd97d2f": "Bis",
-  "89491e122de77c33": ["Von ", ["start"], " · Bis ", ["end"]],
-  "46f0bf07a021151c": "Gesamter Verlauf",
-  "3b27a6a490c52fa4": "Anwenden",
-  "4a726f374f2dc342": "API-Kosten",
-  "267628a40892a577": "Diagrammtyp",
-  "58616fde92206082": "Stündlich",
-  "1aba15d288267a0f": "Täglich",
-  "ccf4f8cd85bccec5": "Kumuliert",
-  "0473a22515dc4e3b": "Nutzungsberechnung",
-  "988c50e4064bcff2": ["Konto ", ["number"]],
-  "d91bbeb187ad4369": "Konto für Nutzungslimit",
-  "a36511c78c420633": "Kontodetails",
-  "038c6261e277170e": [["used"], " % verwendet · ", ["expected"], " % erwartet"],
-  "fc99da62bc4ebff7": ["Letzte Messung ", ["time"]],
-  "73f9230617c07ff3": ["Beginnt ", ["time"]],
-  "655e5ff47f47156c": ["Wird ", ["resetsAt"], " zurückgesetzt"],
-  "1066a3b5e677540d": "Gemessene Nutzung",
-  "49d276d76df39d0b": "Erwartetes Tempo",
-  "84a4d8488c492fc1": "Frühere Messungen des Limits sind nicht verfügbar.",
-  "5fe260368ddf5104": "Claude-Insights einklappen",
   "5743338afcf5b9ca": "Bitte einen Agenten in T3 Code, ein Widget zu erstellen",
   "16c8e9fab922a117": "Dieses Widget wurde gelöscht",
   "78ec8705c8d14b46": "Aktualisiert {time}",
@@ -14526,5 +14451,83 @@
     ["title"],
     "“."
   ],
+  "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
+  "184a922d82984a2b": "Diese Skill-Anweisungen würden die Nachricht zu lang zum Senden machen. Kürze den Entwurf oder wähle einen kürzeren Skill.",
+  "86ad7096817496c8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " Modell"],
+        "other": [["formatted"], " Modelle"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Dieser Thread",
+  "eb11084233d31557": "Branch cleanup incomplete",
+  "a3990db65dd951b1": "Merge and delete branch",
+  "a7f2f76a2458ff20": [
+    "Merge and delete the source branch ",
+    ["branch"],
+    " from the remote and this project? Its clean T3 Code worktree will also be removed."
+  ],
+  "77e6dface4e54d1a": "Snooze until scheduled task runs",
+  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
+  "4ffb3506a1cd56ea": "Synchronisierung läuft…",
+  "deb1ae7570296599": "Die Synchronisierung der Nutzungsdaten ist fehlgeschlagen.",
+  "7cc534c2b3bca8ce": "Einige Kopien konnten nicht synchronisiert werden. Versuche es erneut.",
+  "1259a9d9d8bfd0b5": "Synchronisierung der Nutzungsdaten bestätigt.",
+  "d710394b38e869a2": "Nutzung synchronisieren",
+  "2531c2280458e5a0": "Verbundene Umgebungen speichern die Nutzung nach einem Durchlauf. Gespeicherte Kopien sind auch verfügbar, wenn die Quelle offline ist.",
+  "b700919b0b439148": "Online",
+  "b4e86a500d5ca62e": ["Gespeichert auf ", ["environment"], " · ", ["date"]],
+  "76e0f3757e9321b3": "Jetzt synchronisieren",
+  "91abf641626b0075": ["Überschrift ", ["level"]],
+  "f04700434c174637": "Fett",
+  "e385758f0b6eff93": "Kursiv",
+  "89191180e8960dd9": "Prompt im Vollbild bearbeiten",
+  "4a72ee3ae0cee5eb": ["Anhänge (", ["count"], ")"],
+  "7a9985a238bc69ba": "Prompt-Editor schließen",
+  "a11b64718a056671": "Prompt bearbeiten",
+  "73aa44f35aa128cb": "Insight",
+  "77dd81237100503e": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["done"], "/", ["total"], " task"],
+        "other": [["done"], "/", ["total"], " tasks"]
+      }
+    ]
+  ],
+  "bd7bf50ade9be535": "Tariflimits",
+  "f05ee16a8f501563": "Balken",
+  "418a9041682d44bf": "Diagramm",
+  "8b0f4fd2fc72dc41": [["start"], " bis ", ["end"]],
+  "3bde9d9632b1ecca": "Letzte 12 Monate",
+  "3ab4f889a53e08cf": "Gesamter Zeitraum",
+  "7d8ffe2859155d11": "Benutzerdefiniert",
+  "58ed033cca5d7eb0": "Von",
+  "738d58543bd97d2f": "Bis",
+  "89491e122de77c33": ["Von ", ["start"], " · Bis ", ["end"]],
+  "46f0bf07a021151c": "Gesamter Verlauf",
+  "3b27a6a490c52fa4": "Anwenden",
+  "4a726f374f2dc342": "API-Kosten",
+  "267628a40892a577": "Diagrammtyp",
+  "58616fde92206082": "Stündlich",
+  "1aba15d288267a0f": "Täglich",
+  "ccf4f8cd85bccec5": "Kumuliert",
+  "0473a22515dc4e3b": "Nutzungsberechnung",
+  "988c50e4064bcff2": ["Konto ", ["number"]],
+  "d91bbeb187ad4369": "Konto für Nutzungslimit",
+  "a36511c78c420633": "Kontodetails",
+  "038c6261e277170e": [["used"], " % verwendet · ", ["expected"], " % erwartet"],
+  "fc99da62bc4ebff7": ["Letzte Messung ", ["time"]],
+  "73f9230617c07ff3": ["Beginnt ", ["time"]],
+  "655e5ff47f47156c": ["Wird ", ["resetsAt"], " zurückgesetzt"],
+  "1066a3b5e677540d": "Gemessene Nutzung",
+  "49d276d76df39d0b": "Erwartetes Tempo",
+  "84a4d8488c492fc1": "Frühere Messungen des Limits sind nicht verfügbar.",
+  "5fe260368ddf5104": "Claude-Insights einklappen",
   "73322ea62cad21ce": "Dieses Limit beginnt erst mit der ersten Nutzung zu zählen."
 }

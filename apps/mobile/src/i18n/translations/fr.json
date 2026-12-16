@@ -13809,6 +13809,7 @@
   "afbadb4e8f9cf280": "Terminez la connexion sur OpenRouter, puis revenez ici.",
   "394673f8222519ae": "ou collez une clé d’API",
   "e26f668651d90a25": "Impossible de charger les modèles vocaux. Vérifiez la connexion à l’environnement et la configuration du serveur vocal.",
+  "929573e3cfc82ae9": "Un seul modèle peut être téléchargé ou modifié à la fois. Attendez la fin de l’opération en cours, puis réessayez.",
   "d36051f565e7adbe": "Impossible de télécharger le modèle. Vérifiez la connexion et l’espace disque de l’environnement.",
   "0a75e07822f0a9dc": "Impossible de modifier le modèle. Réessayez.",
   "60558c23fb38674e": [
@@ -14355,82 +14356,6 @@
       }
     ]
   ],
-  "86ad7096817496c8": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["formatted"], " modèle"],
-        "other": [["formatted"], " modèles"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Ce fil",
-  "eb11084233d31557": "Branch cleanup incomplete",
-  "a3990db65dd951b1": "Merge and delete branch",
-  "a7f2f76a2458ff20": [
-    "Merge and delete the source branch ",
-    ["branch"],
-    " from the remote and this project? Its clean T3 Code worktree will also be removed."
-  ],
-  "77e6dface4e54d1a": "Snooze until scheduled task runs",
-  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
-  "4ffb3506a1cd56ea": "Synchronisation…",
-  "deb1ae7570296599": "La synchronisation de l’utilisation a échoué.",
-  "7cc534c2b3bca8ce": "Certaines copies n’ont pas pu être synchronisées. Réessayez.",
-  "1259a9d9d8bfd0b5": "Synchronisation de l’utilisation confirmée.",
-  "d710394b38e869a2": "Synchronisation de l’utilisation",
-  "2531c2280458e5a0": "Les environnements connectés enregistrent l’utilisation à la fin d’un tour. Les copies enregistrées restent disponibles lorsque la source est hors ligne.",
-  "b700919b0b439148": "En ligne",
-  "b4e86a500d5ca62e": ["Enregistré sur ", ["environment"], " · ", ["date"]],
-  "76e0f3757e9321b3": "Synchroniser maintenant",
-  "91abf641626b0075": ["Titre ", ["level"]],
-  "f04700434c174637": "Gras",
-  "e385758f0b6eff93": "Italique",
-  "89191180e8960dd9": "Modifier le prompt en plein écran",
-  "4a72ee3ae0cee5eb": ["Pièces jointes (", ["count"], ")"],
-  "7a9985a238bc69ba": "Fermer l’éditeur de prompt",
-  "a11b64718a056671": "Modifier le prompt",
-  "73aa44f35aa128cb": "Insight",
-  "77dd81237100503e": [
-    [
-      "total",
-      "plural",
-      {
-        "one": [["done"], "/", ["total"], " task"],
-        "other": [["done"], "/", ["total"], " tasks"]
-      }
-    ]
-  ],
-  "bd7bf50ade9be535": "Limites du forfait",
-  "f05ee16a8f501563": "Barres",
-  "418a9041682d44bf": "Graphique",
-  "8b0f4fd2fc72dc41": [["start"], " à ", ["end"]],
-  "3bde9d9632b1ecca": "12 derniers mois",
-  "3ab4f889a53e08cf": "Depuis le début",
-  "7d8ffe2859155d11": "Personnalisé",
-  "58ed033cca5d7eb0": "Du",
-  "738d58543bd97d2f": "Au",
-  "89491e122de77c33": ["Du ", ["start"], " · Au ", ["end"]],
-  "46f0bf07a021151c": "Tout l’historique",
-  "3b27a6a490c52fa4": "Appliquer",
-  "4a726f374f2dc342": "Coût API",
-  "267628a40892a577": "Type de graphique",
-  "58616fde92206082": "Par heure",
-  "1aba15d288267a0f": "Par jour",
-  "ccf4f8cd85bccec5": "Cumulé",
-  "0473a22515dc4e3b": "Calcul de l’utilisation",
-  "988c50e4064bcff2": ["Compte ", ["number"]],
-  "d91bbeb187ad4369": "Compte associé à la limite d’utilisation",
-  "a36511c78c420633": "Détails du compte",
-  "038c6261e277170e": [["used"], " % utilisés · ", ["expected"], " % attendus"],
-  "fc99da62bc4ebff7": ["Dernier relevé ", ["time"]],
-  "73f9230617c07ff3": ["Début ", ["time"]],
-  "655e5ff47f47156c": ["Réinitialisation ", ["resetsAt"]],
-  "1066a3b5e677540d": "Utilisation observée",
-  "49d276d76df39d0b": "Rythme attendu",
-  "84a4d8488c492fc1": "Les relevés précédents de la limite sont indisponibles.",
-  "5fe260368ddf5104": "Replier les encadrés Insight de Claude",
   "5743338afcf5b9ca": "Demandez à un agent dans T3 Code de créer un widget",
   "16c8e9fab922a117": "Ce widget a été supprimé",
   "78ec8705c8d14b46": "Mis à jour {time}",
@@ -14534,5 +14459,83 @@
     ["title"],
     " »."
   ],
+  "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
+  "184a922d82984a2b": "Ces instructions de la compétence rendraient le message trop long pour être envoyé. Raccourcissez le brouillon ou choisissez une compétence plus courte.",
+  "86ad7096817496c8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " modèle"],
+        "other": [["formatted"], " modèles"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Ce fil",
+  "eb11084233d31557": "Branch cleanup incomplete",
+  "a3990db65dd951b1": "Merge and delete branch",
+  "a7f2f76a2458ff20": [
+    "Merge and delete the source branch ",
+    ["branch"],
+    " from the remote and this project? Its clean T3 Code worktree will also be removed."
+  ],
+  "77e6dface4e54d1a": "Snooze until scheduled task runs",
+  "f0925da8185f0e33": "When a turn ends and the thread has a scheduled task coming up, snooze the thread until the task runs.",
+  "4ffb3506a1cd56ea": "Synchronisation…",
+  "deb1ae7570296599": "La synchronisation de l’utilisation a échoué.",
+  "7cc534c2b3bca8ce": "Certaines copies n’ont pas pu être synchronisées. Réessayez.",
+  "1259a9d9d8bfd0b5": "Synchronisation de l’utilisation confirmée.",
+  "d710394b38e869a2": "Synchronisation de l’utilisation",
+  "2531c2280458e5a0": "Les environnements connectés enregistrent l’utilisation à la fin d’un tour. Les copies enregistrées restent disponibles lorsque la source est hors ligne.",
+  "b700919b0b439148": "En ligne",
+  "b4e86a500d5ca62e": ["Enregistré sur ", ["environment"], " · ", ["date"]],
+  "76e0f3757e9321b3": "Synchroniser maintenant",
+  "91abf641626b0075": ["Titre ", ["level"]],
+  "f04700434c174637": "Gras",
+  "e385758f0b6eff93": "Italique",
+  "89191180e8960dd9": "Modifier le prompt en plein écran",
+  "4a72ee3ae0cee5eb": ["Pièces jointes (", ["count"], ")"],
+  "7a9985a238bc69ba": "Fermer l’éditeur de prompt",
+  "a11b64718a056671": "Modifier le prompt",
+  "73aa44f35aa128cb": "Insight",
+  "77dd81237100503e": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["done"], "/", ["total"], " task"],
+        "other": [["done"], "/", ["total"], " tasks"]
+      }
+    ]
+  ],
+  "bd7bf50ade9be535": "Limites du forfait",
+  "f05ee16a8f501563": "Barres",
+  "418a9041682d44bf": "Graphique",
+  "8b0f4fd2fc72dc41": [["start"], " à ", ["end"]],
+  "3bde9d9632b1ecca": "12 derniers mois",
+  "3ab4f889a53e08cf": "Depuis le début",
+  "7d8ffe2859155d11": "Personnalisé",
+  "58ed033cca5d7eb0": "Du",
+  "738d58543bd97d2f": "Au",
+  "89491e122de77c33": ["Du ", ["start"], " · Au ", ["end"]],
+  "46f0bf07a021151c": "Tout l’historique",
+  "3b27a6a490c52fa4": "Appliquer",
+  "4a726f374f2dc342": "Coût API",
+  "267628a40892a577": "Type de graphique",
+  "58616fde92206082": "Par heure",
+  "1aba15d288267a0f": "Par jour",
+  "ccf4f8cd85bccec5": "Cumulé",
+  "0473a22515dc4e3b": "Calcul de l’utilisation",
+  "988c50e4064bcff2": ["Compte ", ["number"]],
+  "d91bbeb187ad4369": "Compte associé à la limite d’utilisation",
+  "a36511c78c420633": "Détails du compte",
+  "038c6261e277170e": [["used"], " % utilisés · ", ["expected"], " % attendus"],
+  "fc99da62bc4ebff7": ["Dernier relevé ", ["time"]],
+  "73f9230617c07ff3": ["Début ", ["time"]],
+  "655e5ff47f47156c": ["Réinitialisation ", ["resetsAt"]],
+  "1066a3b5e677540d": "Utilisation observée",
+  "49d276d76df39d0b": "Rythme attendu",
+  "84a4d8488c492fc1": "Les relevés précédents de la limite sont indisponibles.",
+  "5fe260368ddf5104": "Replier les encadrés Insight de Claude",
   "73322ea62cad21ce": "Cette limite commence à compter dès sa première utilisation."
 }
