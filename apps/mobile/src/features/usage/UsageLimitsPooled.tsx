@@ -651,65 +651,66 @@ export function UsageLimitsSection({
             ) : null}
           </View>
         );
-        const rows = windows.map((window) => ({
-          window,
-          details:
-            pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined,
-        }));
-        const inlineHeading = rows.length === 1 && rows[0]?.details?.label === null;
+        const color = colors[usageProviderKind(pool.driver) ?? "codex"];
+        const rows = windows.map((window) => {
+          const members = mode === "chart" ? limitChartMembers(window) : [];
+          return {
+            window,
+            details:
+              pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined,
+            members,
+            // A window with no recorded history keeps its bar so the chart view still shows it.
+            charted: mode === "chart" && (members.length > 0 || limitWindowUnstarted(window)),
+          };
+        });
+        const inlineHeading =
+          rows.length === 1 && rows[0]?.details?.label === null && !rows[0].charted;
         return (
           <View
             key={pool.driver}
             className="gap-4 rounded-[24px] border-continuous bg-grouped-card p-4"
           >
             {inlineHeading ? null : heading}
-            {rows.map(({ window, details }) => (
-              <PoolWindowRow
-                key={`${window.kind}:${window.id}`}
-                pool={window}
-                color={colors[usageProviderKind(pool.driver) ?? "codex"]}
-                now={now}
-                environmentIds={environmentIds}
-                heading={inlineHeading ? heading : null}
-                accountLabel={accountLabel}
-                label={details?.label}
-                description={details?.description}
-                wide={wide}
-              />
-            ))}
-            {mode === "chart" &&
-              rows.flatMap(({ window, details }) => {
-                const members = limitChartMembers(window);
-                if (members.length === 0 && !limitWindowUnstarted(window)) return [];
-                return [
-                  <View
-                    key={`chart:${window.kind}:${window.id}`}
-                    className="gap-2 border-t border-border py-3"
-                  >
-                    <Text className="text-sm font-t3-medium text-foreground">
-                      {details?.label ?? window.label}
+            {rows.map(({ window, details, members, charted }) =>
+              charted ? (
+                <View key={`chart:${window.kind}:${window.id}`} className="gap-2">
+                  <Text className="text-sm font-t3-medium text-foreground">
+                    {details?.label ?? window.label}
+                  </Text>
+                  {members.length > 0 ? (
+                    <LimitChart
+                      members={members}
+                      color={color}
+                      openDetails={(member) =>
+                        navigation.navigate("SettingsUsageAccount", {
+                          accountKey: member.account.key,
+                          windowId: window.id,
+                          windowKind: window.kind,
+                          environmentIds,
+                        })
+                      }
+                    />
+                  ) : (
+                    <Text className="text-xs text-foreground-muted">
+                      {gt`This limit starts counting at its first use.`}
                     </Text>
-                    {members.length > 0 ? (
-                      <LimitChart
-                        members={members}
-                        color={colors[usageProviderKind(pool.driver) ?? "codex"]}
-                        openDetails={(member) =>
-                          navigation.navigate("SettingsUsageAccount", {
-                            accountKey: member.account.key,
-                            windowId: window.id,
-                            windowKind: window.kind,
-                            environmentIds,
-                          })
-                        }
-                      />
-                    ) : (
-                      <Text className="text-xs text-foreground-muted">
-                        {gt`This limit starts counting at its first use.`}
-                      </Text>
-                    )}
-                  </View>,
-                ];
-              })}
+                  )}
+                </View>
+              ) : (
+                <PoolWindowRow
+                  key={`${window.kind}:${window.id}`}
+                  pool={window}
+                  color={color}
+                  now={now}
+                  environmentIds={environmentIds}
+                  heading={inlineHeading ? heading : null}
+                  accountLabel={accountLabel}
+                  label={details?.label}
+                  description={details?.description}
+                  wide={wide}
+                />
+              ),
+            )}
           </View>
         );
       })}

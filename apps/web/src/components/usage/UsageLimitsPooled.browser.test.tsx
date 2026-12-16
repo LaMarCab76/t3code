@@ -37,7 +37,7 @@ function managedChatGpt(instanceId: string, displayName: string): ServerProvider
   };
 }
 
-it("charts every window with a known length in chart mode, then returns to bars", async () => {
+it("charts replace the bars of every window with a known length, then bars return", async () => {
   const codex = {
     ...managedChatGpt("codex", "Codex"),
     usageLimits: {
@@ -77,11 +77,14 @@ it("charts every window with a known length in chart mode, then returns to bars"
   await using screen = await render(pooled("chart"));
   const weekly = screen.getByRole("img", { name: "42% used · 57% expected" });
   const session = screen.getByRole("img", { name: "24% used · 20% expected" });
+  const weeklyBar = screen.getByText("58%", { exact: true }).first();
   await expect.element(weekly).toBeVisible();
   await expect.element(session).toBeVisible();
+  await expect.element(weeklyBar).not.toBeInTheDocument();
   await screen.rerender(pooled("bars"));
   await expect.element(weekly).not.toBeInTheDocument();
   await expect.element(session).not.toBeInTheDocument();
+  await expect.element(weeklyBar).toBeVisible();
 });
 
 it("charts windows that have not started yet", async () => {
