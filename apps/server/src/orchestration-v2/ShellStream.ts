@@ -3,7 +3,9 @@ import type {
   OrchestrationProjectShell,
   OrchestrationV2OlderSettledCount,
   OrchestrationV2OlderSettledThreads,
+  OrchestrationV2RelatedSubagentTaskProgress,
   OrchestrationV2ShellSnapshot,
+  OrchestrationV2SubagentTaskProgress,
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadShellPatch,
   OrchestrationV2ThreadShellSnapshot,
@@ -217,6 +219,7 @@ type ShellTrimRow = Pick<
  */
 interface ShellTrimFacts {
   readonly subagentThreadIds: Set<string>;
+  readonly subagentParentById: Map<ThreadId, ThreadId>;
   /** Only the store's index knows these; shells alone leave it empty. */
   readonly remoteTaskParentIds: ReadonlySet<string>;
   /**
@@ -234,13 +237,17 @@ const NEWEST_SETTLED_KEPT = 25;
 function shellTrimFacts(rows: ReadonlyArray<ShellTrimRow>): ShellTrimFacts {
   const subagentParentIds = new Set<string>();
   const subagentThreadIds = new Set<string>();
+  const subagentParentById = new Map<ThreadId, ThreadId>();
   const remoteTaskParentIds = new Set<string>();
   const settledTimes: Array<number> = [];
   for (const row of rows) {
     if (row.hasRemoteTasks === true) remoteTaskParentIds.add(row.id);
     if (row.lineage.relationshipToParent === "subagent") {
       subagentThreadIds.add(row.id);
-      if (row.lineage.parentThreadId) subagentParentIds.add(row.lineage.parentThreadId);
+      if (row.lineage.parentThreadId) {
+        subagentParentIds.add(row.lineage.parentThreadId);
+        subagentParentById.set(row.id, row.lineage.parentThreadId);
+      }
     } else if (
       isListedThreadLineage(row.lineage) &&
       row.settledOverride === "settled" &&
@@ -268,6 +275,7 @@ function shellTrimFacts(rows: ReadonlyArray<ShellTrimRow>): ShellTrimFacts {
   }
   return {
     subagentThreadIds,
+    subagentParentById,
     remoteTaskParentIds,
     nestedSubagentAncestorIds,
     olderSettledBeforeMs,
@@ -489,6 +497,7 @@ export const loadSubscriberShellSnapshot = Effect.fn("ShellStream.loadSubscriber
     return {
       snapshot: trimShellSnapshot(base, facts, { ...input.options, now: yield* DateTime.now }),
       subagentThreadIds: facts.subagentThreadIds,
+      subagentParentById: facts.subagentParentById,
     };
   },
 );
@@ -573,6 +582,8 @@ export type ShellApplicationEvent =
       readonly sequence: number;
       readonly event: Pick<OrchestrationV2StoredEvent["event"], "threadId">;
       readonly acknowledgesCommand?: true;
+      readonly mayChangeSubagentTasks?: true;
+      readonly deletedSubagentParentId?: ThreadId;
     };
 
 /** Optimistic client updates wait for these receipts, even when the command changed nothing. */
@@ -615,20 +626,64 @@ export function isSubagentTranscriptEvent(event: OrchestrationV2StoredEvent["eve
   }
 }
 
+export function mayChangeSubagentTasksEvent(event: OrchestrationV2StoredEvent["event"]): boolean {
+  const payload = event.payload as
+    | { readonly kind?: string; readonly type?: string; readonly status?: string }
+    | undefined;
+  switch (event.type) {
+    case "plan.updated":
+      return payload?.kind === "todo_list";
+    case "turn-item.updated":
+      return payload?.type === "todo_list";
+    case "run.updated":
+      return payload?.status === "rolled_back";
+    case "thread.archived":
+    case "thread.unarchived":
+    case "thread.deleted":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function subagentParentIdFromThreadEvent(
+  event: OrchestrationV2StoredEvent["event"],
+): ThreadId | undefined {
+  if (event.type !== "thread.created" && event.type !== "thread.deleted") return undefined;
+  const lineage = (
+    event.payload as
+      | {
+          readonly lineage?: {
+            readonly relationshipToParent?: string | null;
+            readonly parentThreadId?: ThreadId | null;
+          };
+        }
+      | undefined
+  )?.lineage;
+  return lineage?.relationshipToParent === "subagent" && lineage.parentThreadId != null
+    ? lineage.parentThreadId
+    : undefined;
+}
+
 /** Focused subagents receive these updates through their thread subscription. */
 export function shouldPublishShellApplicationEvent(
   stored: ApplicationStoredEvent,
   subagentThreadIds: Set<string>,
+  subagentParentById?: Map<ThreadId, ThreadId>,
 ): boolean {
   if ("aggregateKind" in stored) return true;
   const { event } = stored;
   if (event.type === "thread.created") {
     if (event.payload.lineage.relationshipToParent === "subagent") {
       subagentThreadIds.add(event.threadId);
+      const parentId = subagentParentIdFromThreadEvent(event);
+      if (parentId !== undefined) subagentParentById?.set(event.threadId, parentId);
     }
     return true;
   }
   if (event.type === "thread.deleted") {
+    const parentId = subagentParentIdFromThreadEvent(event);
+    if (parentId !== undefined) subagentParentById?.set(event.threadId, parentId);
     // Replay and the live tail overlap; keep known IDs so late events stay filtered.
     return true;
   }
@@ -637,18 +692,24 @@ export function shouldPublishShellApplicationEvent(
 
 /** Shell updates refetch an aggregate; drop transcript bodies before retaining an event. */
 export function toShellApplicationEvent(stored: ApplicationStoredEvent): ShellApplicationEvent {
-  return "aggregateKind" in stored
-    ? {
-        aggregateKind: stored.aggregateKind,
-        aggregateId: stored.aggregateId,
-        type: stored.type,
-        sequence: stored.sequence,
-      }
-    : {
-        sequence: stored.sequence,
-        event: { threadId: stored.event.threadId },
-        ...(ACKNOWLEDGED_THREAD_EVENTS.has(stored.event.type) && { acknowledgesCommand: true }),
-      };
+  if ("aggregateKind" in stored) {
+    return {
+      aggregateKind: stored.aggregateKind,
+      aggregateId: stored.aggregateId,
+      type: stored.type,
+      sequence: stored.sequence,
+    };
+  }
+  const { event } = stored;
+  const deletedSubagentParentId =
+    event.type === "thread.deleted" ? subagentParentIdFromThreadEvent(event) : undefined;
+  return {
+    sequence: stored.sequence,
+    event: { threadId: event.threadId },
+    ...(ACKNOWLEDGED_THREAD_EVENTS.has(event.type) && { acknowledgesCommand: true }),
+    ...(mayChangeSubagentTasksEvent(event) && { mayChangeSubagentTasks: true }),
+    ...(deletedSubagentParentId !== undefined && { deletedSubagentParentId }),
+  };
 }
 
 export function coalesceShellApplicationEvents<A extends ShellApplicationEvent>(
@@ -661,10 +722,25 @@ export function coalesceShellApplicationEvents<A extends ShellApplicationEvent>(
         ? `project:${stored.aggregateId}`
         : `thread:${stored.event.threadId}`;
     const previous = latestByAggregate.get(key);
+    if (previous === undefined || "aggregateKind" in previous || "aggregateKind" in stored) {
+      latestByAggregate.set(key, stored);
+      continue;
+    }
+    const acknowledgesCommand =
+      previous.acknowledgesCommand === true || stored.acknowledgesCommand === true;
+    const mayChangeSubagentTasks =
+      previous.mayChangeSubagentTasks === true || stored.mayChangeSubagentTasks === true;
+    const deletedSubagentParentId =
+      stored.deletedSubagentParentId ?? previous.deletedSubagentParentId;
     latestByAggregate.set(
       key,
-      previous && "acknowledgesCommand" in previous
-        ? { ...stored, acknowledgesCommand: true }
+      acknowledgesCommand || mayChangeSubagentTasks || deletedSubagentParentId !== undefined
+        ? {
+            ...stored,
+            ...(acknowledgesCommand && { acknowledgesCommand: true as const }),
+            ...(mayChangeSubagentTasks && { mayChangeSubagentTasks: true as const }),
+            ...(deletedSubagentParentId !== undefined && { deletedSubagentParentId }),
+          }
         : stored,
     );
   }
@@ -943,6 +1019,43 @@ interface ShellStreamWireOptions {
   readonly acceptShellDeltas?: boolean;
 }
 
+function withSubagentTaskProgress(
+  thread: OrchestrationV2ThreadShell,
+  subagentTaskProgress: OrchestrationV2SubagentTaskProgress | null,
+): OrchestrationV2ThreadShell {
+  if (subagentTaskProgress === null) {
+    if (thread.subagentTaskProgress === undefined) return thread;
+    const { subagentTaskProgress: _removed, ...rest } = thread;
+    return rest;
+  }
+  return { ...thread, subagentTaskProgress };
+}
+
+function filterAndTrackRelatedSubagentTasks(
+  lastSent: Map<OrchestrationV2ThreadShell["id"], TrackedShellEntry>,
+  related: ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress> | undefined,
+  now: number,
+): ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress> | undefined {
+  if (!related?.length) return undefined;
+  const changed: Array<OrchestrationV2RelatedSubagentTaskProgress> = [];
+  for (const entry of related) {
+    const tracked = lastSent.get(entry.threadId);
+    if (tracked !== undefined) {
+      if (
+        shellValuesEqual(tracked.thread.subagentTaskProgress ?? null, entry.subagentTaskProgress)
+      ) {
+        continue;
+      }
+      lastSent.set(entry.threadId, {
+        thread: withSubagentTaskProgress(tracked.thread, entry.subagentTaskProgress),
+        sentAt: now,
+      });
+    }
+    changed.push(entry);
+  }
+  return changed.length > 0 ? changed : undefined;
+}
+
 /**
  * Applies opt-in wire compaction (`compactShell`, `compactIds`) and sparse delta delivery
  * (`cursor` heartbeats and `thread.patched` diffs) after slow-client coalescing so buffered
@@ -982,10 +1095,26 @@ export function applyShellStreamWireOptions<E, R>(
               case "project.updated":
                 sent.push(compactShell ? { ...item, compactShell: true as const } : item);
                 break;
-              case "thread.removed":
+              case "thread.removed": {
                 lastSent.delete(item.threadId);
-                sent.push(item);
+                if (!acceptShellDeltas) {
+                  sent.push(item);
+                  break;
+                }
+                const related = filterAndTrackRelatedSubagentTasks(
+                  lastSent,
+                  item.relatedSubagentTaskProgress,
+                  now,
+                );
+                sent.push({
+                  kind: "thread.removed" as const,
+                  sequence: item.sequence,
+                  location: item.location,
+                  threadId: item.threadId,
+                  ...(related ? { relatedSubagentTaskProgress: related } : {}),
+                });
                 break;
+              }
               case "thread.updated": {
                 const acknowledgesCommand =
                   "acknowledgesCommand" in item &&
@@ -996,6 +1125,9 @@ export function applyShellStreamWireOptions<E, R>(
                   location: item.location,
                   thread: item.thread,
                   ...(compactShell ? { compactShell: true as const } : {}),
+                  ...(item.relatedSubagentTaskProgress?.length
+                    ? { relatedSubagentTaskProgress: item.relatedSubagentTaskProgress }
+                    : {}),
                 };
                 if (item.location !== "active") {
                   lastSent.delete(item.thread.id);
@@ -1006,6 +1138,11 @@ export function applyShellStreamWireOptions<E, R>(
                   sent.push(fullItem);
                   break;
                 }
+                const related = filterAndTrackRelatedSubagentTasks(
+                  lastSent,
+                  item.relatedSubagentTaskProgress,
+                  now,
+                );
                 const previous = lastSent.get(item.thread.id);
                 if (previous !== undefined) {
                   const patch = diffThreadShell(previous.thread, item.thread);
@@ -1013,6 +1150,7 @@ export function applyShellStreamWireOptions<E, R>(
                     const patchKeys = Object.keys(patch);
                     if (
                       !acknowledgesCommand &&
+                      related === undefined &&
                       now - previous.sentAt < UNCHANGED_THREAD_SHELL_RESEND_MS &&
                       (patchKeys.length === 0 ||
                         (patchKeys.length === 1 && patchKeys[0] === "updatedAt"))
@@ -1021,7 +1159,7 @@ export function applyShellStreamWireOptions<E, R>(
                     }
                     rememberSentThread(lastSent, item.thread, now);
                     sent.push(
-                      patchKeys.length === 0
+                      patchKeys.length === 0 && related === undefined
                         ? { kind: "cursor" as const, sequence: item.sequence }
                         : {
                             kind: "thread.patched" as const,
@@ -1029,13 +1167,21 @@ export function applyShellStreamWireOptions<E, R>(
                             location: item.location,
                             threadId: item.thread.id,
                             patch,
+                            ...(related ? { relatedSubagentTaskProgress: related } : {}),
                           },
                     );
                     break;
                   }
                 }
                 rememberSentThread(lastSent, item.thread, now);
-                sent.push(fullItem);
+                sent.push({
+                  kind: "thread.updated" as const,
+                  sequence: item.sequence,
+                  location: item.location,
+                  thread: item.thread,
+                  ...(compactShell ? { compactShell: true as const } : {}),
+                  ...(related ? { relatedSubagentTaskProgress: related } : {}),
+                });
                 break;
               }
               default:
@@ -1091,17 +1237,51 @@ export function skipUnchangedThreadShells<E, R>(
           }
           if (item.kind === "thread.removed") {
             lastSent.delete(item.threadId);
+            if (item.relatedSubagentTaskProgress?.length) {
+              for (const entry of item.relatedSubagentTaskProgress) {
+                const tracked = lastSent.get(entry.threadId);
+                if (tracked !== undefined) {
+                  lastSent.set(entry.threadId, {
+                    thread: withSubagentTaskProgress(tracked.thread, entry.subagentTaskProgress),
+                    sentAt: now,
+                  });
+                }
+              }
+            }
             return true;
           }
           if (item.kind !== "thread.updated") return true;
+          const relatedChanged =
+            item.relatedSubagentTaskProgress?.some((entry) => {
+              const tracked = lastSent.get(entry.threadId);
+              return (
+                tracked === undefined ||
+                !shellValuesEqual(
+                  tracked.thread.subagentTaskProgress ?? null,
+                  entry.subagentTaskProgress,
+                )
+              );
+            }) === true;
           const previous = lastSent.get(item.thread.id);
           if (
             previous !== undefined &&
+            !relatedChanged &&
             !("acknowledgesCommand" in item) &&
             now - previous.sentAt < UNCHANGED_THREAD_SHELL_RESEND_MS &&
             sameThreadShellIgnoringUpdatedAt(item.thread, previous.thread)
           ) {
             return false;
+          }
+          if (item.relatedSubagentTaskProgress?.length) {
+            for (const entry of item.relatedSubagentTaskProgress) {
+              const tracked = lastSent.get(entry.threadId);
+              if (tracked !== undefined) {
+                lastSent.set(entry.threadId, {
+                  thread: withSubagentTaskProgress(tracked.thread, entry.subagentTaskProgress),
+                  sentAt: now,
+                });
+              }
+            }
           }
           lastSent.set(item.thread.id, { thread: item.thread, sentAt: now });
           return true;
@@ -1114,10 +1294,14 @@ export function skipUnchangedThreadShells<E, R>(
 export function shellStreamItemFromThreadShell(input: {
   readonly stored: Extract<ShellApplicationEvent, { readonly event: unknown }>;
   readonly shell: OrchestrationV2ThreadShell | null;
+  readonly relatedSubagentTaskProgress?: ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress>;
 }): Extract<
   OrchestrationV2ShellStreamItem,
   { readonly kind: "thread.updated" | "thread.removed" }
 > & { readonly acknowledgesCommand?: true } {
+  const related = input.relatedSubagentTaskProgress?.length
+    ? { relatedSubagentTaskProgress: input.relatedSubagentTaskProgress }
+    : {};
   if (input.shell !== null) {
     if (input.shell.archivedAt !== null) {
       return {
@@ -1125,6 +1309,7 @@ export function shellStreamItemFromThreadShell(input: {
         sequence: input.stored.sequence,
         location: "active",
         threadId: input.shell.id,
+        ...related,
       };
     }
     return {
@@ -1133,6 +1318,7 @@ export function shellStreamItemFromThreadShell(input: {
       location: "active",
       thread: input.shell,
       ...("acknowledgesCommand" in input.stored && { acknowledgesCommand: true }),
+      ...related,
     };
   }
 
@@ -1141,6 +1327,7 @@ export function shellStreamItemFromThreadShell(input: {
     sequence: input.stored.sequence,
     location: "active",
     threadId: input.stored.event.threadId,
+    ...related,
   };
 }
 

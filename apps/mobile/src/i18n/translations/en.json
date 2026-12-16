@@ -12803,6 +12803,31 @@
   "6ca37631ec036fbf": "Opens the draft in the new task composer. Swipe left to discard.",
   "2e185af8a72e4ed3": "Sends when the environment reconnects. Opens the task for editing. Swipe left to delete.",
   "acc03b4574ee55a1": "Pending",
+  "eda19f13042a0e1f": [
+    "Main: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagent: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagents: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["From ", ["count"], " subagent"],
+        "other": ["From ", ["count"], " subagents"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Open issue ", ["key"]],
   "aa39617918698ec0": [
     [

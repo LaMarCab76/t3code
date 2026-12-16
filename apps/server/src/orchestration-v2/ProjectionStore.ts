@@ -1603,6 +1603,7 @@ export type AgentAwarenessThread = ProjectThreadAwarenessV2Input["thread"] &
 type ShellThreadRow = {
   readonly thread_id: string;
   readonly payload_json: string;
+  readonly root_thread_id: string | null;
   readonly inherits_history: number;
   readonly worktree_path: string | null;
   readonly latest_run_id: string | null;
@@ -1654,6 +1655,13 @@ type ShellForkRunRow = {
   readonly ordinal: number;
   readonly rolled_back_at: string | null;
   readonly item_count: number;
+};
+
+type ShellSubagentTaskRow = {
+  readonly thread_id: string;
+  readonly parent_thread_id: string | null;
+  readonly task_total: number | null;
+  readonly task_completed: number;
 };
 
 type SettlementThreadRow = Pick<
@@ -2262,6 +2270,40 @@ function latestTaskProgress(projection: OrchestrationV2ThreadProjection) {
   };
 }
 
+function rollupSubagentTaskProgress(
+  rows: ReadonlyArray<ShellSubagentTaskRow>,
+): ReadonlyMap<string, NonNullable<OrchestrationV2ThreadShell["subagentTaskProgress"]>> {
+  if (rows.length === 0) return new Map();
+  const parentBySubagentId = new Map<string, string | null>();
+  for (const row of rows) {
+    parentBySubagentId.set(row.thread_id, row.parent_thread_id);
+  }
+  const totals = new Map<string, { completed: number; total: number; count: number }>();
+  for (const row of rows) {
+    if (row.task_total === null || row.task_total <= 0) continue;
+    const seen = new Set<string>([row.thread_id]);
+    let ancestorId = row.parent_thread_id;
+    while (ancestorId !== null && !seen.has(ancestorId)) {
+      seen.add(ancestorId);
+      const current = totals.get(ancestorId);
+      if (current === undefined) {
+        totals.set(ancestorId, {
+          completed: row.task_completed,
+          total: row.task_total,
+          count: 1,
+        });
+      } else {
+        current.completed += row.task_completed;
+        current.total += row.task_total;
+        current.count += 1;
+      }
+      if (!parentBySubagentId.has(ancestorId)) break;
+      ancestorId = parentBySubagentId.get(ancestorId) ?? null;
+    }
+  }
+  return totals;
+}
+
 /**
  * A provider-native subagent thread never gets runs; its work is a runless root turn whose status
  * follows the subagent, so the shell presents that turn as its activity.
@@ -2655,6 +2697,7 @@ type ShellThreadState = {
   readonly latestUserAuthoredMessageAt: DateTime.Utc | null;
   readonly hasRunningCommand: boolean;
   readonly taskProgress: OrchestrationV2ThreadShell["taskProgress"];
+  readonly subagentTaskProgress: OrchestrationV2ThreadShell["subagentTaskProgress"];
   readonly hasActionableProposedPlan: boolean;
   readonly pendingBackgroundTasks: OrchestrationV2ThreadShell["pendingBackgroundTasks"];
   readonly runningSubagentCount: number;
@@ -2753,6 +2796,9 @@ function shellFromState(input: {
     latestUserAuthoredMessageAt: input.state.latestUserAuthoredMessageAt,
     ...(input.state.hasRunningCommand && { hasRunningCommand: true as const }),
     ...(input.state.taskProgress && { taskProgress: input.state.taskProgress }),
+    ...(input.state.subagentTaskProgress && {
+      subagentTaskProgress: input.state.subagentTaskProgress,
+    }),
     hasActionableProposedPlan: input.state.hasActionableProposedPlan,
     pendingBackgroundTasks: input.state.pendingBackgroundTasks,
     ...(input.state.runningSubagentCount > 0 ||
@@ -11489,9 +11535,13 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
 
     // Migration 98 (and 141) indexes these exact expressions, so reads take them from the index
     // instead of parsing every active thread's payload. Changing one here needs a matching index change.
-    const indexedField = (path: string, read: "json_extract" | "json_type" = "json_extract") =>
+    const indexedField = (
+      path: string,
+      read: "json_extract" | "json_type" = "json_extract",
+      table = "t",
+    ) =>
       sql.literal(
-        `CASE WHEN json_valid(t.payload_json) THEN ${read}(t.payload_json, '${path}') END`,
+        `CASE WHEN json_valid(${table}.payload_json) THEN ${read}(${table}.payload_json, '${path}') END`,
       );
 
     // Mirrors threadShellFromProjection: a provider-native subagent's live runless root turn.
@@ -11578,6 +11628,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             SELECT
               t.thread_id,
               t.payload_json,
+              ${indexedField("$.lineage.rootThreadId")} AS root_thread_id,
               ${inheritsShellHistory} AS inherits_history,
               json_extract(t.payload_json, '$.worktreePath') AS worktree_path,
               presented.run_id AS latest_run_id,
@@ -12360,8 +12411,15 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           ThreadId,
           ReadonlyArray<ShellPendingTurnItem>
         >;
+        readonly subagentTaskProgress?: OrchestrationV2ThreadShell["subagentTaskProgress"];
       }) {
-        const { row, itemCount, providerThreadsByThreadId, pendingTurnItemsByThreadId } = input;
+        const {
+          row,
+          itemCount,
+          providerThreadsByThreadId,
+          pendingTurnItemsByThreadId,
+          subagentTaskProgress,
+        } = input;
         const thread = yield* decodeThreadPayload(row.payload_json);
         const latestUserAuthoredMessageAt =
           row.latest_user_authored_message_at === null
@@ -12515,6 +12573,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           taskProgress: row.task_total
             ? { completed: row.task_completed, total: row.task_total }
             : undefined,
+          subagentTaskProgress,
           hasActionableProposedPlan: row.has_actionable_proposed_plan === 1,
           pendingBackgroundTasks,
           runningSubagentCount,
@@ -12565,16 +12624,44 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         Effect.mapError(shellSnapshotReadError),
       );
 
+    const selectShellSubagentTaskRows = (rootThreadIds: ReadonlyArray<string>) =>
+      sql<ShellSubagentTaskRow>`
+        SELECT
+          sub.thread_id,
+          ${indexedField("$.lineage.parentThreadId", "json_extract", "sub")} AS parent_thread_id,
+          json_array_length(todo.payload_json, '$.steps') AS task_total,
+          (SELECT COUNT(*) FROM json_each(todo.payload_json, '$.steps') AS step
+            WHERE json_extract(step.value, '$.status') = 'completed') AS task_completed
+        FROM orchestration_v2_projection_threads sub
+        LEFT JOIN orchestration_v2_projection_plans todo
+          ON todo.plan_id = CASE
+            WHEN EXISTS (
+              SELECT 1 FROM orchestration_v2_projection_plans p
+              WHERE p.thread_id = sub.thread_id
+                AND p.kind = 'todo_list'
+                AND p.status <> 'superseded'
+            ) THEN ${latestTodoId(sql`sub.thread_id`)}
+          END
+        WHERE sub.deleted_at IS NULL
+          AND sub.archived_at IS NULL
+          AND ${indexedField("$.lineage.relationshipToParent", "json_extract", "sub")} = 'subagent'
+          AND ${indexedField("$.lineage.rootThreadId", "json_extract", "sub")} IN (
+            SELECT value FROM json_each(${encodeIdList(rootThreadIds)})
+          )
+      `;
+
     const readShellRows = Effect.fn("ProjectionStore.readShellRows")(function* (
       threadRows: ReadonlyArray<ShellThreadRow>,
     ) {
       if (threadRows.length === 0) return null;
       const threadIds: Array<ThreadId> = [];
+      const rootThreadIds = new Set<string>();
       const forkIds: Array<ThreadId> = [];
       const activeRunIds: Array<string> = [];
       for (const row of threadRows) {
         const id = ThreadId.make(row.thread_id);
         threadIds.push(id);
+        rootThreadIds.add(row.root_thread_id ?? row.thread_id);
         if (row.inherits_history === 1) forkIds.push(id);
         if (row.active_run_id !== null && row.active_run_status === "running") {
           activeRunIds.push(row.active_run_id);
@@ -12588,6 +12675,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         shellItemCountRows: yield* selectShellItemCounts(threadIds),
         providerThreadRows: yield* selectShellProviderThreadRows(threadIds),
         pendingTurnItemRows: yield* selectShellPendingTurnItemRows(threadIds, activeRunIds),
+        subagentTaskRows: yield* selectShellSubagentTaskRows([...rootThreadIds]),
       };
     });
 
@@ -12600,12 +12688,14 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         rows.shellItemCountRows.map((row) => [row.thread_id, row.item_count]),
       );
       const background = yield* pendingBackgroundDataByThreadId(rows);
+      const subagentTaskProgressByThreadId = rollupSubagentTaskProgress(rows.subagentTaskRows);
       const shells: Array<OrchestrationV2ThreadShell> = [];
       for (const row of rows.threadRows) {
         const state = yield* shellThreadStateFromRow({
           row,
           itemCount: itemCounts.get(row.thread_id) ?? 0,
           ...background,
+          subagentTaskProgress: subagentTaskProgressByThreadId.get(row.thread_id),
         });
         let visibleItemCount = state.itemCount;
         if (row.inherits_history === 1) {

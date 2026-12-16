@@ -13062,6 +13062,31 @@
   "6ca37631ec036fbf": "Öffnet den Entwurf im Eingabefeld für neue Aufgaben. Nach links wischen zum Verwerfen.",
   "2e185af8a72e4ed3": "Wird gesendet, sobald die Umgebung wieder verbunden ist. Öffnet die Aufgabe zum Bearbeiten. Nach links wischen zum Löschen.",
   "acc03b4574ee55a1": "Ausstehend",
+  "eda19f13042a0e1f": [
+    "Hauptthread: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Subagent: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " Subagenten: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Von ", ["count"], " Subagent"],
+        "other": ["Von ", ["count"], " Subagenten"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Issue ", ["key"], " öffnen"],
   "aa39617918698ec0": [
     [

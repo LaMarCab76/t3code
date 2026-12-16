@@ -24119,6 +24119,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "Principal: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagente: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagentes: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["De ", ["count"], " subagente"],
+        "other": ["De ", ["count"], " subagentes"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "Cuenta para el límite",
   "038c6261e277170e": [["used"], "% usado · ", ["expected"], "% esperado"],
   "fc99da62bc4ebff7": ["Última lectura ", ["time"]],

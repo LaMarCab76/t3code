@@ -25836,6 +25836,35 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "Główny: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagent: ", ["subDone"], "/", ["subTotal"]],
+        "few": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]],
+        "many": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Z ", ["count"], " subagenta"],
+        "few": ["Z ", ["count"], " subagentów"],
+        "many": ["Z ", ["count"], " subagentów"],
+        "other": ["Z ", ["count"], " subagentów"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "Konto limitu użycia",
   "038c6261e277170e": ["Wykorzystano ", ["used"], "% · oczekiwano ", ["expected"], "%"],
   "fc99da62bc4ebff7": ["Ostatni odczyt ", ["time"]],

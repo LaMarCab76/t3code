@@ -319,12 +319,21 @@ describe("sidebar progress", () => {
         ...running,
         hasRunningCommand: false,
         runtime: null,
-        taskProgress: { completed: 4, total: 4 },
+        taskProgress: {
+          completed: 4,
+          total: 4,
+          subagentCount: 2,
+          subagentCompleted: 2,
+          subagentTotal: 2,
+        },
       },
     ]);
     await screen.rerender(tree());
     await expect.element(screen.getByText("vp test run")).not.toBeInTheDocument();
     await expect.element(screen.getByText("4/4 tasks").first()).toBeVisible();
+    await expect
+      .element(screen.getByText("Main: 2/2 · 2 subagents: 2/2").first())
+      .toBeInTheDocument();
   });
 });
 

@@ -1287,6 +1287,96 @@ describe("diffThreadShell and applyShellStreamWireOptions", () => {
   );
 
   it.effect(
+    "forwards changed relatedSubagentTaskProgress on subagent deltas and deduplicates against lastSent",
+    () =>
+      Effect.gen(function* () {
+        const parent = fullShell("task-parent");
+        const child = fullShell("task-child", {
+          lineage: {
+            parentThreadId: parent.id,
+            relationshipToParent: "subagent",
+            rootThreadId: parent.id,
+          },
+        });
+        const childWithTodo = fullShell("task-child", {
+          lineage: child.lineage,
+          taskProgress: { completed: 1, total: 3 },
+          updatedAt: at(1_000),
+        });
+        const parentWithSameSubagentTasks = fullShell("task-parent", {
+          subagentTaskProgress: { completed: 1, total: 3, count: 1 },
+          updatedAt: at(2_000),
+        });
+
+        const emitted = yield* runWithOptions(
+          [
+            {
+              kind: "snapshot",
+              snapshot: { ...emptyShellSnapshot, snapshotSequence: 1, threads: [parent, child] },
+            },
+            {
+              kind: "thread.updated",
+              sequence: 2,
+              location: "active",
+              thread: childWithTodo,
+              relatedSubagentTaskProgress: [
+                {
+                  threadId: parent.id,
+                  subagentTaskProgress: { completed: 1, total: 3, count: 1 },
+                },
+              ],
+            },
+            // Parent already holds { completed: 1, total: 3, count: 1 } in lastSent, so an
+            // unchanged related update is stripped and a parent update skips subagentTaskProgress.
+            {
+              kind: "thread.updated",
+              sequence: 3,
+              location: "active",
+              thread: parentWithSameSubagentTasks,
+            },
+            {
+              kind: "thread.removed",
+              sequence: 4,
+              location: "active",
+              threadId: child.id,
+              relatedSubagentTaskProgress: [{ threadId: parent.id, subagentTaskProgress: null }],
+            },
+          ],
+          { compactShell: true, compactIds: true, acceptShellDeltas: true },
+        );
+
+        expect(emitted).toEqual([
+          {
+            kind: "snapshot",
+            snapshot: { ...emptyShellSnapshot, snapshotSequence: 1, threads: [parent, child] },
+            compactShell: true,
+            idTable: true,
+          },
+          {
+            kind: "thread.patched",
+            sequence: 2,
+            location: "active",
+            threadId: child.id,
+            patch: { taskProgress: { completed: 1, total: 3 }, updatedAt: at(1_000) },
+            relatedSubagentTaskProgress: [
+              {
+                threadId: parent.id,
+                subagentTaskProgress: { completed: 1, total: 3, count: 1 },
+              },
+            ],
+          },
+          {
+            kind: "thread.removed",
+            sequence: 4,
+            location: "active",
+            threadId: child.id,
+            relatedSubagentTaskProgress: [{ threadId: parent.id, subagentTaskProgress: null }],
+          },
+        ]);
+      }),
+  );
+
+  it.effect(
     "guardShellChains reload snapshots get compacted and seed sparse thread.patched deltas for waking children",
     () =>
       Effect.gen(function* () {

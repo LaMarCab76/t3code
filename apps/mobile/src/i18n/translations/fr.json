@@ -13065,6 +13065,31 @@
   "6ca37631ec036fbf": "Ouvre le brouillon dans la zone de saisie de nouvelle tâche. Balayez vers la gauche pour le supprimer.",
   "2e185af8a72e4ed3": "Envoyée dès que l’environnement se reconnecte. Ouvre la tâche pour la modifier. Balayez vers la gauche pour la supprimer.",
   "acc03b4574ee55a1": "En attente",
+  "eda19f13042a0e1f": [
+    "Principal : ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " sous-agent : ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " sous-agents : ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["De ", ["count"], " sous-agent"],
+        "other": ["De ", ["count"], " sous-agents"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Ouvrir le ticket ", ["key"]],
   "aa39617918698ec0": [
     [

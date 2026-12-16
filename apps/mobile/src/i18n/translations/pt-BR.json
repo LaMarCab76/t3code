@@ -13008,6 +13008,31 @@
   "6ca37631ec036fbf": "Abre o rascunho no editor de nova tarefa. Deslize para a esquerda para descartar.",
   "2e185af8a72e4ed3": "Envia quando o ambiente se reconectar. Abre a tarefa para edição. Deslize para a esquerda para excluir.",
   "acc03b4574ee55a1": "Pendente",
+  "eda19f13042a0e1f": [
+    "Principal: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagente: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagentes: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["De ", ["count"], " subagente"],
+        "other": ["De ", ["count"], " subagentes"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Abrir issue ", ["key"]],
   "aa39617918698ec0": [
     [

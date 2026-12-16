@@ -2692,6 +2692,20 @@ export const OrchestrationV2LatestVisibleMessageSummary = Schema.Struct({
 export type OrchestrationV2LatestVisibleMessageSummary =
   typeof OrchestrationV2LatestVisibleMessageSummary.Type;
 
+export const OrchestrationV2SubagentTaskProgress = Schema.Struct({
+  completed: NonNegativeInt,
+  total: PositiveInt,
+  count: PositiveInt,
+});
+export type OrchestrationV2SubagentTaskProgress = typeof OrchestrationV2SubagentTaskProgress.Type;
+
+export const OrchestrationV2RelatedSubagentTaskProgress = Schema.Struct({
+  threadId: ThreadId,
+  subagentTaskProgress: Schema.NullOr(OrchestrationV2SubagentTaskProgress),
+});
+export type OrchestrationV2RelatedSubagentTaskProgress =
+  typeof OrchestrationV2RelatedSubagentTaskProgress.Type;
+
 export const OrchestrationV2ThreadShell = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -2747,6 +2761,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   taskProgress: Schema.optionalKey(
     Schema.Struct({ completed: NonNegativeInt, total: PositiveInt }),
   ),
+  subagentTaskProgress: Schema.optionalKey(OrchestrationV2SubagentTaskProgress),
   hasActionableProposedPlan: Schema.Boolean,
   pendingBackgroundTasks: Schema.optional(Schema.Array(OrchestrationV2PendingBackgroundTask)).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
@@ -2843,6 +2858,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   latestUserAuthoredMessageAt: OrchestrationV2ThreadShell.fields.latestUserAuthoredMessageAt,
   hasRunningCommand: OrchestrationV2ThreadShell.fields.hasRunningCommand,
   taskProgress: OrchestrationV2ThreadShell.fields.taskProgress,
+  subagentTaskProgress: OrchestrationV2ThreadShell.fields.subagentTaskProgress,
   hasActionableProposedPlan: Schema.optionalKey(
     OrchestrationV2ThreadShell.fields.hasActionableProposedPlan,
   ),
@@ -3031,6 +3047,9 @@ export const OrchestrationV2ShellStreamItemBase = Schema.Union([
     location: Schema.Literals(["active", "archive"]),
     thread: OrchestrationV2ThreadShell,
     compactShell: CompactShellMarker,
+    relatedSubagentTaskProgress: Schema.optionalKey(
+      Schema.Array(OrchestrationV2RelatedSubagentTaskProgress),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("thread.patched"),
@@ -3038,12 +3057,18 @@ export const OrchestrationV2ShellStreamItemBase = Schema.Union([
     location: Schema.Literals(["active", "archive"]),
     threadId: ThreadId,
     patch: OrchestrationV2ThreadShellPatch,
+    relatedSubagentTaskProgress: Schema.optionalKey(
+      Schema.Array(OrchestrationV2RelatedSubagentTaskProgress),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("thread.removed"),
     sequence: NonNegativeInt,
     location: Schema.Literals(["active", "archive"]),
     threadId: ThreadId,
+    relatedSubagentTaskProgress: Schema.optionalKey(
+      Schema.Array(OrchestrationV2RelatedSubagentTaskProgress),
+    ),
   }),
 ]);
 

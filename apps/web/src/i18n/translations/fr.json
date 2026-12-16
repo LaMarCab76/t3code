@@ -24227,6 +24227,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "Principal : ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " sous-agent : ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " sous-agents : ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["De ", ["count"], " sous-agent"],
+        "other": ["De ", ["count"], " sous-agents"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "Compte associé à la limite d’utilisation",
   "038c6261e277170e": [["used"], " % utilisés · ", ["expected"], " % attendus"],
   "fc99da62bc4ebff7": ["Dernier relevé ", ["time"]],

@@ -24182,6 +24182,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "Hauptthread: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Subagent: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " Subagenten: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Von ", ["count"], " Subagent"],
+        "other": ["Von ", ["count"], " Subagenten"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "Konto für Nutzungslimit",
   "038c6261e277170e": [["used"], " % verwendet · ", ["expected"], " % erwartet"],
   "fc99da62bc4ebff7": ["Letzte Messung ", ["time"]],

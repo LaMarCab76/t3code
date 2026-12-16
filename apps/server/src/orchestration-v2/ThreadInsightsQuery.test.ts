@@ -52,6 +52,7 @@ const thread = Effect.fn("test.insights.thread")(function* (
   name: string,
   parent: ThreadId | null = null,
   relationship: "fork" | "subagent" | null = null,
+  rootId: ThreadId | null = null,
 ) {
   const id = ThreadId.make(name);
   yield* apply({
@@ -75,7 +76,7 @@ const thread = Effect.fn("test.insights.thread")(function* (
       lineage: {
         parentThreadId: parent,
         relationshipToParent: relationship,
-        rootThreadId: parent ?? id,
+        rootThreadId: rootId ?? parent ?? id,
       },
       forkedFrom: null,
       createdAt: now,
@@ -335,6 +336,11 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
         completed: 1,
         total: 1,
       });
+      expect((yield* store.getThreadShell(root))?.subagentTaskProgress).toEqual({
+        completed: 1,
+        total: 1,
+        count: 1,
+      });
       const query = yield* ThreadInsightsQuery.ThreadInsightsQuery;
       for (const threadId of [root, child]) {
         const result = yield* query.read({ threadId });
@@ -343,6 +349,52 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
         ]);
       }
     }),
+  );
+  it.effect(
+    "rolls up app-owned, native, and nested subagent taskProgress onto shells without leaking across forks",
+    () =>
+      Effect.gen(function* () {
+        const root = yield* thread("rollup-root");
+        const directSub = yield* thread("rollup-direct", root, "subagent", root);
+        const intermediate = yield* thread("rollup-middle", root, "subagent", root);
+        const nestedSub = yield* thread("rollup-nested", intermediate, "subagent", root);
+        const nativeSub = yield* thread("rollup-native", root, "subagent", root);
+        const fork = yield* thread("rollup-fork", root, "fork", root);
+        const forkSub = yield* thread("rollup-fork-sub", fork, "subagent", root);
+
+        const directRun = yield* run(directSub, 1);
+        yield* plan(directRun, "direct-todo", true);
+        const nestedRun = yield* run(nestedSub, 1);
+        yield* plan(nestedRun, "nested-todo", false);
+        yield* plan({ threadId: nativeSub, id: null }, "native-todo", true, "active", 1);
+        const forkSubRun = yield* run(forkSub, 1);
+        yield* plan(forkSubRun, "fork-sub-todo", true);
+
+        const store = yield* ProjectionStore.ProjectionStoreV2;
+        const snapshot = yield* store.getShellSnapshot({ location: "active" });
+        const byId = new Map(snapshot.threads.map((shell) => [shell.id, shell]));
+        expect(byId.get(root)?.taskProgress).toBeUndefined();
+        expect(byId.get(root)?.subagentTaskProgress).toEqual({
+          completed: 2,
+          total: 3,
+          count: 3,
+        });
+        expect(byId.get(intermediate)?.subagentTaskProgress).toEqual({
+          completed: 0,
+          total: 1,
+          count: 1,
+        });
+        expect(byId.get(fork)?.subagentTaskProgress).toEqual({
+          completed: 1,
+          total: 1,
+          count: 1,
+        });
+        expect((yield* store.getThreadShell(root))?.subagentTaskProgress).toEqual({
+          completed: 2,
+          total: 3,
+          count: 3,
+        });
+      }),
   );
   it.effect("bounds provider-turn reads and exposes omitted rows before decoding", () =>
     Effect.gen(function* () {

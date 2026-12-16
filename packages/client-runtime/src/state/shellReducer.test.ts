@@ -305,6 +305,47 @@ describe("applyShellStreamEvents", () => {
     expect(batched.threads[0]?.providerInstanceHistory).toEqual([ProviderInstanceId.make("codex")]);
   });
 
+  it("applies and clears relatedSubagentTaskProgress on ancestor threads consistently", () => {
+    const child = {
+      ...b,
+      lineage: {
+        parentThreadId: a.id,
+        relationshipToParent: "subagent" as const,
+        rootThreadId: a.id,
+      },
+    };
+    const seed = { ...v2ShellSnapshot, snapshotSequence: 4, threads: [a, child] };
+    const events: Array<ShellStreamEvent> = [
+      {
+        kind: "thread.patched",
+        sequence: 5,
+        location: "active",
+        threadId: child.id,
+        patch: { taskProgress: { completed: 2, total: 3 } },
+        relatedSubagentTaskProgress: [
+          { threadId: a.id, subagentTaskProgress: { completed: 2, total: 3, count: 1 } },
+        ],
+      },
+      {
+        kind: "thread.removed",
+        sequence: 6,
+        location: "active",
+        threadId: child.id,
+        relatedSubagentTaskProgress: [{ threadId: a.id, subagentTaskProgress: null }],
+      },
+    ];
+    const afterPatch = applyShellStreamEvent(seed, events[0]!);
+    expect(afterPatch.threads.find((t) => t.id === a.id)?.subagentTaskProgress).toEqual({
+      completed: 2,
+      total: 3,
+      count: 1,
+    });
+    const batched = applyShellStreamEvents(seed, events);
+    const sequential = events.reduce(applyShellStreamEvent, seed);
+    expect(batched).toEqual(sequential);
+    expect(batched.threads.find((t) => t.id === a.id)?.subagentTaskProgress).toBeUndefined();
+  });
+
   it("flags missing active thread.patched targets without advancing snapshotSequence past them", () => {
     const seed = { ...v2ShellSnapshot, snapshotSequence: 4, threads: [a] };
     const missingId = ThreadId.make("missing-thread");

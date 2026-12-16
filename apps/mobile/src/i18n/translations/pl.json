@@ -14069,6 +14069,35 @@
   "6ca37631ec036fbf": "Otwiera szkic w composerze nowego zadania. Przesuń w lewo, aby porzucić.",
   "2e185af8a72e4ed3": "Wyśle po ponownym połączeniu środowiska. Otwiera zadanie do edycji. Przesuń w lewo, aby usunąć.",
   "acc03b4574ee55a1": "Oczekujące",
+  "eda19f13042a0e1f": [
+    "Główny: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagent: ", ["subDone"], "/", ["subTotal"]],
+        "few": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]],
+        "many": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagentów: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Z ", ["count"], " subagenta"],
+        "few": ["Z ", ["count"], " subagentów"],
+        "many": ["Z ", ["count"], " subagentów"],
+        "other": ["Z ", ["count"], " subagentów"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Otwórz zgłoszenie ", ["key"]],
   "aa39617918698ec0": [
     [

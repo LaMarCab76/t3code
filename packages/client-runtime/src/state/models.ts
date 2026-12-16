@@ -11,6 +11,7 @@ import type {
   OrchestrationV2ProviderGoal,
   OrchestrationV2RunStatus,
   OrchestrationV2ProviderFailureClass,
+  OrchestrationV2SubagentTaskProgress,
   OrchestrationV2ThreadProjection,
   OrchestrationV2ThreadShell,
   PlanId,
@@ -227,7 +228,7 @@ export interface EnvironmentThreadShell {
   /** Guest messages waiting for the owner to send or dismiss. */
   readonly pendingGuestMessageCount?: number;
   readonly hasRunningCommand?: boolean;
-  readonly taskProgress?: OrchestrationV2ThreadShell["taskProgress"];
+  readonly taskProgress?: ThreadTaskProgress;
   readonly hasActionableProposedPlan: boolean;
   readonly pendingBackgroundTasks: ReadonlyArray<
     NonNullable<OrchestrationV2ThreadShell["pendingBackgroundTasks"]>[number]
@@ -332,10 +333,45 @@ export function scopeProject(
 
 export type PendingSubagentRequest = "approval" | "user_input";
 
+export interface ThreadTaskProgress {
+  readonly completed: number;
+  readonly total: number;
+  /** Number of subagents contributing tasks; absent when only the thread itself has tasks. */
+  readonly subagentCount?: number;
+  /** Completed tasks contributed by subagents; present when subagentCount is set. */
+  readonly subagentCompleted?: number;
+  /** Total tasks contributed by subagents; present when subagentCount is set. */
+  readonly subagentTotal?: number;
+}
+
+function combineThreadTaskProgress(
+  own: OrchestrationV2ThreadShell["taskProgress"],
+  localSubagents: OrchestrationV2ThreadShell["subagentTaskProgress"],
+  remoteSubagents: OrchestrationV2SubagentTaskProgress | null = null,
+): ThreadTaskProgress | undefined {
+  const subCompleted = (localSubagents?.completed ?? 0) + (remoteSubagents?.completed ?? 0);
+  const subTotal = (localSubagents?.total ?? 0) + (remoteSubagents?.total ?? 0);
+  const subCount = (localSubagents?.count ?? 0) + (remoteSubagents?.count ?? 0);
+  const completed = (own?.completed ?? 0) + subCompleted;
+  const total = (own?.total ?? 0) + subTotal;
+  if (total <= 0) return undefined;
+  if (subCount <= 0 || subTotal <= 0) {
+    return { completed, total };
+  }
+  return {
+    completed,
+    total,
+    subagentCount: subCount,
+    subagentCompleted: subCompleted,
+    subagentTotal: subTotal,
+  };
+}
+
 export function presentThreadShell(
   environmentId: EnvironmentId,
   thread: OrchestrationV2ThreadShell,
   pendingSubagentRequest: PendingSubagentRequest | null = null,
+  remoteSubagentTaskProgress: OrchestrationV2SubagentTaskProgress | null = null,
 ): EnvironmentThreadShell {
   const updatedAt = iso(thread.updatedAt);
   const latestRun =
@@ -371,6 +407,11 @@ export function presentThreadShell(
   );
   const pullRequests = threadPullRequestsOf(thread);
   const branchPullRequest = thread.branchPullRequest ?? null;
+  const taskProgress = combineThreadTaskProgress(
+    thread.taskProgress,
+    thread.subagentTaskProgress,
+    remoteSubagentTaskProgress,
+  );
   return {
     environmentId,
     id: thread.id,
@@ -417,7 +458,7 @@ export function presentThreadShell(
     pendingSubagentRequest,
     pendingGuestMessageCount: thread.pendingGuestMessageCount ?? 0,
     hasRunningCommand: thread.hasRunningCommand === true,
-    taskProgress: thread.taskProgress,
+    ...(taskProgress !== undefined ? { taskProgress } : {}),
     hasActionableProposedPlan: thread.hasActionableProposedPlan,
     pendingBackgroundTasks: thread.pendingBackgroundTasks ?? [],
     runningSubagentCount:

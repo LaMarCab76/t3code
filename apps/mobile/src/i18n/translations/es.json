@@ -13015,6 +13015,31 @@
   "6ca37631ec036fbf": "Abre el borrador en el cuadro de mensaje de la tarea nueva. Desliza a la izquierda para descartarlo.",
   "2e185af8a72e4ed3": "Se envía cuando el entorno se vuelve a conectar. Abre la tarea para editarla. Desliza a la izquierda para eliminarla.",
   "acc03b4574ee55a1": "Pendiente",
+  "eda19f13042a0e1f": [
+    "Principal: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " subagente: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " subagentes: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["De ", ["count"], " subagente"],
+        "other": ["De ", ["count"], " subagentes"]
+      }
+    ]
+  ],
   "8006e6f0f5eca085": ["Abrir issue ", ["key"]],
   "aa39617918698ec0": [
     [

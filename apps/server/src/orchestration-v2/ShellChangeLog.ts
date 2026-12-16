@@ -2,6 +2,7 @@ import type { ApplicationStoredEvent, ThreadId } from "@t3tools/contracts";
 
 import {
   isSubagentTranscriptEvent,
+  mayChangeSubagentTasksEvent,
   toShellApplicationEvent,
   type ShellApplicationEvent,
 } from "./ShellStream.ts";
@@ -22,6 +23,9 @@ interface ThreadChange {
   readonly acknowledgedSequence: number;
   /** Its `thread.created` as a subagent; 0 when not seen. */
   readonly subagentCreatedSequence: number;
+  /** The last event that can change a subagent's contribution to ancestor task progress; 0 when none. */
+  readonly subagentTasksSequence: number;
+  readonly deletedSubagentParentId: ThreadId | undefined;
 }
 
 type ShellChange = ProjectChange | ThreadChange;
@@ -49,6 +53,11 @@ export function makeShellChangeLog(maxChanges = MAX_CHANGED_AGGREGATES) {
     previous: ThreadChange | undefined,
   ): ThreadChange => {
     const { event, sequence } = stored;
+    const shellEvent = toShellApplicationEvent(stored);
+    const deletedSubagentParentId =
+      "deletedSubagentParentId" in shellEvent && shellEvent.deletedSubagentParentId !== undefined
+        ? shellEvent.deletedSubagentParentId
+        : previous?.deletedSubagentParentId;
     return {
       threadId: event.threadId,
       sequence,
@@ -56,13 +65,15 @@ export function makeShellChangeLog(maxChanges = MAX_CHANGED_AGGREGATES) {
         ? (previous?.subagentSequence ?? 0)
         : sequence,
       acknowledgedSequence:
-        "acknowledgesCommand" in toShellApplicationEvent(stored)
-          ? sequence
-          : (previous?.acknowledgedSequence ?? 0),
+        "acknowledgesCommand" in shellEvent ? sequence : (previous?.acknowledgedSequence ?? 0),
       subagentCreatedSequence:
         event.type === "thread.created" && event.payload.lineage.relationshipToParent === "subagent"
           ? sequence
           : (previous?.subagentCreatedSequence ?? 0),
+      subagentTasksSequence: mayChangeSubagentTasksEvent(event)
+        ? sequence
+        : (previous?.subagentTasksSequence ?? 0),
+      deletedSubagentParentId,
     };
   };
 
@@ -144,6 +155,11 @@ export function shellReplayFromChanges(
           sequence,
           event: { threadId: change.threadId },
           ...(change.acknowledgedSequence > afterSequence && { acknowledgesCommand: true }),
+          ...(change.subagentTasksSequence > afterSequence && { mayChangeSubagentTasks: true }),
+          ...(change.subagentTasksSequence > afterSequence &&
+            change.deletedSubagentParentId !== undefined && {
+              deletedSubagentParentId: change.deletedSubagentParentId,
+            }),
         },
       ];
     })

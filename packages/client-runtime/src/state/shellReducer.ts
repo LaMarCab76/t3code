@@ -1,7 +1,9 @@
 import type {
   OrchestrationProjectShell,
+  OrchestrationV2RelatedSubagentTaskProgress,
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ShellStreamItem,
+  OrchestrationV2SubagentTaskProgress,
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadShellPatch,
 } from "@t3tools/contracts";
@@ -138,6 +140,38 @@ export function applyShellStreamThreadPatch(
   return sameData(existing, patched) ? existing : patched;
 }
 
+function withSubagentTaskProgress(
+  thread: OrchestrationV2ThreadShell,
+  subagentTaskProgress: OrchestrationV2SubagentTaskProgress | null,
+): OrchestrationV2ThreadShell {
+  if (subagentTaskProgress === null) {
+    if (thread.subagentTaskProgress === undefined) return thread;
+    const { subagentTaskProgress: _removed, ...rest } = thread;
+    return rest;
+  }
+  if (sameData(thread.subagentTaskProgress, subagentTaskProgress)) return thread;
+  return { ...thread, subagentTaskProgress };
+}
+
+function applyRelatedSubagentTaskProgress(
+  threads: ReadonlyArray<OrchestrationV2ThreadShell>,
+  related: ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress> | undefined,
+): ReadonlyArray<OrchestrationV2ThreadShell> {
+  if (!related?.length) return threads;
+  let next: Array<OrchestrationV2ThreadShell> | undefined;
+  for (const entry of related) {
+    const list = next ?? threads;
+    const index = list.findIndex((thread) => thread.id === entry.threadId);
+    if (index === -1) continue;
+    const current = list[index]!;
+    const updated = withSubagentTaskProgress(current, entry.subagentTaskProgress);
+    if (updated === current) continue;
+    next ??= [...threads];
+    next[index] = updated;
+  }
+  return next ?? threads;
+}
+
 export function applyShellStreamEvent(
   snapshot: OrchestrationV2ShellSnapshot,
   event: ShellStreamEvent,
@@ -172,16 +206,23 @@ export function applyShellStreamEvent(
           ? snapshot.threads.find((thread) => thread.id === event.thread.id)
           : undefined;
       if (existing !== undefined && sameData(existing, event.thread)) {
-        return { ...snapshot, snapshotSequence: event.sequence };
+        const threads = applyRelatedSubagentTaskProgress(
+          snapshot.threads,
+          event.relatedSubagentTaskProgress,
+        );
+        return threads === snapshot.threads
+          ? { ...snapshot, snapshotSequence: event.sequence }
+          : { ...snapshot, threads, snapshotSequence: event.sequence };
       }
       const withoutThread = (threads: OrchestrationV2ShellSnapshot["threads"]) =>
         threads.filter((thread) => thread.id !== event.thread.id);
+      const baseThreads =
+        event.location === "active"
+          ? upsertById(snapshot.threads, event.thread)
+          : withoutThread(snapshot.threads);
       return {
         ...snapshot,
-        threads:
-          event.location === "active"
-            ? upsertById(snapshot.threads, event.thread)
-            : withoutThread(snapshot.threads),
+        threads: applyRelatedSubagentTaskProgress(baseThreads, event.relatedSubagentTaskProgress),
         // The archive has its own bounded query/subscription. Older servers may
         // still send archive-located deltas here; remove them from the normal
         // shell instead of growing its persisted cache again.
@@ -195,7 +236,10 @@ export function applyShellStreamEvent(
           threads.filter((thread) => thread.id !== event.threadId);
         return {
           ...snapshot,
-          threads: withoutThread(snapshot.threads),
+          threads: applyRelatedSubagentTaskProgress(
+            withoutThread(snapshot.threads),
+            event.relatedSubagentTaskProgress,
+          ),
           archivedThreads: withoutThread(snapshot.archivedThreads),
           snapshotSequence: event.sequence,
         };
@@ -203,12 +247,18 @@ export function applyShellStreamEvent(
       const existing = snapshot.threads.find((thread) => thread.id === event.threadId);
       if (existing === undefined) return snapshot;
       const patched = applyShellStreamThreadPatch(existing, event.patch);
-      if (patched === existing) {
+      const baseThreads =
+        patched === existing ? snapshot.threads : upsertById(snapshot.threads, patched);
+      const threads = applyRelatedSubagentTaskProgress(
+        baseThreads,
+        event.relatedSubagentTaskProgress,
+      );
+      if (threads === snapshot.threads) {
         return { ...snapshot, snapshotSequence: event.sequence };
       }
       return {
         ...snapshot,
-        threads: upsertById(snapshot.threads, patched),
+        threads,
         archivedThreads: snapshot.archivedThreads.filter((thread) => thread.id !== event.threadId),
         snapshotSequence: event.sequence,
       };
@@ -216,7 +266,10 @@ export function applyShellStreamEvent(
     case "thread.removed":
       return {
         ...snapshot,
-        threads: snapshot.threads.filter((thread) => thread.id !== event.threadId),
+        threads: applyRelatedSubagentTaskProgress(
+          snapshot.threads.filter((thread) => thread.id !== event.threadId),
+          event.relatedSubagentTaskProgress,
+        ),
         archivedThreads: snapshot.archivedThreads.filter((thread) => thread.id !== event.threadId),
         snapshotSequence: event.sequence,
       };
@@ -279,6 +332,17 @@ export function applyShellStreamEventsWithStatus(
   const archivedThreads = batchRows(snapshot.archivedThreads);
   let sequence = snapshot.snapshotSequence;
   let missingPatchTarget = false;
+  const applyRelated = (
+    related: ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress> | undefined,
+  ) => {
+    if (!related?.length) return;
+    for (const entry of related) {
+      const ancestor = threads.get(entry.threadId);
+      if (ancestor === undefined) continue;
+      const updated = withSubagentTaskProgress(ancestor, entry.subagentTaskProgress);
+      if (updated !== ancestor) threads.set(updated);
+    }
+  };
   for (const event of events) {
     if (event.sequence <= sequence) continue;
     switch (event.kind) {
@@ -294,11 +358,13 @@ export function applyShellStreamEventsWithStatus(
         const id = event.thread.id;
         if (event.location === "active") {
           const previous = threads.get(id);
-          if (previous !== undefined && sameData(previous, event.thread)) break;
-          threads.set(event.thread);
+          if (previous === undefined || !sameData(previous, event.thread)) {
+            threads.set(event.thread);
+          }
         } else {
           threads.remove(id);
         }
+        applyRelated(event.relatedSubagentTaskProgress);
         // Legacy archive deltas remove rows from the shell; the archive is queried separately.
         archivedThreads.remove(id);
         break;
@@ -316,11 +382,13 @@ export function applyShellStreamEventsWithStatus(
         } else {
           threads.remove(id);
         }
+        applyRelated(event.relatedSubagentTaskProgress);
         archivedThreads.remove(id);
         break;
       }
       case "thread.removed":
         threads.remove(event.threadId);
+        applyRelated(event.relatedSubagentTaskProgress);
         archivedThreads.remove(event.threadId);
         break;
       default:

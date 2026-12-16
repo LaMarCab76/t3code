@@ -57,7 +57,7 @@ import {
 } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { findSearchTokenRanges, splitSearchText } from "@t3tools/shared/paletteSearch";
-import { msg, type Msg } from "gt-i18n";
+import { msg, part, plural, type Msg } from "gt-i18n";
 import { memo, type ReactNode } from "react";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
@@ -260,6 +260,16 @@ const SUB_ROW_FLUSH_LAYOUT = {
 };
 const SEARCH_INSET_LAYOUT = { marginTop: 4, paddingLeft: TITLE_INSET } as const;
 const SEARCH_FLUSH_LAYOUT = { marginTop: 4, paddingLeft: 0 } as const;
+const TASK_PROGRESS_ROW_LAYOUT = {
+  flexDirection: "row" as const,
+  alignItems: "center" as const,
+  gap: 5,
+};
+const TASK_PROGRESS_SUBAGENT_LAYOUT = {
+  flexDirection: "row" as const,
+  alignItems: "center" as const,
+  gap: 2,
+};
 const HISTORY_ICON_LAYOUT = { marginRight: -4 } as const;
 const PROVIDER_NAME_LAYOUT = { marginLeft: 6, maxWidth: 140 } as const;
 const DIVIDER_LAYOUT = { height: 1, marginLeft: 20 } as const;
@@ -823,6 +833,76 @@ function threadCardError(
     : null;
 }
 
+function renderTaskProgressLine(input: {
+  readonly thread: EnvironmentThreadShell;
+  readonly tone: ThreadRowTone;
+  readonly theme: Theme;
+  readonly m: MessageResolver;
+  readonly fadeOpacity: number;
+  readonly fadeStyle: typeof OPACITY_FULL_STYLE | typeof OPACITY_DIM_STYLE;
+  readonly inset: boolean;
+}) {
+  const tasks = input.thread.taskProgress;
+  if (tasks === undefined) return null;
+  const completed = tasks.completed === tasks.total;
+  const color =
+    input.tone.status !== null
+      ? input.tone.muted
+      : completed
+        ? input.theme.online
+        : input.tone.tertiary;
+  const label = input.m(
+    msg`${plural(
+      { total: tasks.total },
+      {
+        one: part`${{ done: tasks.completed }}/${{ total: tasks.total }} task`,
+        other: part`${{ done: tasks.completed }}/${{ total: tasks.total }} tasks`,
+      },
+    )}`,
+  );
+  return (
+    <View layout={input.inset ? SEARCH_INSET_LAYOUT : SEARCH_FLUSH_LAYOUT}>
+      <View layout={TASK_PROGRESS_ROW_LAYOUT}>
+        <Icon name="list.bullet" size={11} color={color} opacity={input.fadeOpacity} />
+        <Text
+          fontSize={12}
+          color={color}
+          numberOfLines={1}
+          iosRenderer="core-text"
+          style={input.fadeStyle}
+        >
+          {label}
+        </Text>
+        {tasks.subagentCount ? (
+          <>
+            <Text
+              fontSize={11}
+              color={color}
+              numberOfLines={1}
+              iosRenderer="core-text"
+              style={input.fadeStyle}
+            >
+              ·
+            </Text>
+            <View layout={TASK_PROGRESS_SUBAGENT_LAYOUT}>
+              <Icon name="robot" size={11} color={color} opacity={input.fadeOpacity * 0.85} />
+              <Text
+                fontSize={11}
+                color={color}
+                numberOfLines={1}
+                iosRenderer="core-text"
+                style={input.fadeStyle}
+              >
+                {String(tasks.subagentCount)}
+              </Text>
+            </View>
+          </>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /**
  * The card in a customized layout, as apps/mobile's ThreadRowLines draws every card. The Thread
  * rows preview draws its samples with it. A function, not a component: a row stays one fiber and
@@ -943,16 +1023,29 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
       }
       error={threadCardError(thread, card.status, theme, tone)}
       belowTitle={
-        context.searchMatch === undefined ? undefined : (
-          <View layout={project === null ? SEARCH_FLUSH_LAYOUT : SEARCH_INSET_LAYOUT}>
-            <SearchMatchExcerpt
-              match={context.searchMatch}
-              query={context.searchQuery}
-              fontSize={13}
-              tone={tone}
-              style={fadeStyle}
-            />
-          </View>
+        context.searchMatch === undefined && thread.taskProgress === undefined ? undefined : (
+          <>
+            {context.searchMatch === undefined ? null : (
+              <View layout={project === null ? SEARCH_FLUSH_LAYOUT : SEARCH_INSET_LAYOUT}>
+                <SearchMatchExcerpt
+                  match={context.searchMatch}
+                  query={context.searchQuery}
+                  fontSize={13}
+                  tone={tone}
+                  style={fadeStyle}
+                />
+              </View>
+            )}
+            {renderTaskProgressLine({
+              thread,
+              tone,
+              theme,
+              m,
+              fadeOpacity,
+              fadeStyle,
+              inset: project !== null,
+            })}
+          </>
         )
       }
     />
@@ -1118,6 +1211,15 @@ function defaultThreadCard(
           />
         </View>
       )}
+      {renderTaskProgressLine({
+        thread,
+        tone,
+        theme,
+        m,
+        fadeOpacity,
+        fadeStyle,
+        inset: project !== null,
+      })}
       <View layout={project === null ? SUB_ROW_FLUSH_LAYOUT : SUB_ROW_INSET_LAYOUT}>
         {error !== null ? (
           <Text

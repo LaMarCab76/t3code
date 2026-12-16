@@ -23052,6 +23052,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "メイン: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " 件のサブエージェント: ", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " 件のサブエージェント: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " 件のサブエージェントから"],
+        "other": [["count"], " 件のサブエージェントから"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "使用上限のアカウント",
   "038c6261e277170e": ["使用済み ", ["used"], "% · 目安 ", ["expected"], "%"],
   "fc99da62bc4ebff7": ["最終取得 ", ["time"]],

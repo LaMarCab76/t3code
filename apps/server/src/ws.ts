@@ -96,8 +96,10 @@ import {
   OrchestrationV2ThreadLaunchError,
   type OrchestrationProjectShell,
   type OrchestrationV2GetArchivedShellSnapshotInput,
+  type OrchestrationV2RelatedSubagentTaskProgress,
   type OrchestrationV2ShellSnapshot,
   type OrchestrationV2ShellStreamItem,
+  type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadStreamItem,
   type ApplicationStoredEvent,
   type ProjectEntriesFailure,
@@ -1810,8 +1812,9 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
     const projectService = yield* ProjectService.ProjectService;
     const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
     let subagentThreadIds = new Set<string>();
+    let subagentParentById = new Map<ThreadId, ThreadId>();
     const filterSubagentTranscript = (stored: ApplicationStoredEvent) =>
-      shouldPublishShellApplicationEvent(stored, subagentThreadIds);
+      shouldPublishShellApplicationEvent(stored, subagentThreadIds, subagentParentById);
 
     const enrichmentChanges = yield* projectEnrichment.subscribeChanges;
     const loadProjectMetadataSnapshot = Effect.fn("ws.orchestrationV2.loadProjectMetadataSnapshot")(
@@ -1846,6 +1849,7 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         },
       });
       subagentThreadIds = forSubscriber.subagentThreadIds;
+      subagentParentById = forSubscriber.subagentParentById;
       const enriched = yield* enrichProjectShells(forSubscriber.snapshot.projects);
       return {
         snapshot: {
@@ -1920,6 +1924,51 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
           shellReads.set(key, read);
         }
       }
+      const batchReadByThreadId = new Map<ThreadId, ShellRead>();
+      for (const stored of coalesced) {
+        if ("event" in stored) {
+          const read = shellReads.get(stored.event);
+          if (read !== undefined) batchReadByThreadId.set(stored.event.threadId, read);
+        }
+      }
+      const ancestorReads = new Map<ThreadId, Effect.Effect<OrchestrationV2ThreadShell | null>>();
+      const readAncestor = Effect.fnUntraced(function* (ancestorId: ThreadId) {
+        const batchRead = batchReadByThreadId.get(ancestorId);
+        if (batchRead !== undefined) {
+          return yield* batchRead.pipe(Effect.orElseSucceed(() => null));
+        }
+        let cached = ancestorReads.get(ancestorId);
+        if (cached === undefined) {
+          cached = yield* Effect.cached(
+            threadManagement.getThreadShell(ancestorId).pipe(Effect.orElseSucceed(() => null)),
+          );
+          ancestorReads.set(ancestorId, cached);
+        }
+        return yield* cached;
+      });
+      const relatedForSubagent = Effect.fnUntraced(function* (
+        threadId: ThreadId,
+        firstParentId: ThreadId,
+      ) {
+        const related: Array<OrchestrationV2RelatedSubagentTaskProgress> = [];
+        const seen = new Set<ThreadId>([threadId]);
+        let currentId: ThreadId | null = firstParentId;
+        while (currentId !== null && !seen.has(currentId)) {
+          seen.add(currentId);
+          const ancestor: OrchestrationV2ThreadShell | null = yield* readAncestor(currentId);
+          if (ancestor === null || ancestor.archivedAt !== null) break;
+          related.push({
+            threadId: ancestor.id,
+            subagentTaskProgress: ancestor.subagentTaskProgress ?? null,
+          });
+          if (ancestor.lineage.relationshipToParent !== "subagent") break;
+          if (ancestor.lineage.parentThreadId !== null) {
+            subagentParentById.set(ancestor.id, ancestor.lineage.parentThreadId);
+          }
+          currentId = ancestor.lineage.parentThreadId;
+        }
+        return related;
+      });
       return yield* Effect.forEach(
         coalesced,
         (stored) =>
@@ -1928,7 +1977,37 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
               return yield* projectItem(stored);
             }
             const shell = yield* shellReads.get(stored.event)!;
-            return shellStreamItemFromThreadShell({ stored, shell });
+            if (
+              shell !== null &&
+              shell.lineage.relationshipToParent === "subagent" &&
+              shell.lineage.parentThreadId !== null
+            ) {
+              subagentParentById.set(shell.id, shell.lineage.parentThreadId);
+            }
+            let relatedSubagentTaskProgress:
+              | ReadonlyArray<OrchestrationV2RelatedSubagentTaskProgress>
+              | undefined;
+            if (stored.mayChangeSubagentTasks === true) {
+              const firstParentId =
+                shell !== null
+                  ? shell.lineage.relationshipToParent === "subagent"
+                    ? shell.lineage.parentThreadId
+                    : null
+                  : (stored.deletedSubagentParentId ??
+                    subagentParentById.get(stored.event.threadId) ??
+                    null);
+              if (firstParentId !== null) {
+                relatedSubagentTaskProgress = yield* relatedForSubagent(
+                  stored.event.threadId,
+                  firstParentId,
+                );
+              }
+            }
+            return shellStreamItemFromThreadShell({
+              stored,
+              shell,
+              ...(relatedSubagentTaskProgress?.length ? { relatedSubagentTaskProgress } : {}),
+            });
           }),
         { concurrency: 8 },
       );

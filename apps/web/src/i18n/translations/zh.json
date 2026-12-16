@@ -22498,6 +22498,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "主线程：",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " 个子智能体：", ["subDone"], "/", ["subTotal"]],
+        "other": [["count"], " 个子智能体：", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["来自 ", ["count"], " 个子智能体"],
+        "other": ["来自 ", ["count"], " 个子智能体"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "使用限额账户",
   "038c6261e277170e": ["已使用 ", ["used"], "% · 预期 ", ["expected"], "%"],
   "fc99da62bc4ebff7": ["上次读取时间 ", ["time"]],

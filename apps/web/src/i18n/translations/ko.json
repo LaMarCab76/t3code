@@ -22887,6 +22887,31 @@
       }
     ]
   ],
+  "eda19f13042a0e1f": [
+    "메인: ",
+    ["mainDone"],
+    "/",
+    ["mainTotal"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": ["서브에이전트 ", ["count"], "개: ", ["subDone"], "/", ["subTotal"]],
+        "other": ["서브에이전트 ", ["count"], "개: ", ["subDone"], "/", ["subTotal"]]
+      }
+    ]
+  ],
+  "8366432cceb4b791": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["서브에이전트 ", ["count"], "개에서"],
+        "other": ["서브에이전트 ", ["count"], "개에서"]
+      }
+    ]
+  ],
   "d91bbeb187ad4369": "사용량 한도 계정",
   "038c6261e277170e": ["사용 ", ["used"], "% · 예상 ", ["expected"], "%"],
   "fc99da62bc4ebff7": ["마지막 측정 ", ["time"]],

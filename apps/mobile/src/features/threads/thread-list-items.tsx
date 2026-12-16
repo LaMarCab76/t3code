@@ -1490,6 +1490,29 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         },
       )}`
     : null;
+  const subagentTaskCount = tasks?.subagentCount;
+  const subagentTaskTotal = tasks?.subagentTotal ?? 0;
+  const subagentTaskCompleted = tasks?.subagentCompleted ?? 0;
+  const ownTaskTotal = tasks ? tasks.total - subagentTaskTotal : 0;
+  const ownTaskCompleted = tasks ? tasks.completed - subagentTaskCompleted : 0;
+  const subagentTaskSummary =
+    tasks && subagentTaskCount
+      ? ownTaskTotal > 0
+        ? gt`Main: ${{ mainDone: ownTaskCompleted }}/${{ mainTotal: ownTaskTotal }} · ${plural(
+            { count: subagentTaskCount },
+            {
+              one: part`${{ count: subagentTaskCount }} subagent: ${{ subDone: subagentTaskCompleted }}/${{ subTotal: subagentTaskTotal }}`,
+              other: part`${{ count: subagentTaskCount }} subagents: ${{ subDone: subagentTaskCompleted }}/${{ subTotal: subagentTaskTotal }}`,
+            },
+          )}`
+        : gt`${plural(
+            { count: subagentTaskCount },
+            {
+              one: part`From ${{ count: subagentTaskCount }} subagent`,
+              other: part`From ${{ count: subagentTaskCount }} subagents`,
+            },
+          )}`
+      : null;
   const commandCount = command ? formatCommandProgress(command) : null;
   const liveHostPressure = useThreadHostPressureNote(thread.environmentId, thread.id);
   const hostPressure = props.preview ? null : liveHostPressure;
@@ -1527,6 +1550,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     command?.commandLabel,
     commandCount,
     taskLabel,
+    subagentTaskSummary,
   ]
     .filter(Boolean)
     .join(", ");
@@ -2187,16 +2211,53 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         </View>
       ) : null}
       {tasks ? (
-        <Text
-          className={cn(
-            "text-xs tabular-nums",
-            !selected && tasks.completed === tasks.total
-              ? "text-adaptive-emerald-700-300"
-              : progressTint,
-          )}
-        >
-          {taskLabel}
-        </Text>
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            className={cn(
+              "text-xs tabular-nums",
+              !selected && tasks.completed === tasks.total
+                ? "text-adaptive-emerald-700-300"
+                : progressTint,
+            )}
+          >
+            {taskLabel}
+          </Text>
+          {subagentTaskCount ? (
+            <>
+              <Text
+                className={cn(
+                  "text-xs opacity-60",
+                  !selected && tasks.completed === tasks.total
+                    ? "text-adaptive-emerald-700-300"
+                    : progressTint,
+                )}
+              >
+                ·
+              </Text>
+              <View className="flex-row items-center gap-0.5 opacity-85">
+                <SymbolView
+                  name="robot"
+                  size={11}
+                  tintColorClassName={
+                    !selected && tasks.completed === tasks.total
+                      ? "text-adaptive-emerald-700-300"
+                      : progressTint
+                  }
+                />
+                <Text
+                  className={cn(
+                    "text-xs tabular-nums",
+                    !selected && tasks.completed === tasks.total
+                      ? "text-adaptive-emerald-700-300"
+                      : progressTint,
+                  )}
+                >
+                  {subagentTaskCount}
+                </Text>
+              </View>
+            </>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );

@@ -1321,3 +1321,69 @@ describe("runningSubagentCount", () => {
     registry.dispose();
   });
 });
+
+describe("taskProgress with subagents", () => {
+  it("combines own, local subagent, and remote delegated subagent task progress reactively", () => {
+    const remoteEnv = EnvironmentId.make("env-remote");
+    const { registry, snapshotAtom, threads } = makeHarness([environmentId, remoteEnv]);
+    const parentId = ThreadId.make("parent-tasks");
+    const parentShell: OrchestrationV2ThreadShell = {
+      ...v2ThreadShell,
+      id: parentId,
+      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: parentId },
+      taskProgress: { completed: 2, total: 4 },
+      subagentTaskProgress: { completed: 1, total: 3, count: 1 },
+    };
+    const remoteChildId = ThreadId.make("remote-child-tasks");
+    const remoteChild: OrchestrationV2ThreadShell = {
+      ...v2ThreadShell,
+      id: remoteChildId,
+      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: remoteChildId },
+      delegatedFrom: { environmentId, threadId: parentId, title: "Parent" },
+      taskProgress: { completed: 2, total: 2 },
+      subagentTaskProgress: { completed: 1, total: 2, count: 1 },
+    };
+    const parentRef = { environmentId, threadId: parentId };
+    registry.set(snapshotAtom(environmentId), { ...v2ShellSnapshot, threads: [parentShell] });
+    registry.set(snapshotAtom(remoteEnv), { ...v2ShellSnapshot, threads: [remoteChild] });
+    const disposeLive = registry.mount(threads.threadShellAtom(parentRef));
+    const disposeQuiet = registry.mount(threads.quietThreadShellAtom(parentRef));
+
+    expect(registry.get(threads.threadShellAtom(parentRef))?.taskProgress).toEqual({
+      completed: 6,
+      total: 11,
+      subagentCount: 3,
+      subagentCompleted: 4,
+      subagentTotal: 7,
+    });
+    expect(registry.get(threads.quietThreadShellAtom(parentRef))?.taskProgress).toEqual({
+      completed: 6,
+      total: 11,
+      subagentCount: 3,
+      subagentCompleted: 4,
+      subagentTotal: 7,
+    });
+
+    registry.set(snapshotAtom(remoteEnv), {
+      ...v2ShellSnapshot,
+      threads: [
+        {
+          ...remoteChild,
+          taskProgress: { completed: 2, total: 2 },
+          subagentTaskProgress: { completed: 2, total: 2, count: 1 },
+        },
+      ],
+    });
+    expect(registry.get(threads.quietThreadShellAtom(parentRef))?.taskProgress).toEqual({
+      completed: 7,
+      total: 11,
+      subagentCount: 3,
+      subagentCompleted: 5,
+      subagentTotal: 7,
+    });
+
+    disposeQuiet();
+    disposeLive();
+    registry.dispose();
+  });
+});
