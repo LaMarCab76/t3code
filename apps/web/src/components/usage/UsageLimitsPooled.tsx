@@ -21,7 +21,6 @@ import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/prov
 import { AlertTriangleIcon, ExternalLinkIcon, InfoIcon, TicketIcon } from "lucide-react";
 import {
   createContext,
-  Fragment,
   type ReactNode,
   type RefObject,
   use,
@@ -760,15 +759,34 @@ function PoolSection({
   pool,
   now,
   links,
+  view,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
   readonly links: readonly ExternalUsageLink[];
+  readonly view: UsageLimitsView;
 }) {
   const color = barColor(pool.driver);
   const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
-  const windows = displayLimitWindows(pool);
   const m = useMessages();
+  const windows = displayLimitWindows(pool).map((window) => {
+    const details =
+      pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
+    const members = view === "chart" ? limitChartMembers(window) : [];
+    // A window with no recorded history keeps its bar so it does not vanish from the chart view.
+    const charted = view === "chart" && (members.length > 0 || limitWindowUnstarted(window));
+    return { window, details, members, charted };
+  });
+  const barCard = ({ window, details }: (typeof windows)[number]) => (
+    <PoolWindowCard
+      key={`${window.kind}:${window.id}`}
+      pool={window}
+      color={color}
+      now={now}
+      label={details?.label}
+      description={details?.description}
+    />
+  );
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-1">
@@ -786,20 +804,26 @@ function PoolSection({
           <ExternalUsageInfo key={`${link.driver}:${link.url}`} link={link} />
         ))}
       </div>
-      {windows.map((window) => {
-        const details =
-          pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
-        return (
-          <PoolWindowCard
-            key={`${window.kind}:${window.id}`}
-            pool={window}
-            color={color}
-            now={now}
-            label={details?.label}
-            description={details?.description}
-          />
-        );
-      })}
+      {view === "chart" ? (
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          {windows.map((entry) =>
+            entry.charted ? (
+              <LimitChartCard
+                key={`${entry.window.kind}:${entry.window.id}`}
+                label={entry.details?.label ?? entry.window.label}
+                members={entry.members}
+                color={color}
+              />
+            ) : (
+              <div key={`${entry.window.kind}:${entry.window.id}`} className="md:col-span-2">
+                {barCard(entry)}
+              </div>
+            ),
+          )}
+        </div>
+      ) : (
+        windows.map(barCard)
+      )}
     </section>
   );
 }
@@ -837,14 +861,13 @@ export function UsageLimitsPooled({
       ) : null}
       <SegmentPopoverContext value={segmentPopover}>
         {pools.map((pool) => (
-          <Fragment key={pool.driver}>
-            <PoolSection
-              pool={pool}
-              now={now}
-              links={externalLinks.filter((link) => link.driver === pool.driver)}
-            />
-            {view === "chart" && <UsageLimitCharts pool={pool} />}
-          </Fragment>
+          <PoolSection
+            key={pool.driver}
+            pool={pool}
+            now={now}
+            links={externalLinks.filter((link) => link.driver === pool.driver)}
+            view={view}
+          />
         ))}
       </SegmentPopoverContext>
       <Popover handle={segmentPopover} actionsRef={segmentPopoverActions}>
@@ -915,32 +938,26 @@ export function UsageLimitsPooled({
   );
 }
 
-function UsageLimitCharts({ pool }: { readonly pool: LimitPool }) {
-  const m = useMessages();
+function LimitChartCard({
+  label,
+  members,
+  color,
+}: {
+  readonly label: string;
+  readonly members: ReturnType<typeof limitChartMembers>;
+  readonly color: string;
+}) {
   const gt = useGT();
-  const charts = displayLimitWindows(pool).flatMap((window) => {
-    const members = limitChartMembers(window);
-    if (members.length === 0 && !limitWindowUnstarted(window)) return [];
-    const details =
-      pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
-    return [{ key: `${window.kind}:${window.id}`, label: details?.label ?? window.label, members }];
-  });
-  if (charts.length === 0) return null;
-  const color = barColor(pool.driver);
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2">
-      {charts.map(({ key, label, members }) => (
-        <div key={key} className="min-w-0 space-y-2 rounded-lg border border-border/60 p-4">
-          <h3 className="text-sm font-medium">{label}</h3>
-          {members.length > 0 ? (
-            <LimitChart members={members} color={color} />
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {gt`This limit starts counting at its first use.`}
-            </p>
-          )}
-        </div>
-      ))}
+    <div className="min-w-0 space-y-2 rounded-lg border border-border/60 p-4">
+      <h3 className="text-sm font-medium">{label}</h3>
+      {members.length > 0 ? (
+        <LimitChart members={members} color={color} />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {gt`This limit starts counting at its first use.`}
+        </p>
+      )}
     </div>
   );
 }
