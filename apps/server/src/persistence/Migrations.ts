@@ -442,15 +442,43 @@ const migrationEntries = [
     "HomeWidgetInlineWorkOutput",
     () => import("./Migrations/152_HomeWidgetInlineWorkOutput.ts"),
   ],
+  [153, "ActiveThreadGroupIndex", () => import("./Migrations/153_ActiveThreadGroupIndex.ts")],
+  [154, "WebhookTaskDueIndex", () => import("./Migrations/154_WebhookTaskDueIndex.ts")],
+  [155, "GuestShareLookupIndex", () => import("./Migrations/155_GuestShareLookupIndex.ts")],
+  [156, "RunUpdatedEventIndex", () => import("./Migrations/156_RunUpdatedEventIndex.ts")],
+  [
+    157,
+    "WorkflowRunsByWorkflowIndex",
+    () => import("./Migrations/157_WorkflowRunsByWorkflowIndex.ts"),
+  ],
+  [158, "WorkflowExpiryIndexes", () => import("./Migrations/158_WorkflowExpiryIndexes.ts")],
+  [159, "WorkflowRunningStepIndex", () => import("./Migrations/159_WorkflowRunningStepIndex.ts")],
+  [160, "FreshContextRunIndex", () => import("./Migrations/160_FreshContextRunIndex.ts")],
+  [
+    161,
+    "WorkflowRunsParentWaitIndex",
+    () => import("./Migrations/161_WorkflowRunsParentWaitIndex.ts"),
+  ],
+  [162, "LiveRunForkIndex", () => import("./Migrations/162_LiveRunForkIndex.ts")],
+  [
+    163,
+    "ProjectSettledThreadsIndex",
+    () => import("./Migrations/163_ProjectSettledThreadsIndex.ts"),
+  ],
+  [
+    164,
+    "TimelineHistoryReadIndexes",
+    () => import("./Migrations/164_TimelineHistoryReadIndexes.ts"),
+  ],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
 
 // Each of these scans or rewrites every turn item, event, or message: 142 took 38s on a 10 GB
 // database while the rest took milliseconds. Startup screens warn before these, so tag new ones.
-// Fork ids: upstream's 130/133/134/139/149 are 133/136/137/142/152 here.
+// Fork ids: upstream's 130/133/134/139/149/161 are 133/136/137/142/152/164 here.
 const LONG_MIGRATION_IDS: ReadonlySet<number> = new Set([
-  60, 62, 64, 66, 68, 69, 72, 73, 81, 82, 85, 86, 88, 92, 94, 95, 99, 133, 136, 137, 142, 152,
+  60, 62, 64, 66, 68, 69, 72, 73, 81, 82, 85, 86, 88, 92, 94, 95, 99, 133, 136, 137, 142, 152, 164,
 ]);
 
 const makeMigrationLoader = (throughId?: number): Migrator.Loader<never> =>

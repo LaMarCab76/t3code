@@ -49,7 +49,14 @@ import {
   composerAttachmentsStillUploading,
   composerAttachmentUploadsAtom,
 } from "../../state/composer-attachment-uploads";
-import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+import Animated, {
+  type AnimatedRef,
+  FadeIn,
+  FadeOut,
+  ReduceMotion,
+  type SharedValue,
+  useAnimatedReaction,
+} from "react-native-reanimated";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";
 import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
@@ -169,6 +176,9 @@ export interface ThreadComposerProps {
   readonly contentMaxWidth?: number;
   readonly draftControls?: ReactNode;
   readonly bottomInset?: number;
+  /** The editor row, and its height on the UI thread, which leads the row's layout while it animates. */
+  readonly rowRef?: AnimatedRef<Animated.View>;
+  readonly rowHeight?: SharedValue<number>;
   readonly connectionState: RemoteClientConnectionState;
   readonly environmentLabel: string | null;
   readonly selectedThread: EnvironmentThreadShell;
@@ -297,7 +307,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const bodyText = useComposerTextRole();
   const fallbackInputRef = useRef<ComposerEditorHandle>(null);
   const inputRef = props.editorRef ?? fallbackInputRef;
-  const { fullscreen, onClosePrompt } = props;
+  const { fullscreen, onClosePrompt, rowRef, rowHeight } = props;
   const [showFiles, setShowFiles] = useState(false);
   if (!fullscreen && showFiles) setShowFiles(false);
   useFocusEffect(() => {
@@ -471,7 +481,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     draftMessage: draftMessage,
     ownerKey: composerDraftKey,
     environmentId: props.environmentId,
-    threadShells: useVisibleThreadShells(),
+    threadShells: useVisibleThreadShells(draftMessage.includes("@")),
     environments: offersLinkedEnvironments(props.serverConfig)
       ? mentionableEnvironments
       : NO_MACHINES,
@@ -623,6 +633,10 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     fullscreen,
   );
   const attachmentCount = draftAttachments.length + queuedEditAttachments.length;
+  useAnimatedReaction(
+    () => compactEditor.rowHeight.get(),
+    (height) => rowHeight?.set(height),
+  );
   const nativePasteSubmit = useSubmitAfterNativeImages({
     draftKey: composerDraftKey,
     readResetGeneration,
@@ -1117,6 +1131,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
             <View className={fullscreen ? "flex-1" : "flex-row items-end"}>
               {fullscreen ? null : attachButton}
               <Animated.View
+                ref={rowRef}
                 className="min-w-0 flex-1"
                 onLayout={fullscreen ? undefined : compactEditor.onEditorLayout}
                 style={

@@ -64,7 +64,6 @@ class FeedbackListError extends Schema.TaggedError<FeedbackListError>()("Feedbac
     );
   }
 }
-
 /** Reads this machine's database and settings directly, whether or not its server runs. */
 const listReports = Effect.fn("cli.feedback.listReports")(function* (flags: CliAuthLocationFlags) {
   const config = yield* resolveCliAuthConfig(flags, yield* GlobalFlag.LogLevel, {

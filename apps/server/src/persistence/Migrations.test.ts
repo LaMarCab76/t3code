@@ -101,6 +101,18 @@ describe("runMigrations", () => {
         [150, "WorkflowStepThreadIndex"],
         [151, "HomeWidgets"],
         [152, "HomeWidgetInlineWorkOutput"],
+        [153, "ActiveThreadGroupIndex"],
+        [154, "WebhookTaskDueIndex"],
+        [155, "GuestShareLookupIndex"],
+        [156, "RunUpdatedEventIndex"],
+        [157, "WorkflowRunsByWorkflowIndex"],
+        [158, "WorkflowExpiryIndexes"],
+        [159, "WorkflowRunningStepIndex"],
+        [160, "FreshContextRunIndex"],
+        [161, "WorkflowRunsParentWaitIndex"],
+        [162, "LiveRunForkIndex"],
+        [163, "ProjectSettledThreadsIndex"],
+        [164, "TimelineHistoryReadIndexes"],
       ]);
       assert.deepStrictEqual(yield* history, migrationManifest);
       assert.deepStrictEqual(yield* sql`SELECT cents FROM usage_subscription_payments`, [
@@ -223,6 +235,31 @@ describe("runMigrations", () => {
       const failure = yield* Effect.flip(runMigrations());
       assert.equal(failure._tag, "MigrationError");
       assert.include(failure.message, `${newerMigrationId}_NewerV2Migration`);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
+  it.effect("seeks one webhook task's claimed deliveries in delivery order", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations();
+      const rows = yield* sql<{ readonly detail: string }>`
+        EXPLAIN QUERY PLAN
+        SELECT delivery_id, task_json, request_json, state FROM scheduled_task_webhook_pending
+        WHERE task_id = 'task' AND state IN ('dispatching', 'running', 'completed', 'failed')
+        ORDER BY due_at, rowid LIMIT 1
+      `;
+      const details = rows.map((row) => row.detail);
+      assert.isTrue(
+        details.some(
+          (detail) =>
+            detail.includes("idx_webhook_pending_task_due") && detail.includes("task_id=?"),
+        ),
+        details.join("\n"),
+      );
+      assert.isFalse(
+        details.some((detail) => detail.includes("TEMP B-TREE")),
+        details.join("\n"),
+      );
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
