@@ -128,6 +128,8 @@ import {
   compactProviderModelCapabilities,
   diffServerSettingsWire,
   encodeSparseServerSettings,
+  serverConfigSnapshotDigest,
+  serverConfigSnapshotUnchangedEvent,
   serverProviderCheckStamps,
   serverProviderDeltas,
   type UsageLimitSourceSnapshot,
@@ -805,9 +807,10 @@ const withCompactServerConfigStream = (options: {
   readonly keybindingsOverridesOnly: boolean;
   readonly modelCapabilityProfiles: boolean;
   readonly sparseSettings: boolean;
+  readonly initialSettings?: ContractServerSettings;
 }) =>
   Stream.mapAccum(
-    (): ContractServerSettings | undefined => undefined,
+    (): ContractServerSettings | undefined => options.initialSettings,
     (
       lastSentSettings,
       event: ServerConfigStreamEvent,
@@ -2511,6 +2514,7 @@ export const layerServerConfigWsRpc = (options: {
           secretProviderSettings: true,
           secretReferences: true,
           secretRequestReferences: true,
+          pastedSecretFiles: true,
           featureFlags: {
             secretProviders: featureFlags.secretProviders,
           },
@@ -2882,10 +2886,14 @@ export const layerServerConfigWsRpc = (options: {
                 managedFolders.settledScratchRoot,
                 { discoveryDeltas: input.discoveryDeltas === true },
               );
+              const knownConfigMatched =
+                input.knownConfigDigest !== undefined &&
+                input.knownConfigDigest === serverConfigSnapshotDigest(initialConfig);
+              const initialEvent: ServerConfigStreamEvent = knownConfigMatched
+                ? serverConfigSnapshotUnchangedEvent(initialConfig)
+                : { version: 1 as const, type: "snapshot" as const, config: initialConfig };
               const events = Stream.concat(
-                rpcInitialItems([
-                  { version: 1 as const, type: "snapshot" as const, config: initialConfig },
-                ]),
+                rpcInitialItems([initialEvent]),
                 input.providerStatusDeltas === true || input.checkStampDeltas === true
                   ? updates.pipe(
                       withConfigDeltas(initialConfig.providers, {
@@ -2901,6 +2909,7 @@ export const layerServerConfigWsRpc = (options: {
                       keybindingsOverridesOnly,
                       modelCapabilityProfiles,
                       sparseSettings,
+                      ...(knownConfigMatched ? { initialSettings: initialConfig.settings } : {}),
                     }),
                   )
                 : events;
@@ -4120,6 +4129,19 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
               Effect.andThen(secretRequests.answer(input)),
             ),
+          [WS_METHODS.secretsStorePasted]: (input) =>
+            Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
+              Effect.andThen(random.uuidV4().pipe(Effect.orDie)),
+              Effect.flatMap((requestKey) =>
+                secretRequests.savePasted({
+                  threadId: input.threadId,
+                  requestNamespace: "composer",
+                  requestKey,
+                  value: input.value,
+                }),
+              ),
+              Effect.map((file) => ({ file })),
+            ),
           [WS_METHODS.agentFeedbackAnswerRequest]: (input) => feedbackStore.answer(input),
           [WS_METHODS.scheduledTasksListWebhookDeliveries]: (input) =>
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
@@ -4450,7 +4472,6 @@ const layerWsRpc = (
           [WS_METHODS.threadHandoffOptions]: ({ threadId }) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": threadId }).pipe(
               Effect.andThen(threadHandoff.options(threadId)),
-              Effect.map((options) => ({ options })),
             ),
           [WS_METHODS.threadHandoffStart]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(

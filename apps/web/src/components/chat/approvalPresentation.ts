@@ -1,6 +1,6 @@
 import { msg, type Msg } from "gt-react";
 import type { PendingApproval } from "../../session-logic";
-import type { WorkEntryIconName } from "./TimelineToolActivityIcon";
+import type { WorkEntryIconName } from "@t3tools/client-runtime/work-log/entry-icon";
 
 export const APPROVAL_PRESENTATION = {
   command: {

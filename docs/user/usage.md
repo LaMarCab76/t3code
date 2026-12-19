@@ -45,6 +45,20 @@ can differ from Usage's transcript-based history and does not represent a subscr
 Subscription limits are account-wide across threads and devices. Providers do not report how
 much of a subscription's quota an individual thread consumed.
 
+## Read usage from the CLI
+
+Run these commands on the machine hosting your T3 Code server. Each prints one JSON object for the running local environment. Use `--base-dir /path/to/t3-home` or `T3CODE_HOME` to select another local server.
+
+```sh
+t3 usage limits
+t3 usage tokens
+t3 usage cost --since 2026-09-01 --until 2026-09-26
+```
+
+`limits` reads cached quotas, counts duplicate accounts once, and reports remaining percentages, reset times, and when each account was checked. HTTP quotas appear under `quotaSources`. Check `notices` for failed readings. The command never refreshes providers or spends reset credits.
+
+`tokens` and `cost` report daily totals by model. Each date defaults to today in UTC. Both dates are inclusive. Token totals count reasoning tokens once. Costs estimate what the same usage would cost at API rates. Check `unpricedRecords` for records with no known price and `accessRequests` for providers awaiting usage access in the app.
+
 ## Custom model prices and filtering
 
 - In **Usage**, use the environment and provider filters to choose which environments and providers to include. Open the environment menu and select **Model prices** to set prices per million tokens or map a model alias to another model. You can also click **Set price** on an unpriced model.

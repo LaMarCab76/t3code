@@ -1,4 +1,4 @@
-import { inlineMarkdownDelimiters } from "./inlineMarkdown.ts";
+import { inlineMarkdownDelimiters } from "./composerEditor/richText.ts";
 export const promptFormats = [1, 2, 3, 4, "bold", "italic"] as const;
 export type PromptFormat = (typeof promptFormats)[number];
 type Selection = { start: number; end: number };

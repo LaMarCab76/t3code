@@ -12,15 +12,15 @@ import { ArrowUpIcon, BoldIcon, FileIcon, ItalicIcon, LocateFixedIcon, XIcon } f
 import type { ReactNode } from "react";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "~/components/ui/dialog";
-import { MARKDOWN_SOURCE_MARK } from "@t3tools/client-runtime/inline-markdown";
-import { collapseShownMarkdownSource } from "~/composer-markdown-source";
+import { MARKDOWN_SOURCE_MARK } from "@t3tools/client-runtime/composer-editor/rich-text";
+import { collapseShownMarkdownSource } from "@t3tools/client-runtime/composer-editor/markdown-source";
 import {
   flatToMarkdown,
   flatToPm,
   markdownToFlat,
   pmToFlat,
   serializeEditorDoc,
-} from "~/composer-rich-text-doc";
+} from "@t3tools/client-runtime/composer-editor/rich-text-doc";
 
 export interface FullscreenPromptControls {
   container: HTMLElement;

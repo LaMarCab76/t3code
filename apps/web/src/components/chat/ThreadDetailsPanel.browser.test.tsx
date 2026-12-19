@@ -34,6 +34,7 @@ const state = vi.hoisted(() => ({
   issues: [] as unknown[],
   configLoaded: true,
   configAtom: null as unknown,
+  providersAtom: null as unknown,
   hasServerThread: true,
   statusAtom: null as unknown,
   refsAtom: null as unknown,
@@ -133,6 +134,7 @@ vi.mock(import("~/state/server"), async (importOriginal) => {
     serverEnvironment: {
       ...actual.serverEnvironment,
       configValueAtom: (() => state.configAtom) as never,
+      providersValueAtom: (() => state.providersAtom) as never,
     },
   };
 });
@@ -229,6 +231,10 @@ function setup(input: {
   if (state.configAtom === null) {
     state.configAtom = Atom.make<unknown>(undefined);
   }
+  if (state.providersAtom === null) {
+    state.providersAtom = Atom.make<readonly ServerProvider[]>([]);
+  }
+  appAtomRegistry.set(state.providersAtom as Atom.Writable<readonly ServerProvider[]>, []);
   appAtomRegistry.set(
     state.configAtom as Atom.Writable<unknown>,
     state.configLoaded
@@ -312,7 +318,6 @@ function Panel({
   usage = {
     providerInstanceId: null,
     model: null,
-    providers: [],
     sources: [],
     contextWindow: null,
   },
@@ -469,17 +474,18 @@ it("hides the limits section when the provider cannot report limits", async () =
     },
   };
   using fixture = setup({ workspaceRoot: "/work/plain", folder: "/work/plain" });
+  const providersAtom = state.providersAtom as Atom.Writable<readonly ServerProvider[]>;
+  appAtomRegistry.set(providersAtom, [baseProvider]);
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
     threadDetailsItems: { usage: true, cost: false },
   });
-  await using screen = await render(
+  await using _screen = await render(
     <Panel
       fixture={fixture}
       usage={{
         providerInstanceId: instanceId,
         model: null,
-        providers: [baseProvider],
         sources: [],
         contextWindow: null,
       }}
@@ -489,33 +495,22 @@ it("hides the limits section when the provider cannot report limits", async () =
   await expect.element(page.getByRole("region", { name: "Usage limits" })).not.toBeInTheDocument();
   await expect.element(page.getByText("Unavailable")).not.toBeInTheDocument();
 
-  await screen.rerender(
-    <Panel
-      fixture={fixture}
-      usage={{
-        providerInstanceId: instanceId,
-        model: null,
-        providers: [
+  appAtomRegistry.set(providersAtom, [
+    {
+      ...baseProvider,
+      usageLimits: {
+        checkedAt: "2026-10-30T11:59:00.000Z",
+        windows: [
           {
-            ...baseProvider,
-            usageLimits: {
-              checkedAt: "2026-10-30T11:59:00.000Z",
-              windows: [
-                {
-                  id: "session",
-                  kind: "session",
-                  label: "Session",
-                  usedPercent: 30,
-                },
-              ],
-            },
+            id: "session",
+            kind: "session",
+            label: "Session",
+            usedPercent: 30,
           },
         ],
-        sources: [],
-        contextWindow: null,
-      }}
-    />,
-  );
+      },
+    },
+  ]);
 
   await expect.element(page.getByRole("region", { name: "Usage limits" })).toBeVisible();
   await expect.element(page.getByText("70%")).toBeVisible();

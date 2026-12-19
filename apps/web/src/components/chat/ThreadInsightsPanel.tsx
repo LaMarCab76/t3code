@@ -231,7 +231,7 @@ export function ThreadInsightsPanel({
                   environmentId={environmentId}
                   providerInstanceId={instanceId}
                   model={null}
-                  providers={providersByEnvironment.get(environmentId) ?? []}
+                  cwd={null}
                   sources={configs.get(environmentId)?.usageLimitSources ?? EMPTY_SOURCES}
                 />
               </div>
