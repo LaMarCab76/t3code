@@ -32,7 +32,7 @@ const execFile = NodeUtil.promisify(NodeChildProcess.execFile);
 const decodeHomeOwner = Schema.decodeUnknownOption(Schema.fromJsonString(HomeOwnerRuntimeState));
 
 /** Signal 0 only probes existence; EPERM still means alive. */
-export const isProcessAlive = (pid: number): boolean => {
+const isProcessAlive = (pid: number): boolean => {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
@@ -46,10 +46,9 @@ export const isProcessAlive = (pid: number): boolean => {
  * Whether a server holds the T3 home's ownership lock (an exclusive transaction on
  * `server-owner.sqlite`). A read-only read is refused with SQLITE_BUSY only while it is held.
  */
-export const isStateDirOwned = Effect.fn("DesktopHomeOwner.isStateDirOwned")(function* (
-  stateDir: string,
-) {
+const isHomeOwnershipLocked = Effect.fn("DesktopHomeOwner.isHomeOwnershipLocked")(function* () {
   const path = yield* Path.Path;
+  const { stateDir } = yield* DesktopEnvironment.DesktopEnvironment;
   const lockPath = path.join(stateDir, "server-owner.sqlite");
   return yield* Effect.sync(() => {
     try {
@@ -66,11 +65,6 @@ export const isStateDirOwned = Effect.fn("DesktopHomeOwner.isStateDirOwned")(fun
       return cause instanceof Error && "errcode" in cause && cause.errcode === 5;
     }
   });
-});
-
-const isHomeOwnershipLocked = Effect.fn("DesktopHomeOwner.isHomeOwnershipLocked")(function* () {
-  const { stateDir } = yield* DesktopEnvironment.DesktopEnvironment;
-  return yield* isStateDirOwned(stateDir);
 });
 
 // A quitting app's backend holds the lock until it exits, which can outlast the relaunch of an update.

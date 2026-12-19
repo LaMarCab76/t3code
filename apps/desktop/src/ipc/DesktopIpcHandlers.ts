@@ -100,16 +100,6 @@ import {
   uninstallCliCommand,
   addCliCommandToPath,
 } from "./methods/cliCommand.ts";
-import {
-  createProfile,
-  getProfilesState,
-  openProfile,
-  removeProfile,
-  setMobileProfile,
-  setProfilePreferences,
-  updateProfile,
-} from "./methods/profiles.ts";
-import { moveProjectToProfile } from "./methods/profileProjectMove.ts";
 
 export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers")(function* () {
   const ipc = yield* DesktopIpc.DesktopIpc;
@@ -208,14 +198,6 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(installCliCommand);
   yield* ipc.handle(uninstallCliCommand);
   yield* ipc.handle(addCliCommandToPath);
-  yield* ipc.handle(getProfilesState);
-  yield* ipc.handle(createProfile);
-  yield* ipc.handle(updateProfile);
-  yield* ipc.handle(removeProfile);
-  yield* ipc.handle(setMobileProfile);
-  yield* ipc.handle(setProfilePreferences);
-  yield* ipc.handle(openProfile);
-  yield* ipc.handle(moveProjectToProfile);
   for (const previewMethod of PreviewIpc.methods) {
     // Explicit types preserve the error/service union of these heterogeneous preview methods.
     yield* ipc.handle<

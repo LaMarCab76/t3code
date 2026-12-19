@@ -70,7 +70,6 @@ export const SETTINGS_DEVICE_ONLY_PATHS: ReadonlySet<string> = new Set([
   "/settings/connections",
   // Access picks its environment on the page itself.
   "/settings/access",
-  "/settings/profiles",
   "/settings/about",
   "/settings/open-source-licenses",
 ]);

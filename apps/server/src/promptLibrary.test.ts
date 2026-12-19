@@ -26,75 +26,55 @@ const closing = (id: string, scope: MessageClosing["scope"]): MessageClosing => 
   enabled: true,
 });
 
-/** A profile's server: its own home, sharing `sharedStateDir` with the others. */
-const openProfile = (baseDir: string, sharedStateDir: string) =>
+const openLibrary = (baseDir: string) =>
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig.pipe(
       Effect.provide(ServerConfig.layerTest(process.cwd(), baseDir)),
     );
     const context = yield* Layer.build(
-      PromptLibrary.layer.pipe(
-        Layer.provide(Layer.succeed(ServerConfig.ServerConfig, { ...config, sharedStateDir })),
-      ),
+      PromptLibrary.layer.pipe(Layer.provide(Layer.succeed(ServerConfig.ServerConfig, config))),
     );
     return { config, library: Context.get(context, PromptLibrary.PromptLibraryService) };
   });
 
 describe("prompt library", () => {
-  it.effect("keeps profile items per profile and shares the rest across profiles", () =>
+  it.effect("persists prompts and closings across both storage scopes", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3code-prompt-library-" });
-      const sharedStateDir = path.join(root, "userdata");
-      const work = yield* openProfile(root, sharedStateDir);
-      const home = yield* openProfile(path.join(root, "profiles", "home"), sharedStateDir);
+      const { library } = yield* openLibrary(root);
       const projectId = ProjectId.make("project-1");
 
-      yield* work.library.update({ _tag: "upsertPrompt", prompt: prompt("own", "profile") });
-      yield* work.library.update({ _tag: "upsertPrompt", prompt: prompt("everyone", "all") });
-      yield* work.library.update({
+      yield* library.update({ _tag: "upsertPrompt", prompt: prompt("own", "profile") });
+      yield* library.update({ _tag: "upsertPrompt", prompt: prompt("everyone", "all") });
+      yield* library.update({
         _tag: "upsertClosing",
         closing: closing("project", { kind: "project", projectId }),
       });
-      yield* home.library.update({
+      yield* library.update({
         _tag: "upsertClosing",
         closing: closing("general", { kind: "general" }),
       });
 
-      const homeView = yield* home.library.get;
+      const view = yield* library.get;
       assert.deepEqual(
-        homeView.prompts.map((item) => item.id),
-        ["everyone"],
-      );
-      assert.deepEqual(
-        homeView.closings.map((item) => item.id),
-        ["general"],
-      );
-      const workView = yield* work.library.get;
-      assert.deepEqual(
-        workView.prompts.map((item) => item.id),
+        view.prompts.map((item) => item.id),
         ["own", "everyone"],
       );
       assert.deepEqual(
-        workView.closings.map((item) => item.id),
+        view.closings.map((item) => item.id),
         ["project", "general"],
       );
 
-      // Moving a prompt to every profile takes it out of this profile's file, in one step.
-      yield* work.library.update({ _tag: "upsertPrompt", prompt: prompt("own", "all") });
+      yield* library.update({ _tag: "upsertPrompt", prompt: prompt("own", "all") });
       assert.deepEqual(
-        (yield* home.library.get).prompts.map((item) => item.id),
-        ["everyone", "own"],
-      );
-      assert.deepEqual(
-        (yield* work.library.get).prompts.map((item) => item.id),
+        (yield* library.get).prompts.map((item) => item.id),
         ["everyone", "own"],
       );
 
-      yield* home.library.update({ _tag: "removePrompt", id: "everyone" });
+      yield* library.update({ _tag: "removePrompt", id: "everyone" });
       assert.deepEqual(
-        (yield* work.library.get).prompts.map((item) => item.id),
+        (yield* library.get).prompts.map((item) => item.id),
         ["own"],
       );
     }).pipe(Effect.provide(NodeServices.layer)),
@@ -105,7 +85,7 @@ describe("prompt library", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3code-prompt-library-" });
-      const { config, library } = yield* openProfile(root, path.join(root, "userdata"));
+      const { config, library } = yield* openLibrary(root);
       const profileFile = path.join(config.stateDir, "prompt-library.json");
       yield* fs.writeFileString(profileFile, "{ not json");
 

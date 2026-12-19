@@ -6,7 +6,6 @@
   "0014ce0aaf1bd68a": "Read-only",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "00170ec99e166656": "Install",
-  "002a5e701de5bbb0": "Profile to copy from",
   "002cdca641ce0cb6": "All I/O bytes",
   "002e57c78faf6dad": [
     "Outline of ",
@@ -138,7 +137,6 @@
   "012db8569358c819": "Send this message to any of your Grok Bots.",
   "012e3236dca5e881": "Guest link active",
   "012ee99f555bf037": "Request a review",
-  "012f2f5b52c0cbed": "Shared",
   "0132728080519974": [
     "Failed to copy ",
     [
@@ -436,7 +434,6 @@
   "048f85ecd7dc17b2": "Reconnect this device to set up its provider, or select another device.",
   "0492d000917ad57f": "Your prompt contains \"ultrathink\" in the text. Remove it to change this option.",
   "0494da6b334ce1dc": [["count"], "d"],
-  "04a4847993651a8a": "Delete profile",
   "04abeda4a56d909d": "Other repositories...",
   "04c843c8b869cb4d": "Could not load the last run.",
   "04c97ae61f290b83": "Side chats start after the first message.",
@@ -577,9 +574,7 @@
   "064af21492c230de": "Could not send your answer. Try again.",
   "0652b727552bc684": "Glass opacity",
   "065d4e8c98bf7fd1": "Reinstall helper",
-  "065e9831eece5fa7": "Open in another window",
   "066001599b487d19": ["Copy message and open ", ["app"]],
-  "06693c38a126aff7": "startup launch open default first profile",
   "067beea7d8f6e2c9": "Show all environments",
   "06862a1f626f2db3": "Could not send the files to the page",
   "068936885f990c0e": "Review dismissed",
@@ -743,7 +738,6 @@
     },
     "?"
   ],
-  "08743794f3ed21ca": "Profile color",
   "087a6522627d7159": "Available for Git repositories.",
   "087a8b438583ce99": "Thinking",
   "087be4f220cd9c0d": "Enabling…",
@@ -822,7 +816,6 @@
   "095a31bac63ac346": "Unable to update the thread pull request",
   "095abb3f0fdaa0a3": "Choose the sound played when capture starts.",
   "095fd3460c161958": "It's no longer on your T3 Connect account.",
-  "0961de391fd4ee95": "What profiles share",
   "09699211838572a5": "Needs sign-in",
   "096b3d102dab8453": ["Open ", ["path"], " in Code"],
   "096c369a6b22480b": "Sort",
@@ -1221,7 +1214,6 @@
   "0d38cd39d91bbb34": ["Toggle ", ["tracker"], " details"],
   "0d3c18666db35887": ["Group actions for ", ["name"]],
   "0d400baa378cfc9f": "Spans at or above the configured slow-span threshold.",
-  "0d524ab8acf497c7": "Copy from",
   "0d53796ea75b937d": "One environment",
   "0d56a11efaf66ce6": ["Failed to clone ", ["name"]],
   "0d5b3b39f92c04e4": "Remove provider",
@@ -1312,7 +1304,6 @@
     ]
   ],
   "0e1c64e5095b181a": ["Update ", ["version"], " ready to download"],
-  "0e2be37292f5d800": "Has its own projects, threads and rules, like another T3 Code install.",
   "0e2f68b7c6915c72": "Open Environments",
   "0e2fac3a29f00795": "Stopped command",
   "0e3160abf579fbe3": "That Open VSX checksum response is invalid.",
@@ -1449,7 +1440,6 @@
   "0fe287ef0e9482b7": "Need an update",
   "0fe6e693462795bc": "beta thread group tint colour background highlight sidebar",
   "0ff2465b58b32b0c": "Not installed",
-  "0ff72af5fbb1cafa": "All profiles",
   "0ff7a0eced461faa": "Could not generate DPoP proof key.",
   "1000b45bd0874a08": "Retry to bring in the repository.",
   "100e50358fc96dc1": "Local command",
@@ -1500,7 +1490,6 @@
   ],
   "107ff5d9c23c6c12": "Pin",
   "10836f7feddfb797": "Clear access token",
-  "1095b6f067bd5aa7": "Profile at app start",
   "109d9b2e249f0b3b": "Some threads could not be updated",
   "10a08bee0ec77b65": "Timed out renewing the environment credential.",
   "10a85bb6ce4c7947": [
@@ -1523,7 +1512,6 @@
   "10f20fe7ed18a8e2": "Cancel reply",
   "1101a5eddb2993e3": "machine glyph sidebar mac mini studio laptop desktop server cloud vm",
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
-  "1109badd865d07c1": "From scratch",
   "111753b9d199c017": [
     [
       "count",
@@ -1729,7 +1717,6 @@
   ],
   "14172f88d51d8511": "Failed",
   "142615b813f083e3": "HTTP status",
-  "143521662d44a053": ["T3 Code will open ", ["name"], " at start from now on."],
   "1436d705d1050f37": "changed the state",
   "143cfe80090c5c1f": "Shopping",
   "144142ac0ee6dd52": ["Play ", ["name"]],
@@ -2041,7 +2028,6 @@
   "173fd40dfa216f55": "Thread: Next Turn",
   "173fdc5b4643db9d": "Not installed on this machine.",
   "1740c3938dd7faa9": "How many skipped runs each workflow keeps in its history. Older skipped runs are deleted; runs that did something are always kept.",
-  "1745e22dbe929fdc": "T3 Code's own tools",
   "17465962a6b31078": "No matching archived threads",
   "1751980789931c79": "Show extracted text",
   "1751d18a38fa7550": "Could not connect to this device",
@@ -2273,7 +2259,6 @@
     ],
     "'s latest commit, so its code may differ. Local commits or uncommitted work keep a checkout where it is."
   ],
-  "1a5017b6d30c5b99": "Profiles are unavailable.",
   "1a50da7907b4246c": "This connection cannot change the thread's branch.",
   "1a573846e5637317": "Refresh",
   "1a63f2163cf122a4": "setup",
@@ -2475,7 +2460,6 @@
   "1c62629150f90c20": "All of this owner's repositories",
   "1c6364f171ad0ff0": "Adds this side chat to the main thread's next message.",
   "1c63acc81dd47294": "That Open VSX extension manifest is too large.",
-  "1c66d3e3a5ebcdef": "Move to profile",
   "1c683ad0ce1116f0": "Allowed",
   "1c6f90771e15650f": "Applies to",
   "1c70364624c9ff9d": "This change has more files than the host will report ticks for in one read, so the count is short and some boxes below start empty.",
@@ -2493,7 +2477,6 @@
   "1c8202dc72ed807c": "Pinned",
   "1c87438d92076772": ["Could not save on ", ["label"], ": ", ["message"]],
   "1c882890d60a10ff": "Restores",
-  "1c898f969c0a4fd6": "Removing it from this profile…",
   "1c8dbd99150e8f2e": "Reset HTML preview width to default",
   "1c8fbdd3d75ac3ae": [
     "Thread on ",
@@ -2640,22 +2623,6 @@
   "1e1898a41b16669f": "Selected by T3 Code.",
   "1e1c10648a3a7ecb": "This rich text document has too much content to preview.",
   "1e2bc318e2c6a87e": "Happened",
-  "1e30d072d0e2a756": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["One thread's worktree folder moves to ", ["profile"], " with it."],
-        "other": [
-          "The worktree folders of ",
-          ["count"],
-          " threads move to ",
-          ["profile"],
-          " with them."
-        ]
-      }
-    ]
-  ],
   "1e3375e17e0b0704": "Required",
   "1e3cfab852f4e9e7": "Chapter",
   "1e4799a24780496c": "Copy prompt link",
@@ -3106,7 +3073,6 @@
   "23bfb0517f7561f2": "Select an environment to see and change its model prices.",
   "23c1cb8450787fa4": "Preparing changes…",
   "23cc5aaa9124554a": "Command",
-  "23d7153ca7ee881c": "switch switcher click open profile new window this window replace",
   "23d9cb78e50a71b5": "Could not disconnect agent session",
   "23deac1c3ab0c1ab": ["Could not set connection routes: ", ["cause"]],
   "23e7449cfd05fb45": "Choose folder",
@@ -4522,7 +4488,6 @@
   "33c02c55555d380f": "This installation is missing files it needs to start. Reinstall it to fix it.",
   "33d049d4935616a6": "Context menu",
   "33d18dda74f6d7b3": "Cancel stack auto-merge",
-  "33d1dee182766634": "Open in a new window",
   "33d42c9d59f5feb3": "Your settings could not be saved. Try again.",
   "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
   "33e46d95a6e43975": "I’ve quit it",
@@ -4653,7 +4618,6 @@
   "34c0716e0a543b58": "Dismiss update notice",
   "34c43b7f8aa5b66c": "Previous rows",
   "34c59c18996e6305": "The integrated browser is unavailable in this runtime.",
-  "34cc2fff2d158e83": "Could not change the T3 Mobile profile",
   "34cd7ecdba15034c": "Context compacted",
   "34e472ad2c868a09": "Open voice settings",
   "34e636c7270974ef": "Remove choice",
@@ -4951,7 +4915,6 @@
   "3792d438dd71b999": "pull request merge closed automatically sidebar",
   "379879dcccc4b8de": "Install, sign in, paste a code.",
   "379d3b980dbe461c": "Include app text in snapshots",
-  "37ae00e464ae4ed8": "Opening and switching",
   "37c2334897cd002b": ["Phase ", ["number"]],
   "37c363ef09a08a15": ["removed the ", ["label"], " label"],
   "37c5c772522019f5": [
@@ -5022,7 +4985,6 @@
   "386a6a7a91f8971f": "Available from a thread.",
   "3871b65032981a52": "Cache savings",
   "387850e113c7c8fc": [["reason"]],
-  "3880e1a00fa8bd82": ["Moved ", ["project"], " to ", ["profile"]],
   "388ce7b075512914": [
     {
       "i": 1,
@@ -5489,7 +5451,6 @@
   "3c7763243445b28d": "Stop server",
   "3c7e71927fd34fac": "Follows each spoken word exactly and starts reading right at the word you pick. Without it, the highlight is estimated. The model is for non-commercial use only.",
   "3c857a9759c68dc6": "Regenerating…",
-  "3c88e130ce596ac5": "separate install workspace windows switch new profile",
   "3c8915c9260b5385": "Toolbar control text",
   "3c8a9de1773bb67a": "Discard your comment?",
   "3c8c15f22a8ee318": "Wallpaper blur",
@@ -6573,7 +6534,6 @@
   ],
   "46807acd02a4ff72": "Approve and continue",
   "46825d7858411a48": [["label"], " is not reachable from this device"],
-  "46854bd48fdb56a6": "Default models",
   "46869d51bf04342d": "Lock aspect ratio",
   "46980a32845968e2": "Loading more",
   "469b418f19575d8e": "Previous slide",
@@ -6812,7 +6772,6 @@
   "493f112918702671": "Copy to clipboard",
   "49413c094f376c9d": "This environment could not report usage.",
   "49414ffb9aed57ab": "Remove from queue",
-  "4941e2f0833d151b": "Switch",
   "4951ced799fd3053": "Add project action…",
   "4959f93cc44b0b17": "Windows-style paths are only supported on Windows environments.",
   "495adccdce09ec07": "Could not revoke the device",
@@ -6881,7 +6840,6 @@
   "4a136718f03dfa56": "Close",
   "4a14ba73f6dafbae": "Install it and sign in. It takes about a minute.",
   "4a1a459e284d0d3e": "Keep titles to a few words. Lead with the main subject.",
-  "4a1ca89b8a807728": "Rename or recolor",
   "4a1d5f1d22d4ecb4": "Speaker notes",
   "4a1e6124e121d54f": "Copy trace ID",
   "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
@@ -7267,7 +7225,6 @@
   "4dacb32f99ed46c8": "Contacts",
   "4db44b94b0c2ae1c": "Device stream returned an invalid answer. Retrying…",
   "4db91e06263028d3": "Edit when clause for new keybinding",
-  "4dbb240f02b9889d": "Its own window",
   "4dc86e84bb5ece63": "The people could not be read",
   "4dd1e2dd1d52ded5": "Update environment preferences",
   "4dd4656ecbf1e048": "Set up",
@@ -7627,7 +7584,6 @@
     ". Some settings and features follow its policy."
   ],
   "5154ad8f04662671": "Codex binary path",
-  "51573ff32abae933": "MCP servers, keybindings and appearance",
   "515cd49a93147b17": "This device could not sign the pairing request.",
   "515e51144f464bb3": "Not answering",
   "516b62bc2668a2d5": "Attachment",
@@ -7674,7 +7630,6 @@
   "52057c74d550af7f": "Open source licenses",
   "5207923ffaa3ba45": ["Voice · ", ["provider"]],
   "520831ba9e62761f": "This repository has more people with access than are listed here. Ask for the rest on the host.",
-  "52114052d9f0ef4f": "The one that opens when you start T3 Code.",
   "5211c9a084b5167e": "Increase Git fetch interval",
   "5212684812814585": [
     "Update the T3 Code desktop apps on ",
@@ -7758,7 +7713,6 @@
   "52814dd6f7d0a15c": "Add hub",
   "528d326efd26ea0b": "Showing tracked changes. Checking untracked files...",
   "52956114bc9bcded": "repository conventions conventional commits custom instructions commit messages change pr pull request merge request titles descriptions body style prompt write my own",
-  "52a1d2355089eee1": "What a click in the switcher does. The other option stays on each profile's button.",
   "52a49c91029053f0": "Folder",
   "52acf53fb73c5091": "test mic audio playback loopback record input level",
   "52b2b7d96f633199": "A lease ends after the lease minutes even while in use.",
@@ -7812,7 +7766,6 @@
   "5333882d6c788a59": "Theme files need a colors object.",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "5345d290bf65406b": [["start"], "–", ["end"], " of ", ["total"]],
-  "53487395178fb056": "Open",
   "534ca1f3a56c84db": "Open settings",
   "53504c3ce6a2d7d3": "Default actions",
   "5351d8c32e601f49": "Sidebar selection",
@@ -7975,7 +7928,6 @@
   "54c7a415088f5c81": "Thread title",
   "54c8274338c255ec": "Change source control",
   "54cb3102eb65bb64": "Could not rotate webhook URL",
-  "54cc409f4767ddae": ["Delete ", ["name"], "?"],
   "54d2358efdae8e57": "Model ID",
   "54d4c057eb766ef7": "Custom Codex home and config directory.",
   "54d4caf4c95350ce": "The question is in the composer. Read it over, then send.",
@@ -8441,7 +8393,6 @@
   "5a396eeba2174be7": "Unable to add to chat",
   "5a3d31f639231275": "Full path",
   "5a3f881a6bc1c4ff": "Create a new worktree",
-  "5a450f273cf5a9ec": "Open in a new window",
   "5a4923b4bc6f78a1": "Reset default browser viewport to default",
   "5a5592b3c14b2ce4": [
     "Press ",
@@ -8978,7 +8929,6 @@
   "610ce77f05bd78b8": "Pull requests could not be read for this project.",
   "6122526b8479a6bd": "Actions not saved",
   "6127c8cf5b30f592": "Task unavailable",
-  "6129659dafc73330": "Shown in T3 Mobile",
   "612cd1682e2c6ea7": "Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "613383a88d730855": "Link several environments",
   "61387b1a11ef4210": "Apply to",
@@ -9074,7 +9024,6 @@
   "6268eb400821094a": "This environment is no longer available through T3 Connect.",
   "6274c9c302ffafc6": "Sidebar",
   "6281b40ab653c771": [["removed"], " removed, ", ["kept"], " kept, ", ["failed"], " failed"],
-  "628ac75244133d81": "T3 Mobile",
   "628f5a2b4d213790": ["Review (", ["count"], ")"],
   "6299380f954608f7": "Could not reach this environment. Try again.",
   "629d11d746318d75": "Already up to date",
@@ -9226,7 +9175,6 @@
     ]
   ],
   "63cba75f47f3e20a": "Idle",
-  "63cbb3b4c4c26692": ["Switch to ", ["name"], " in this window"],
   "63d4a03aa577bc10": "Draw an arrow (A)",
   "63d9d513f86087ec": "Search agents…",
   "63dd1b5421a581ed": "Could not save plan",
@@ -9532,7 +9480,6 @@
   "6742616f8bdf1698": [["title"], " fork"],
   "67470327cb21eb7f": "new worktrees start remote origin latest fetched branch local",
   "6753deea17e91bf5": "ChatGPT shared usage",
-  "67555e876930ee15": "templates snippets reuse insert all profiles",
   "675567eb861d9bf5": "The media action failed.",
   "6756ae8537340415": "Esc discards the recording",
   "67571d84e5950239": "Restoring...",
@@ -9703,7 +9650,6 @@
     ["running"],
     "."
   ],
-  "69548d6f0634237d": "T3 Mobile",
   "6958c12e7c5bf16f": "Retry",
   "69605e01d600b453": "Terminal drawer is unavailable",
   "696344e6437b63f0": [
@@ -9822,17 +9768,6 @@
     ],
     " #",
     ["number"]
-  ],
-  "6a048555ef075422": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "A thread is still working in this profile.",
-        "other": [["count"], " threads are still working in this profile."]
-      }
-    ],
-    " Switching closes this window and stops them."
   ],
   "6a04fa75dce373d6": "Diff file contents are unavailable for this selection.",
   "6a09543ad18a70db": "Certificate authority is not trusted",
@@ -9999,7 +9934,6 @@
   "6af062189346cfa1": ["Install the Origin CLI with ", ["install"], ", then run ", ["login"], "."],
   "6b03a76101be7b38": [["done"], " of ", ["total"], " updated"],
   "6b15826a94660c9d": "Pause narration",
-  "6b18146e27a119e8": "Only its projects and threads reach your phone and other remote devices. Network access and Tailscale apply to this profile alone; the others stay on this computer.",
   "6b1b2a61ea19e415": "Disable all",
   "6b1b95bae924cf54": "Retry or remove failed file uploads before stashing this prompt",
   "6b24800eb19dce6d": "Rotated logs",
@@ -10051,7 +9985,6 @@
   "6bc1bca9197838d8": "Resolve",
   "6bc7d41e095831d3": "Show all",
   "6be60e9733a1cef6": "Remove from favorites",
-  "6beaf84627a9c03e": "Close this profile's window to delete it.",
   "6bf1a44aeca7a170": ["Approve the ", ["kind"], " command"],
   "6bf2a0fd092728b2": "Structured accessibility elements were included, but they have no readable names or values.",
   "6bf6b4a1004d24fa": [
@@ -10232,7 +10165,6 @@
     " ",
     "activity"
   ],
-  "6d73f46070baf1f8": "Same window",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "6d81f52fa8882a54": "The quoted text has changed",
   "6d8afa770f773281": "Add direct route",
@@ -10300,7 +10232,6 @@
     ]
   ],
   "6e121d73fc197357": "Resize file explorer",
-  "6e17ce21d49ee27b": "Could not create the profile",
   "6e213186f9f6f071": "Open parent",
   "6e22cbe17bed242f": "Tent stand",
   "6e23c5cd99081fc7": "assigned someone",
@@ -10456,7 +10387,6 @@
   "6f2675f0185e0a7c": "Record again",
   "6f3a7b3922cc79e5": "Already asked",
   "6f4555929091e289": "Secure key",
-  "6f49a99db6de9da9": "Projects and threads",
   "6f4b0e797341e214": "Background setup",
   "6f4cb98b3a822d5c": [
     [
@@ -10569,7 +10499,6 @@
   ],
   "70e16db07d20f003": ["Conflicts with ", ["command"], "."],
   "70e182db5b885c48": "Waiting on a command",
-  "70ebd71baf510e71": "Could not save profile preferences",
   "70ede01e8b33908a": "Paste the URL. Choose OAuth.",
   "70f1b7c0b66eb79a": "Slow Spans",
   "70f2226cebb3a0b0": "Reset branch naming instructions to default",
@@ -10690,7 +10619,6 @@
   "72161971be7a78f6": "Running command",
   "721aafb62c6c47a6": "This workbook contains invalid cell metadata.",
   "721ed4a6fdc2fd3a": "Tip",
-  "72230e503c3b6d47": "e.g. Work or Clients",
   "7227c80299491e90": "Sent",
   "72291148e8383f9f": "Could not approve the device",
   "7237ac10d727f112": "Relay environment unlinking timed out.",
@@ -10923,7 +10851,6 @@
   "74860643820a198d": "Some environment prices are unavailable.",
   "748868c96e771b99": "Select an environment to see limits.",
   "74892f6cb1b355a4": "Use a separate review guide model",
-  "748aa893fb8612ed": ["Open ", ["name"], " in a new window"],
   "7497c00d5a23b600": "Server PID",
   "749971a0806cfceb": "No reset credits banked",
   "749d60dc1975f103": [
@@ -11311,7 +11238,6 @@
   "7802c1a28d81ded4": "This provider is not available on this environment.",
   "780aba71ed14255d": ["Unknown condition: ", ["condition"]],
   "780bf019846f3721": "Clipboard API is unavailable while copying branch name.",
-  "7810310b03ef1a25": "Switch to another profile to delete this one.",
   "7812c7250b6052ed": [["time"], " observed CPU time"],
   "78137087a7b0860d": "Could not list ACP providers",
   "7816664d19416de2": ["Merge back to ", ["parentTitle"]],
@@ -11955,7 +11881,6 @@
       }
     ]
   ],
-  "7dfb574b84758f53": "Every profile loses it.",
   "7e061a21f32d4640": "Agent",
   "7e09fc7d5ec8c2b1": "Average",
   "7e128bf076790e29": "Automatic defaults differ. Select one environment or choose a shared model to edit effort.",
@@ -11979,6 +11904,7 @@
   "7e8a1d4610743a59": "Reset default workspace to default",
   "7e902de2e09b5afc": "Wake",
   "7e926f6a3ccf1b82": "Insert them with the Saved prompts button in the composer, by typing /, or from the command palette.",
+  "41c930ac4f7b43c5": "Text added after a blank line at the end of the messages you send. A message starts with the most specific automatic closing: the project's, then a general one.",
   "7e9bfc5116140d9e": "Use without project",
   "7ea2b2ddea55aa92": "Options shown in the composer",
   "7ea4418c69b344ce": "Options",
@@ -12057,7 +11983,6 @@
   "7f885e0e9626b3d2": "No limits reported.",
   "7f8baa751c911108": "Notice details",
   "7f9082282b6178fe": "Warning",
-  "7f9616399eef2baf": "Profiles",
   "7f9ba1635ae9dda1": "Workflow runs",
   "7fa9827113b721e0": "Update the extension",
   "7faa182e9651f8ac": [
@@ -12263,7 +12188,6 @@
   "822b2e379e3b5146": "High",
   "8235cb84aab88fdf": "Next chapter",
   "823a6d89d0da3e22": "No steps in this list",
-  "823f4f72a515fb36": ["Could not reach ", ["profile"], "."],
   "82410ee7e0b0a43f": "No address another machine can reach",
   "82421569f3db4125": "Approval declined. Your message changed, so it wasn't sent.",
   "8244be81de37ed4b": ["Export ", ["label"]],
@@ -12329,12 +12253,6 @@
   "82da957e7e4f0b27": "Could not stop workflow",
   "82e06f1c9780e8ed": [["days"], "d"],
   "82e38af285845cd4": "Loading the diff...",
-  "82e99db733d38a07": [
-    "The project is in ",
-    ["profile"],
-    " now, but it could not be removed from this profile: ",
-    ["reason"]
-  ],
   "82f90776dbf36695": [
     ["size"],
     " ",
@@ -12428,7 +12346,6 @@
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "83cae9e2273bb008": ["Forget ", ["name"]],
   "83d23a73a0803165": "Audio unavailable",
-  "83dbcd41701fce93": "Click switches this window to the profile",
   "83df3974f69b8f9e": "Could not reset provider instance",
   "83e9890e28774019": "Version pill",
   "83f1507db48c66df": "resets now",
@@ -12527,11 +12444,6 @@
   "851cfdd5c0526192": "Reset pull request templates to default",
   "851e344cd1d660bb": "Disable line wrap",
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
-  "853c20d2c6bc10d7": [
-    "The project and its settings move to ",
-    ["profile"],
-    " and leave this profile."
-  ],
   "853f8ef3cf7eddc8": "Input",
   "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
   "854877f0d9daa54e": ["View project source for ", ["name"]],
@@ -12635,6 +12547,7 @@
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
   "86c2717cb88828fa": "Still unable to check access. See Advanced for help.",
   "86d681e02962bb29": "Prompt",
+  "ae210f55cba7f501": "Every chat",
   "86dc00963b0c0848": "PR link copied",
   "86dc9a1220ae0f5a": "Reset terminal close confirmation to default",
   "86df38f50d2697fb": ["CPU avg ", ["percent"], "%"],
@@ -12700,7 +12613,6 @@
   ],
   "87735bb456317f47": "Body (truncated)",
   "8775bd380b7c0af6": ["Give ", ["appName"], " access to ", ["owner"]],
-  "8778726bbb69484f": "Opens when the app starts",
   "8779da9f65deb1b4": "filter",
   "877b66695a4420cf": [
     [
@@ -13234,13 +13146,11 @@
   "8d197b81c6f5e184": ["Connecting to ", ["provider"]],
   "8d21a36c50817d28": "Commit & push to default ref?",
   "8d28dd7db37deb81": "Could not create a guest link.",
-  "8d2bd70393859e36": "Claude, Codex, Cursor and other provider accounts",
   "8d2f1c8737f1706f": "Start the matching WSL backend, then choose the folder again.",
   "8d2fd603f7b69b7b": "Bad signature",
   "8d312dd412580772": "Reconnect to this environment and try again.",
   "8d363ef3b1559819": "Snooze for",
   "8d36fa86f5700c05": "Failed to read terminal input from the clipboard.",
-  "8d406195c284d3c8": "Failed to load profiles.",
   "8d4299c18369f2e4": "This account has no subscription limits.",
   "8d48efe1a1e555b7": [
     [
@@ -13415,7 +13325,6 @@
     ]
   ],
   "8f66127ac7b35a99": "Includes a 1.2 MB silence detector.",
-  "8f6cbbc4cd93af96": "Default settings. No projects, rules or MCP servers.",
   "8f6d43742110dd63": "Linked by the agent",
   "8f769eaef1b7d7e8": "Never",
   "8f7b84b12d9832f2": "Failed to unpin project",
@@ -13484,7 +13393,6 @@
   "8ff171e5aaff7018": "Hold webhooks while offline",
   "8ff45796457632f4": ["Thread ", ["id"]],
   "8ffd6203ffaceda4": "Your new draft was kept. Copy the failed message to send it again.",
-  "8ffd7b2a44705df3": "Create profile",
   "90005ecaf617a07c": "Originally queued, then promoted to steer the active turn",
   "90084d8fffa782d8": "Linked by you",
   "9009d3dd5fa62bb6": ["Could not switch to ", ["label"]],
@@ -13783,7 +13691,6 @@
   "93fa9502d3486944": "Project actions",
   "93fbb6b070dc4427": "Remove an attachment, then try this capture again.",
   "93fbea9e08d34925": "Automatic uses your Mac’s language. The first use of a language downloads it.",
-  "9400105ef809effe": "When you pick a profile",
   "94097f426322e936": "Accept",
   "9415847bb6dca558": [["error"], " The project is in ", ["path"], "."],
   "941b1f45b9de79b4": "Review",
@@ -14098,7 +14005,6 @@
   "97040363f1f62ee7": "Show details",
   "97041f24cb34b781": "Could not use the reset credit.",
   "9707bea3eb79cb1a": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
-  "970b485c0df86bbd": "Profile name",
   "97159b8f9c3349a4": "usage quota rate limit reset recover continue",
   "971ac9e4c3a1fbad": "Managed by T3 Code.",
   "971b21465081ce11": "Sending when ready",
@@ -14780,7 +14686,6 @@
   "9eb4c2de6252d332": "Icon",
   "9eb72afe6b556646": "Review the change below, then save your shortcut.",
   "9ebfbb25fac124f7": "Awaiting action",
-  "9ec249cdb7446f28": "Each profile's own",
   "9ec40be10697b223": "Setting up worktree…",
   "9ec433045537acfc": "Check again",
   "9ecd713745bf4623": "Offline machines will not get this setting",
@@ -14862,7 +14767,6 @@
   "9fb429fda3b1ce10": "Reset prompt font to default",
   "9fb98cdaf4b1fde3": "Loading video",
   "9fc74d4e879282e0": ["Moving to ", ["machine"], "…"],
-  "9fc9bafa0c5df2c8": "This window",
   "9fc9c45ad6a9bd17": "Thread action unavailable",
   "9fcba6ab75be131d": "Remove",
   "9fcf43f2644e7fe9": "Supported providers approve routine actions; others still ask.",
@@ -15063,7 +14967,6 @@
       "v": "v"
     }
   ],
-  "a1dcc002a3e2f64a": ["Switch to ", ["name"], "?"],
   "a1e2aa31871695e4": "Cancel auto-resume",
   "a1eaadb274d99e6f": [
     "Open ",
@@ -15083,7 +14986,6 @@
   "a1ebe663f55465b5": "Run on",
   "a1ec7bc698dcd42b": "Server URL",
   "a1f05362e8741905": "Appearance",
-  "a1f52012f176a0b3": "Starting point",
   "a1fbf2422c588292": "Agent:",
   "a1fdf30827883729": [["title"], " family"],
   "a2095e1dd5ceb0a2": "Max",
@@ -15264,7 +15166,6 @@
   "a35ead4a249eb413": "Could not delete the side chat",
   "a36126c542953a4f": "Provider health check interval in seconds",
   "a362363cc4ed0814": "Fr",
-  "a364b6c0aa8f5c8c": "Choose what to bring: rules, models, MCP servers, keybindings or appearance.",
   "a375aa781a25da80": "Could not unregister relay mobile device:",
   "a378af4be3c2c500": "Kept out of chat, in private files this agent's commands can read for 24 hours",
   "a38602a0ece3f34d": "The environment rejected the renewed session authorization.",
@@ -15888,7 +15789,6 @@
   ],
   "a9790e6e86fd66cb": "Screen reader announcements",
   "a97964cc6a5c7b10": "Choose colors for additions and deletions, including change counts.",
-  "a97d2b96948c9e29": "Choose another profile for T3 Mobile first.",
   "a97d902d2ae15d65": [["count"], "m"],
   "a98430e73239726f": "Add project",
   "a995ac8a302b6845": "Colors & themes",
@@ -16249,7 +16149,6 @@
     ]
   ],
   "ad8c5f05f0abd6e4": "Register a project",
-  "ad8d8672cd043f3f": "Paired devices",
   "ad9786acbc987855": "Create private repository",
   "ad9c3407cab83d7a": "workflow history retention delete old skipped runs webhook",
   "ad9eee7524568002": "Update background waits",
@@ -16327,7 +16226,6 @@
   "ae5217891f33d8de": "Agent access for 24h",
   "ae5369a4ed8ad286": "Loading file",
   "ae6274867c074936": "Rocket",
-  "ae62ee3484bd2b50": "This profile",
   "ae659281075cedc6": "No computer connected",
   "ae6be3b731a97a6c": "CPU Time",
   "ae6f351d081f2eb1": "Gear",
@@ -16961,7 +16859,6 @@
     },
     ". The agent can use that link as it is; change its access in Settings → Environments."
   ],
-  "b45f27cae8a443be": "Click opens a profile in its own window",
   "b45f9c97ff41e89b": "Web",
   "b46b0a7d4c171cdd": "Sign in to continue authorizing T3 Connect for your CLI.",
   "b46c8cabe10d10dc": "What the run did",
@@ -17002,7 +16899,6 @@
   "b496347fa0c25ab7": "Tablet",
   "b4a42c255cfd77b7": "Alert text",
   "b4a448c0c71dc178": "How a run works",
-  "b4ad1b956748562c": "Checking the project…",
   "b4ae29a86f8a6ade": "Tokens",
   "b4bd920198f2446f": [
     [
@@ -17071,16 +16967,6 @@
   "b52d5696e3dd83ca": "Enter manually",
   "b534d4cd528ede39": "Model preferences and custom models are saved on the selected environment and shared across connected devices.",
   "b539d9ac22f1d10e": "Retry setup status",
-  "b53a300bf86c171d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "A running thread is stopped first.",
-        "other": [["count"], " running threads are stopped first."]
-      }
-    ]
-  ],
   "b542cf2e60ab1a0a": "Left",
   "b54d5742ca89d371": "Update",
   "b54f5b24c2e54e66": [["names"], " reacted with eyes emoji"],
@@ -17567,7 +17453,6 @@
   "bb1b44f68d7576b1": "Run scheduled when the window closes; no run started yet.",
   "bb2db27d3ed868e3": "Map to a different model.",
   "bb351f81dd72771f": [["label"], ": Limited. ", ["message"]],
-  "bb3ba8dc8bd8d409": "phone remote network access pairing",
   "bb3c0629dd10fa7b": "Could not copy update command",
   "bb3c7c70d30c7891": "Each paragraph or code block appears as soon as it is complete.",
   "bb3d45845cb2f870": "Personal",
@@ -17854,7 +17739,6 @@
   "be54224dbe3c6be5": "Start from this branch where a repository has it",
   "be59e72e2dd9153b": "Check provider versions",
   "be5dcef1ec279e2a": ["Screenshot capture failed (", ["status"], "). Try again."],
-  "be6fd717913f10f1": ["Rename or recolor ", ["name"]],
   "be7772d0ebb06b2d": "Switch to Tailscale or get more tunnels by linking your T3 Chat sub (sorry!)",
   "be77eeb30301c795": "Copy code",
   "be7ff035ead03fdb": [["shortcut"], " to send"],
@@ -17985,7 +17869,6 @@
   "bff944189ba9c100": "Download",
   "bffbde386696893e": "Could not save the description",
   "bffc0568e5a8a02f": "Copy folder path",
-  "bffe405d17c8e13a": "This deletes the profile's threads, settings and data folder from this computer. Your project folders are not touched.",
   "c0012a8eed24d513": ["Authenticated as ", ["account"]],
   "c0018424e1f46ddb": [
     "Delete action \"",
@@ -18049,7 +17932,6 @@
       }
     ]
   ],
-  "c095abd43dd04e24": ["Move “", ["project"], "” to ", ["profile"], "?"],
   "c09ae2eda0c0bdb5": "This connection cannot change one or more selected threads.",
   "c0a2d58ea50122a3": "The tracker refused it.",
   "c0b46f14d6e28750": "Allow GNOME extensions",
@@ -18109,7 +17991,6 @@
   "c15fea239e040477": "Open composer to compact and send",
   "c1600e511e771dce": ["Environment ", ["environmentId"], " is not connected."],
   "c167a54bfb678882": "Theme name",
-  "c1686e1830394685": "Profiles",
   "c168c9fffdde7ad8": "The environment could not authorize the connection.",
   "c16daa997ef15f38": "Merge",
   "c1700d02d01e7577": "Search ACP Registry",
@@ -18214,7 +18095,6 @@
   "c2f635b894a95b7a": "Step 1 of 2: open device",
   "c2ffba985c5ef4a6": "Recorded usage",
   "c301d61dac5c8752": ["Opened in ", ["editor"]],
-  "c30fb4f0a65cceb1": "Edit profile",
   "c3117cc485d775d5": "Watch an iOS Simulator or Android Emulator.",
   "c317fa79a76d4963": "Source",
   "c318521a16601632": "This environment can't be reached right now. Try again once it reconnects.",
@@ -18406,7 +18286,6 @@
   "c509b1f3f867965e": "Check installed provider CLIs for newer available versions and fetch model catalog updates. When off, new models may not appear.",
   "c509b6002233722d": "Closed",
   "c50d044a5c197a2c": "Two links, one each way.",
-  "c50e9016a2e2d8df": "Every chat, in all profiles",
   "c51251c6922d0597": "Enter an http or https URL.",
   "c517732cc9303a51": "Using…",
   "c5411f9b4e5753a8": "Search projects...",
@@ -19244,7 +19123,6 @@
   ],
   "cd7ad8d91a063d09": "Set up Tailscale HTTPS?",
   "cd7b04b6cf312a8e": "Auto-compacted before cache expiry",
-  "cd7ffd430e6f1726": "Claude, Codex, Cursor and other provider accounts, and T3 Code's own tools, are shared by every profile.",
   "cd87cdd348f8dc82": "Could not load issues",
   "cd904b1454c70227": "This client can change who can issue pairing credentials.",
   "cd9b1c1e88f7f0e7": "Cleanup model",
@@ -19587,7 +19465,6 @@
   ],
   "cfd874b32f0c1855": "Read more",
   "cfda2965d282afc2": ["Branch: ", ["branch"]],
-  "cfeb1be4937c5f74": "Each profile works like a separate T3 Code install, with its own window.",
   "cfed8e1691896c65": "Back to this thread's pull requests",
   "cfee91ca237c457d": "Encoding",
   "d0091af66f464127": "Checking connected environments.",
@@ -19921,7 +19798,6 @@
     ]
   ],
   "d3a56bccdd98ac95": "Installing device tools…",
-  "d3ac1e6ac6a9351c": "The original profile can't be deleted. It keeps the app's own folder.",
   "d3b0cba53b777347": ["Close ", ["terminal"], " (", ["shortcut"], ")"],
   "d3b8e536205dde84": "Model for transcript cleanup, such as a cheaper or faster one. When disabled, use the text generation model configured for this environment.",
   "d3be0244005cb3ff": "Runs commands and edits files without asking",
@@ -20011,7 +19887,6 @@
   "d499634575de03f6": "Show diffs stacked or side by side. The toggle in the diff toolbar changes this too.",
   "d4a54e392cc7b9aa": ["Added ", ["server"]],
   "d4b2f7ee5a355f8b": "Workspace",
-  "d4b6911f0e77310a": "New profile…",
   "d4c276eefad167a3": "Each line from here is a saved route to an environment.",
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
   "d4ccbc96f4d05950": "Changed",
@@ -20080,7 +19955,6 @@
   ],
   "d588ba32a73e7116": "latex tex katex equations formulas markdown",
   "d58cd2a76b084587": "Deletes the selected machine's checkout entries and their threads. Other machines and files on disk are not touched.",
-  "d58deb120eebb7ea": "Could not save the profile",
   "d5955ff43dc976f4": "Thread pop-out windows",
   "d59edc0d2a9000c6": [
     "localhost:",
@@ -20665,7 +20539,6 @@
   "db1c267a8ced14b6": ["withdrawn by ", ["by"]],
   "db1e3734340dd332": "Could not save pull request routing permission",
   "db284bdce8444503": "Collapse diff",
-  "db29bcb0fcf1e28b": "Name and color",
   "db2ab9179ba7afa9": "Could not stop server",
   "db2ceba8607de735": "Could not play narration.",
   "db30cb90467b0d08": [["label"], ": ", ["remaining"], "% left, ", ["resetsIn"]],
@@ -20806,7 +20679,6 @@
   "dc86c8aff6df73a3": ["New thread in current project: Shift+click (", ["shortcut"], ")"],
   "dc87902396b8ade4": "Letters, digits, '-', or '_'.",
   "dc9a0b68d101e904": "Already linked. Linking again renews it with the access you pick.",
-  "dc9dc0e6b8343f3e": "Threads keep their conversation, but not their diffs or tool details.",
   "dca14d90e7fef651": ["Could not load thread: ", ["cause"]],
   "dcb66ca96253d444": "Quote selection in composer",
   "dcbb63960222cddf": "voice speech vad silero pauses noise",
@@ -20906,7 +20778,6 @@
   "de0e3d2eecc3ba36": "Shortcut removed.",
   "de111af2fe5653a6": "Could not load mobile clients",
   "de15a761c845d969": "Previous match",
-  "de1812ca58e11a0a": ["Duplicate ", ["name"]],
   "de1be67854b45646": "Invalid keybinding.",
   "de1ce76602af2a2d": "Another account",
   "de362c885cc0eb94": "Fix findings in a thread",
@@ -21099,7 +20970,6 @@
   "e075244ca816ebf6": "Save action",
   "e07af20313f28479": "This app",
   "e0817800dcff657b": "Loading linked environments…",
-  "e08ada22db96e51a": "All profiles",
   "e08b80d1dd34d864": "Failed to load refs.",
   "e0903285cf8e1655": [
     "Open on ",
@@ -21232,7 +21102,6 @@
   "e1fd2948276c18e3": "Thread: Undo",
   "e201f553d62bbf4f": ["Unpin ", ["name"]],
   "e2095f820dbc3072": ["via ", ["route"]],
-  "e20a3a69e720a699": "Move project to profile",
   "e20f0878193be8ee": "add pair backend host code ssh config agent tunnel saved t3 connect",
   "e210444d674a40d1": "Paste",
   "e21a8418bb3ade45": "This is not a valid rich text document.",
@@ -21587,7 +21456,6 @@
   "e68e472b27c5037c": "Fast",
   "e6923dd37872e51a": "Gray",
   "e692e031f82cd6d3": "Editor",
-  "e69c36995d0f19d0": "This window",
   "e69c3aa0be928f38": "Input rate",
   "e69e34d4f44d4136": "Built-in",
   "e6a04e5b5ea8e710": [
@@ -21641,14 +21509,6 @@
     "' is not a supported image type. Attach GIF, HEIC, HEIF, JPEG, PNG, or WebP images."
   ],
   "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
-  "e710c454810d0cbb": [
-    "Waiting for ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to take it in…"
-  ],
   "e7115a8f0bb60664": "Saved prompts",
   "e713386e51caeebe": [["selected"], " of ", ["total"]],
   "e7221c5fca5933ec": "The document's fonts could not be prepared",
@@ -22112,7 +21972,6 @@
   "eb18941d08cbd941": "Unreachable",
   "eb1ec0903b8ed338": "This machine has no linked machines.",
   "eb2279b8e7b7659f": "Scroll panel tabs",
-  "eb231a8c95a3091c": "Could not delete the profile",
   "eb26df2cde78651e": ["running for ", ["duration"]],
   "eb2c6bd744940fda": "Generated DPoP public key is invalid.",
   "eb34ce091b425e55": "Checking shortcut…",
@@ -22347,7 +22206,6 @@
   "ed11c79aa6b8865d": "Effort display",
   "ed16b7112186fcee": "Found in your agents",
   "ed21071d64e5b294": "confirm",
-  "ed21a8b7271b811b": "Rules, permissions and models",
   "ed297ef8e7dfae31": ["renamed this to “", ["title"], "”"],
   "ed2b58aa84b4ca1c": "Keep awake while agents work",
   "ed2bb78baf496744": "Hosted app pairing link",
@@ -22587,20 +22445,6 @@
   ],
   "ef8d60e92c2f08a2": "Loading breakdown",
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
-  "ef97d02bc81a416b": [
-    "The project, its settings and its ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
-      }
-    ],
-    " move to ",
-    ["profile"],
-    " and leave this profile."
-  ],
   "ef9d2fa913e924e7": "This MCP server no longer exists.",
   "efa31f38b611e912": "Could not play this recording. Try recording again.",
   "efa55bbb1d3aa45e": "Review changes",
@@ -22649,7 +22493,6 @@
   "f008cbebd1e81691": ["Run ", ["name"]],
   "f013457581cc40f2": "Still waiting for you to sign out and back in.",
   "f01602eaa3509e7f": "Arguments",
-  "f02800e8a2e4547d": ["Profile: ", ["name"]],
   "f028016069ad2196": "Couldn't load this diff.",
   "f02a7d2cb457ef60": "Branch name copied",
   "f02a82691ebf5309": ["View source for ", ["name"]],
@@ -22774,6 +22617,7 @@
   "f1c5283ef348ebb4": "thread timeout activity sidebar",
   "f1d1686e9329c118": "Relative paths require an active project in this environment.",
   "f1d6eafab620f7a8": "new 1password vault op cli account",
+  "2d1895ef08fb3e50": "templates snippets reuse insert",
   "f1d9007e232392b0": "Relay has no active link for this environment. If it was deregistered from T3 Connect, link it again on that machine.",
   "f1db4339a19ab6c7": "Unable to open release notes",
   "f1db5aba0c2017ff": [["label"], " is not answering ", ["via"]],
@@ -22857,7 +22701,6 @@
   "f2400365e53495c3": "Other ways to connect",
   "f2450e56e5c042ec": "Timestamp format",
   "f24a9891c7178b0b": "Change theme",
-  "f256d224089a7086": "New profile",
   "f25b6d65dd158045": "Machine to add the project to",
   "f25f86888fdd2484": "Show accessibility JSON",
   "f26f56b87cc55f5d": "Queued message is no longer queued",
@@ -23084,12 +22927,10 @@
   "f5293dc1049d47c1": "Composer",
   "f52bb55b43d2db0c": "Identity",
   "f52e87345a345e4a": [["server"], " needs a sign-in in T3 Code"],
-  "f534b04c2036958c": ["Switching to ", ["name"], "…"],
   "f53cbd95b3fd5650": "The model downloaded, but this environment could not select it. Try again.",
   "f5506b73a24c8877": "You",
   "f551cf1d56d50a62": "Add action",
   "f5655e9e3559a718": "Working",
-  "f568cd33a98cdb43": "Copy from another profile",
   "f57d3bd76279358a": "How new worktrees populate git submodules. Projects and their t3.json can override it.",
   "f58539dda26ef3a3": "Thread moved",
   "f5891060a52467c2": ["L", ["start"], " to L", ["end"], " (before)"],
@@ -23188,7 +23029,6 @@
   "f66e29b8b0fff02b": "Commit, push, manage branches and repositories, and change pull requests.",
   "f6729ad1815600e9": ["+", ["percent"], "% in ", ["duration"], " · ", ["time"]],
   "f673f3346658d88e": "Violet",
-  "f67581b0d25e4cd7": "Available in",
   "f6781685f0d26730": "Add to group…",
   "f679a90b37c71003": "Creation",
   "f67e08a6379e5113": "You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.",
@@ -23284,7 +23124,6 @@
   "f7f865090f468286": "Clipboard API is unavailable while copying link.",
   "f7fa423b8e364a86": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
   "f7fb3d2fbe739eec": "Finish",
-  "f7fdcc4db5ec6441": ["Move to ", ["profile"]],
   "f7fe3cc2801edda5": [
     "Unpinned ",
     [
@@ -23425,7 +23264,6 @@
   "f969738f6417c716": "Snooze until limits reset",
   "f96ef44f51316f7c": "starting",
   "f9808ed6776e5b04": "Static prefix",
-  "f981ec5aa30ec261": "This profile",
   "f983c86e40757526": ["Line ", ["lineStart"]],
   "f9849d33b5718e2e": "Unpin",
   "f98692d4248cd7c5": "Could not make it a normal thread",
@@ -23623,7 +23461,6 @@
   "fbda18083a6279a9": "Mixed. Enter instructions to apply to all selected targets.",
   "fbe20b092d5576a2": "Configured",
   "fbe4817d2282af64": ["Open in ", ["app"]],
-  "fbec51958bd49ad4": "Profile shown in T3 Mobile",
   "fbeef3b406bf39c9": "Media unavailable",
   "fbf55f7b88a7ed01": "Reset math rendering to default",
   "fbf7274fe7a1fbfe": "T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
@@ -23704,7 +23541,6 @@
   "fcb3e06b291f007b": "Project title cannot be empty",
   "fcb59aa57586e96b": "Rebase stack",
   "fcb5f3c4d4753326": "This connection cannot approve commands. Use a client that can use the terminal.",
-  "fcb7215bcf4520e2": ["Open ", ["profile"]],
   "fcc3128b08de70fe": "Select a project",
   "fcc675dbe55a5611": "Author",
   "fccf8a01b9edab46": "Defaults differ. Select one environment or choose a shared model to edit effort.",
@@ -23718,7 +23554,6 @@
   "fcec2af28d2309e2": [["count"], " running"],
   "fcf990eb937638a9": "Init submodules",
   "fd0322cdd77dacec": "Preparing file download…",
-  "fd0f754d78385c9e": "Text added after a blank line at the end of the messages you send. A message starts with the most specific automatic closing: the project's, then this profile's, then a general one.",
   "fd10d26cf062a1f3": "Create link",
   "fd11d7e665ca9690": "Failures",
   "fd16edb8e14be650": "Relay T3 Chat link request timed out.",
@@ -23809,7 +23644,6 @@
   "fde32582280275c3": "Worktree layout",
   "fde6363e9a175991": "The license manifest took too long to load.",
   "fdebafe2d78433fd": "Check the Expo account before choosing a project.",
-  "fdec8d2222993b35": "Stopping its threads and packing the project…",
   "fded5ecafb4a8e2c": ["Expand tasks, ", ["done"], " of ", ["total"], " completed"],
   "fdef2f64c0315320": "Stash",
   "fdef871fce25764a": [
@@ -23834,7 +23668,6 @@
   "fe215b38cb1b07f6": "Red & green",
   "fe23c9028563a843": "Failed to copy command to the clipboard.",
   "fe2704928c9f0189": "Forget",
-  "fe283d06e91b61a9": "Manage profiles…",
   "fe287dad64a03677": "The agent is actively controlling this browser. Closing it may interrupt the current browser action.",
   "fe30b5b63681a5f9": "Your unsaved edit was kept in the composer.",
   "fe315230bfb476ef": "Transcription models",
@@ -23842,12 +23675,10 @@
   "fe36b9c792852ca1": "Where new threads start. Projects and their t3.json can override it.",
   "fe37795066feca8e": "No workflow runs yet",
   "fe3b3460786d3529": "Subagent of",
-  "fe3d32735526a095": ["Could not open ", ["name"]],
   "fe4b289ff5686116": "Loading checkpoint diff...",
   "fe4d961437e66da1": "State",
   "fe4e834cd36123fe": "No mobile clients",
   "fe5152e353840f46": "Extra large",
-  "fe54fa3e9ba602f4": "Rules and permissions",
   "fe5dae7423558ddf": ["T3 Code already uses this for \"", ["command"], "\"."],
   "fe624e918c303c7f": [
     [

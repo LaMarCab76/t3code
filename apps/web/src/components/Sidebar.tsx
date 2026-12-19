@@ -182,7 +182,6 @@ import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
-import { openProfileMoveDialog, readProfileMoveTargets } from "../state/profileProjectMove";
 import {
   buildThreadRouteParams,
   resolveActiveThreadRouteRef,
@@ -1414,7 +1413,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       const api = readLocalApi();
       if (!api) return;
       void (async () => {
-        const move = group.isScratch ? null : await readProfileMoveTargets(group.memberProjectRefs);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             [
@@ -1427,18 +1425,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       : { id: "pin", label: gt`Pin project`, icon: "pin" },
                   ]
                 : []),
-              ...(move
-                ? [
-                    {
-                      id: "move-profile",
-                      label: gt`Move to profile`,
-                      children: move.targets.map((profile) => ({
-                        id: `move-profile:${profile.id}`,
-                        label: profile.name,
-                      })),
-                    },
-                  ]
-                : []),
               { id: "project-settings", label: gt`Project settings`, icon: "settings" },
             ],
             position,
@@ -1446,17 +1432,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ),
         );
         if (clicked._tag === "Failure") return;
-        const moveTarget = move?.targets.find(
-          (profile) => clicked.value === `move-profile:${profile.id}`,
-        );
-        if (move && moveTarget) {
-          openProfileMoveDialog({
-            ...move.projectRef,
-            projectTitle: group.displayName,
-            target: moveTarget,
-          });
-          return;
-        }
         switch (clicked.value) {
           case "new-thread":
             startThreadInProjectFolder(group);
@@ -3404,21 +3379,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           thread.environmentId,
           messages,
         );
-        const threadProjectGroup =
-          projectGroupsRef.current.find((project) =>
-            project.memberProjectRefs.some(
-              (projectRef) =>
-                projectRef.environmentId === thread.environmentId &&
-                projectRef.projectId === thread.projectId,
-            ),
-          ) ?? null;
-        const move =
-          projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.isScratch ||
-          thread.lineage.relationshipToParent === "subagent"
-            ? null
-            : await readProfileMoveTargets([
-                { environmentId: thread.environmentId, projectId: thread.projectId },
-              ]);
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
@@ -3449,7 +3409,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   threadCanStartHandoff(thread.handoff) &&
                   readCanMoveThreads(threadRef.environmentId),
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
-                ...(move ? { moveToProfiles: move.targets } : {}),
                 canRename: !fromSearch,
                 // With Labs off, an open window still offers its way back.
                 canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
@@ -3479,20 +3438,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value), messages)
         )
           return;
-        const moveTarget = move?.targets.find(
-          (profile) => clicked.value === `move-profile:${profile.id}`,
-        );
-        if (move && moveTarget) {
-          openProfileMoveDialog({
-            ...move.projectRef,
-            projectTitle:
-              threadProjectGroup?.displayName ??
-              projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.title ??
-              "",
-            target: moveTarget,
-          });
-          return;
-        }
         if (clicked.value?.startsWith("snooze:")) {
           const preset =
             clicked.value === "snooze:custom"

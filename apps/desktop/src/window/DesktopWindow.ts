@@ -1,6 +1,5 @@
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
-import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -9,7 +8,6 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Schedule from "effect/Schedule";
 import * as Semaphore from "effect/Semaphore";
-import * as Stream from "effect/Stream";
 
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
@@ -49,7 +47,6 @@ import { trackHostComposition } from "../preview/GuestInput.ts";
 import * as PreviewManager from "../preview/Manager.ts";
 import * as PreviewPasskeys from "../preview/Passkeys.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
-import * as DesktopProfiles from "../app/DesktopProfiles.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m } from "../i18n/messages.ts";
@@ -421,7 +418,6 @@ export const make = Effect.gen(function* () {
   const previewPasskeys = yield* PreviewPasskeys.PreviewPasskeys;
   const primaryPaste = yield* DesktopPrimaryPaste.DesktopPrimaryPaste;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
-  const profiles = yield* DesktopProfiles.DesktopProfiles;
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
   const electronApp = yield* ElectronApp.ElectronApp;
   const rendererHistory = yield* DesktopRendererHistory.DesktopRendererHistory;
@@ -439,24 +435,6 @@ export const make = Effect.gen(function* () {
   );
   let flushMainWindowBounds: Effect.Effect<void> = Effect.void;
   let remoteRequestHeaderOwner: Electron.BrowserWindow | null = null;
-  let profileName = yield* profiles.windowTitleProfileName;
-  const withProfileName = (title: string) =>
-    Option.match(profileName, { onNone: () => title, onSome: (name) => `${title} (${name})` });
-  const titleFor = (pageTitle: string) =>
-    withProfileName(pageTitle.trim() === "" ? environment.displayName : pageTitle);
-  // Renaming this profile or adding the first other one changes the open window's suffix.
-  yield* profiles.registryChanges.pipe(
-    Stream.debounce(Duration.millis(200)),
-    Stream.runForEach(() =>
-      Effect.gen(function* () {
-        profileName = yield* profiles.windowTitleProfileName;
-        const main = yield* electronWindow.main;
-        if (Option.isNone(main) || main.value.isDestroyed()) return;
-        main.value.setTitle(titleFor(main.value.webContents.getTitle()));
-      }),
-    ),
-    Effect.forkScoped,
-  );
   // A thread pop-out is an empty window the main renderer draws into, so it shares that page's
   // process and state. One IPC call from the app's top frame buys one window with that name.
   const allowedThreadPopoutNames = new Set<string>();
@@ -543,7 +521,7 @@ export const make = Effect.gen(function* () {
       ...(environment.platform === "darwin" ? { disableAutoHideCursor: true } : {}),
       backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors),
       ...iconOption,
-      title: titleFor(""),
+      title: environment.displayName,
       ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
       webPreferences: {
         preload: environment.preloadPath,
@@ -1045,10 +1023,9 @@ export const make = Effect.gen(function* () {
     // The renderer titles the window after the open thread; only a blank title
     // falls back to the app name.
     window.on("page-title-updated", (event, title) => {
-      const next = titleFor(title);
-      if (next === title) return;
+      if (title.trim() !== "") return;
       event.preventDefault();
-      window.setTitle(next);
+      window.setTitle(environment.displayName);
     });
     window.on("resize", scheduleBoundsPersist);
     window.on("move", scheduleBoundsPersist);
@@ -1225,7 +1202,6 @@ export const make = Effect.gen(function* () {
       if (persistedSettings.mainWindowMaximized) window.maximize();
       yield* electronWindow.reveal(window);
       yield* dismissConnectingSplash;
-      yield* profiles.announceShown;
     });
     pendingMainReveals.set(window, revealWhenReady);
     bindFirstRevealTrigger(revealSubscribers, () => {

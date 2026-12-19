@@ -6,7 +6,6 @@
   "0014ce0aaf1bd68a": "Solo lectura",
   "0014fd338f658c7e": "Cierra primero el navegador para poder leer su base de datos de cookies.",
   "00170ec99e166656": "Instalar",
-  "002a5e701de5bbb0": "Perfil del que copiar",
   "002cdca641ce0cb6": "Todos los bytes de E/S",
   "002e57c78faf6dad": [
     "Resumen de ",
@@ -138,7 +137,6 @@
   "012db8569358c819": "Envía este mensaje a cualquiera de tus Grok Bots.",
   "012e3236dca5e881": "Enlace de invitado activo",
   "012ee99f555bf037": "Solicitar una revisión",
-  "012f2f5b52c0cbed": "Compartido",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
     [
@@ -431,7 +429,6 @@
   "048f85ecd7dc17b2": "Vuelve a conectar este dispositivo para configurar su proveedor o selecciona otro dispositivo.",
   "0492d000917ad57f": "Tu prompt contiene \"ultrathink\" en el texto. Quítalo para cambiar esta opción.",
   "0494da6b334ce1dc": [["count"], " d"],
-  "04a4847993651a8a": "Eliminar perfil",
   "04abeda4a56d909d": "Otros repositorios...",
   "04c843c8b869cb4d": "No se pudo cargar la última ejecución.",
   "04c97ae61f290b83": "Los chats laterales empiezan después del primer mensaje.",
@@ -571,9 +568,7 @@
   "064af21492c230de": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
   "0652b727552bc684": "Opacidad del cristal",
   "065d4e8c98bf7fd1": "Reinstalar asistente",
-  "065e9831eece5fa7": "Abierto en otra ventana",
   "066001599b487d19": ["Copiar el mensaje y abrir ", ["app"]],
-  "06693c38a126aff7": "inicio arranque abrir predeterminado primer perfil",
   "067beea7d8f6e2c9": "Mostrar todos los entornos",
   "06862a1f626f2db3": "No se pudieron enviar los archivos a la página",
   "068936885f990c0e": "Revisión descartada",
@@ -733,7 +728,6 @@
     },
     "?"
   ],
-  "08743794f3ed21ca": "Color del perfil",
   "087a6522627d7159": "Disponible para repositorios Git.",
   "087a8b438583ce99": "Pensando",
   "087be4f220cd9c0d": "Activando…",
@@ -810,7 +804,6 @@
   "095a31bac63ac346": "No se puede actualizar la pull request del hilo",
   "095abb3f0fdaa0a3": "Elige el sonido que se reproduce al empezar la captura.",
   "095fd3460c161958": "Ya no está en tu cuenta de T3 Connect.",
-  "0961de391fd4ee95": "Qué comparten los perfiles",
   "09699211838572a5": "Requiere inicio de sesión",
   "096b3d102dab8453": ["Abrir ", ["path"], " en Código"],
   "096c369a6b22480b": "Ordenar",
@@ -1225,7 +1218,6 @@
   "0d38cd39d91bbb34": ["Mostrar u ocultar detalles de ", ["tracker"]],
   "0d3c18666db35887": ["Acciones del grupo ", ["name"]],
   "0d400baa378cfc9f": "Spans iguales o superiores al umbral de span lento configurado.",
-  "0d524ab8acf497c7": "Copiar de",
   "0d53796ea75b937d": "Un entorno",
   "0d56a11efaf66ce6": ["No se pudo clonar ", ["name"]],
   "0d5b3b39f92c04e4": "Quitar proveedor",
@@ -1316,7 +1308,6 @@
     ]
   ],
   "0e1c64e5095b181a": ["Actualización ", ["version"], " lista para descargar"],
-  "0e2be37292f5d800": "Tiene sus propios proyectos, hilos y reglas, como otra instalación de T3 Code.",
   "0e2f68b7c6915c72": "Abrir Entornos",
   "0e2fac3a29f00795": "Comando detenido",
   "0e3160abf579fbe3": "La respuesta de suma de comprobación de Open VSX no es válida.",
@@ -1454,7 +1445,6 @@
   "0fe287ef0e9482b7": "Necesitan actualización",
   "0fe6e693462795bc": "beta grupo hilos tinte color fondo resaltar barra lateral tint colour background",
   "0ff2465b58b32b0c": "No instalado",
-  "0ff72af5fbb1cafa": "Todos los perfiles",
   "0ff7a0eced461faa": "No se pudo generar la clave de prueba DPoP.",
   "1000b45bd0874a08": "Vuelve a intentarlo para traer el repositorio.",
   "100e50358fc96dc1": "Comando local",
@@ -1512,7 +1502,6 @@
   ],
   "107ff5d9c23c6c12": "Fijar",
   "10836f7feddfb797": "Borrar token de acceso",
-  "1095b6f067bd5aa7": "Perfil al abrir la app",
   "109d9b2e249f0b3b": "No se pudieron actualizar algunos hilos",
   "10a08bee0ec77b65": "Se agotó el tiempo al renovar la credencial del entorno.",
   "10a85bb6ce4c7947": [
@@ -1535,7 +1524,6 @@
   "10f20fe7ed18a8e2": "Cancelar respuesta",
   "1101a5eddb2993e3": "máquina glifo barra lateral mac mini studio portátil escritorio servidor nube vm",
   "1108860eb12b1a2c": "Abrir los paneles de subagentes, pull requests y cambios de forma proactiva",
-  "1109badd865d07c1": "Desde cero",
   "111753b9d199c017": [
     [
       "count",
@@ -1745,7 +1733,6 @@
   ],
   "14172f88d51d8511": "Falló",
   "142615b813f083e3": "Estado HTTP",
-  "143521662d44a053": ["A partir de ahora, T3 Code abrirá ", ["name"], " al iniciar."],
   "1436d705d1050f37": "cambió el estado",
   "143cfe80090c5c1f": "Compras",
   "144142ac0ee6dd52": ["Reproducir ", ["name"]],
@@ -2059,7 +2046,6 @@
   "173fd40dfa216f55": "Hilo: turno siguiente",
   "173fdc5b4643db9d": "No está instalado en esta máquina.",
   "1740c3938dd7faa9": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
-  "1745e22dbe929fdc": "Las herramientas propias de T3 Code",
   "17465962a6b31078": "No hay hilos archivados que coincidan",
   "1751980789931c79": "Mostrar texto extraído",
   "1751d18a38fa7550": "No se pudo conectar a este dispositivo",
@@ -2291,7 +2277,6 @@
     ],
     ", así que su código puede ser distinto. Los commits locales o el trabajo sin commit mantienen el checkout donde está."
   ],
-  "1a5017b6d30c5b99": "Los perfiles no están disponibles.",
   "1a50da7907b4246c": "Esta conexión no puede cambiar la rama del hilo.",
   "1a573846e5637317": "Actualizar",
   "1a63f2163cf122a4": "configuración",
@@ -2493,7 +2478,6 @@
   "1c62629150f90c20": "Todos los repositorios de este propietario",
   "1c6364f171ad0ff0": "Añade este chat lateral al próximo mensaje del hilo principal.",
   "1c63acc81dd47294": "El manifiesto de esa extensión de Open VSX es demasiado grande.",
-  "1c66d3e3a5ebcdef": "Mover a perfil",
   "1c683ad0ce1116f0": "Permitido",
   "1c6f90771e15650f": "Se aplica a",
   "1c70364624c9ff9d": "Este cambio tiene más archivos de los que el host informa en una sola lectura, así que el recuento se queda corto y algunas casillas de abajo empiezan vacías.",
@@ -2511,7 +2495,6 @@
   "1c8202dc72ed807c": "Fijados",
   "1c87438d92076772": ["No se pudo guardar en ", ["label"], ": ", ["message"]],
   "1c882890d60a10ff": "Restaura",
-  "1c898f969c0a4fd6": "Quitándolo de este perfil…",
   "1c8dbd99150e8f2e": "Restablecer el ancho de la vista previa HTML al valor predeterminado",
   "1c8fbdd3d75ac3ae": [
     "Hilo en ",
@@ -2664,22 +2647,6 @@
   "1e1898a41b16669f": "Seleccionado por T3 Code.",
   "1e1c10648a3a7ecb": "Este documento de texto enriquecido tiene demasiado contenido para previsualizarlo.",
   "1e2bc318e2c6a87e": "Lo que ocurrió",
-  "1e30d072d0e2a756": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["La carpeta del worktree de un hilo se mueve con él a ", ["profile"], "."],
-        "other": [
-          "Las carpetas de worktree de ",
-          ["count"],
-          " hilos se mueven con ellos a ",
-          ["profile"],
-          "."
-        ]
-      }
-    ]
-  ],
   "1e3375e17e0b0704": "Requerida",
   "1e3cfab852f4e9e7": "Capítulo",
   "1e4799a24780496c": "Copiar enlace del prompt",
@@ -3134,7 +3101,6 @@
   "23bfb0517f7561f2": "Selecciona un entorno para ver y cambiar sus precios de modelos.",
   "23c1cb8450787fa4": "Preparando los cambios…",
   "23cc5aaa9124554a": "Comando",
-  "23d7153ca7ee881c": "cambiar selector clic abrir perfil ventana nueva esta ventana reemplazar",
   "23d9cb78e50a71b5": "No se pudo desconectar la sesión del agente",
   "23deac1c3ab0c1ab": ["No se pudieron definir las rutas de la conexión: ", ["cause"]],
   "23e7449cfd05fb45": "Elegir carpeta",
@@ -4565,7 +4531,6 @@
   "33c02c55555d380f": "A esta instalación le faltan archivos necesarios para iniciarse. Reinstálala para solucionar el problema.",
   "33d049d4935616a6": "Menú contextual",
   "33d18dda74f6d7b3": "Cancelar la fusión automática de la pila",
-  "33d1dee182766634": "Abrir en una ventana nueva",
   "33d42c9d59f5feb3": "No se pudieron guardar tus ajustes. Vuelve a intentarlo.",
   "33de3826e1268c6a": "Pulsa tu atajo. Esc cancela.",
   "33e46d95a6e43975": "Ya lo he cerrado",
@@ -4695,7 +4660,6 @@
   "34c0716e0a543b58": "Descartar el aviso de actualización",
   "34c43b7f8aa5b66c": "Filas anteriores",
   "34c59c18996e6305": "El navegador integrado no está disponible en este entorno de ejecución.",
-  "34cc2fff2d158e83": "No se pudo cambiar el perfil de T3 Mobile",
   "34cd7ecdba15034c": "Contexto compactado",
   "34e472ad2c868a09": "Abrir ajustes de voz",
   "34e636c7270974ef": "Quitar opción",
@@ -4993,7 +4957,6 @@
   "3792d438dd71b999": "pull request fusionar cerrada automáticamente barra lateral",
   "379879dcccc4b8de": "Instala, inicia sesión, pega un código.",
   "379d3b980dbe461c": "Incluir el texto de la app en las capturas",
-  "37ae00e464ae4ed8": "Abrir y cambiar",
   "37c2334897cd002b": ["Fase ", ["number"]],
   "37c363ef09a08a15": ["quitó la etiqueta ", ["label"]],
   "37c5c772522019f5": [
@@ -5072,7 +5035,6 @@
   "386a6a7a91f8971f": "Disponible desde un hilo.",
   "3871b65032981a52": "Ahorro por caché",
   "387850e113c7c8fc": [["reason"]],
-  "3880e1a00fa8bd82": ["Se movió ", ["project"], " a ", ["profile"]],
   "388ce7b075512914": [
     {
       "i": 1,
@@ -5546,7 +5508,6 @@
   "3c7763243445b28d": "Detener servidor",
   "3c7e71927fd34fac": "Sigue con exactitud cada palabra pronunciada y empieza a leer justo en la palabra que elijas. Sin ella, el resaltado es aproximado. El modelo es solo para uso no comercial.",
   "3c857a9759c68dc6": "Regenerando…",
-  "3c88e130ce596ac5": "instalación aparte espacio de trabajo ventanas cambiar nuevo perfil",
   "3c8915c9260b5385": "Texto de los controles de la barra de herramientas",
   "3c8a9de1773bb67a": "¿Descartar tu comentario?",
   "3c8c15f22a8ee318": "Wallpaper blur",
@@ -6645,7 +6606,6 @@
   ],
   "46807acd02a4ff72": "Aprobar y continuar",
   "46825d7858411a48": ["No se puede acceder a ", ["label"], " desde este dispositivo"],
-  "46854bd48fdb56a6": "Modelos predeterminados",
   "46869d51bf04342d": "Bloquear relación de aspecto",
   "46980a32845968e2": "Cargando más",
   "469b418f19575d8e": "Diapositiva anterior",
@@ -6888,7 +6848,6 @@
   "493f112918702671": "Copiar al portapapeles",
   "49413c094f376c9d": "Este entorno no pudo informar del uso.",
   "49414ffb9aed57ab": "Quitar de la cola",
-  "4941e2f0833d151b": "Cambiar",
   "4951ced799fd3053": "Añadir acción del proyecto…",
   "4959f93cc44b0b17": "Las rutas de estilo Windows solo son compatibles en entornos Windows.",
   "495adccdce09ec07": "No se pudo revocar el dispositivo",
@@ -6957,7 +6916,6 @@
   "4a136718f03dfa56": "Cerrar",
   "4a14ba73f6dafbae": "Instálalo e inicia sesión. Tarda aproximadamente un minuto.",
   "4a1a459e284d0d3e": "Limita los títulos a unas pocas palabras. Empieza por el tema principal.",
-  "4a1ca89b8a807728": "Cambiar nombre o color",
   "4a1d5f1d22d4ecb4": "Notas del orador",
   "4a1e6124e121d54f": "Copiar ID de traza",
   "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
@@ -7343,7 +7301,6 @@
   "4dacb32f99ed46c8": "Contactos",
   "4db44b94b0c2ae1c": "La transmisión del dispositivo devolvió una respuesta no válida. Reintentando…",
   "4db91e06263028d3": "Editar la cláusula when del nuevo atajo de teclado",
-  "4dbb240f02b9889d": "Ventana propia",
   "4dc86e84bb5ece63": "No se pudieron leer las personas",
   "4dd1e2dd1d52ded5": "Actualizar las preferencias del entorno",
   "4dd4656ecbf1e048": "Configurar",
@@ -7703,7 +7660,6 @@
     ". Algunos ajustes y funciones siguen su política."
   ],
   "5154ad8f04662671": "Ruta del binario de Codex",
-  "51573ff32abae933": "Servidores MCP, atajos de teclado y apariencia",
   "515cd49a93147b17": "Este dispositivo no pudo firmar la solicitud de emparejamiento.",
   "515e51144f464bb3": "No responde",
   "516b62bc2668a2d5": "Adjunto",
@@ -7750,7 +7706,6 @@
   "52057c74d550af7f": "Licencias de código abierto",
   "5207923ffaa3ba45": ["Voz · ", ["provider"]],
   "520831ba9e62761f": "Este repositorio tiene más personas con acceso de las que aparecen aquí. Solicita al resto en el host.",
-  "52114052d9f0ef4f": "El que se abre cuando inicias T3 Code.",
   "5211c9a084b5167e": "Aumentar el intervalo de fetch de Git",
   "5212684812814585": [
     "¿Actualizar las apps de escritorio de T3 Code en ",
@@ -7834,7 +7789,6 @@
   "52814dd6f7d0a15c": "Añadir hub",
   "528d326efd26ea0b": "Se muestran los cambios con seguimiento. Comprobando archivos sin seguimiento...",
   "52956114bc9bcded": "repositorio convenciones conventional commits instrucciones personalizadas mensajes de commit cambio pr pull request merge request títulos descripciones cuerpo estilo prompt escribir el mío",
-  "52a1d2355089eee1": "Qué hace un clic en el selector. La otra opción queda en el botón de cada perfil.",
   "52a49c91029053f0": "Carpeta",
   "52acf53fb73c5091": "probar micrófono audio reproducción loopback grabar nivel de entrada",
   "52b2b7d96f633199": "Un alquiler termina al cumplirse los minutos de alquiler, aunque esté en uso.",
@@ -7888,7 +7842,6 @@
   "5333882d6c788a59": "Los archivos de tema necesitan un objeto colors.",
   "5343a6d5a58c9fee": "Abre primero los subagentes activos y las pull requests vinculadas. Si no hay, abre Cambios cuando se editan al menos 3 archivos o 50 líneas.",
   "5345d290bf65406b": [["start"], "–", ["end"], " de ", ["total"]],
-  "53487395178fb056": "Abierto",
   "534ca1f3a56c84db": "Abrir ajustes",
   "53504c3ce6a2d7d3": "Acciones predeterminadas",
   "5351d8c32e601f49": "Selección de la barra lateral",
@@ -8058,7 +8011,6 @@
   "54c7a415088f5c81": "Título del hilo",
   "54c8274338c255ec": "Cambiar el control de versiones",
   "54cb3102eb65bb64": "No se pudo rotar la URL del webhook",
-  "54cc409f4767ddae": ["¿Eliminar ", ["name"], "?"],
   "54d2358efdae8e57": "ID de modelo",
   "54d4c057eb766ef7": "Directorio personalizado de inicio y configuración de Codex.",
   "54d4caf4c95350ce": "La pregunta está en el cuadro de mensaje. Revísala y envíala.",
@@ -8545,7 +8497,6 @@
   "5a396eeba2174be7": "No se puede añadir al chat",
   "5a3d31f639231275": "Ruta completa",
   "5a3f881a6bc1c4ff": "Crear un worktree nuevo",
-  "5a450f273cf5a9ec": "Abrir en una ventana nueva",
   "5a4923b4bc6f78a1": "Restablecer la ventana predeterminada del navegador al valor predeterminado",
   "5a5592b3c14b2ce4": [
     "Pulsa ",
@@ -9085,7 +9036,6 @@
   "610ce77f05bd78b8": "No se pudieron leer las pull requests de este proyecto.",
   "6122526b8479a6bd": "No se guardaron las acciones",
   "6127c8cf5b30f592": "Tarea no disponible",
-  "6129659dafc73330": "Se muestra en T3 Mobile",
   "612cd1682e2c6ea7": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "613383a88d730855": "Vincular varios entornos",
   "61387b1a11ef4210": "Aplicar a",
@@ -9188,7 +9138,6 @@
     ["failed"],
     " fallidos"
   ],
-  "628ac75244133d81": "T3 Mobile",
   "628f5a2b4d213790": ["Revisión (", ["count"], ")"],
   "6299380f954608f7": "No se pudo acceder a este entorno. Vuelve a intentarlo.",
   "629d11d746318d75": "Ya está actualizado",
@@ -9340,7 +9289,6 @@
     ]
   ],
   "63cba75f47f3e20a": "Inactivo",
-  "63cbb3b4c4c26692": ["Cambiar a ", ["name"], " en esta ventana"],
   "63d4a03aa577bc10": "Dibujar una flecha (A)",
   "63d9d513f86087ec": "Buscar agentes…",
   "63dd1b5421a581ed": "No se pudo guardar el plan",
@@ -9646,7 +9594,6 @@
   "6742616f8bdf1698": ["Bifurcación de ", ["title"]],
   "67470327cb21eb7f": "worktrees nuevos empiezan remoto origin última rama obtenida local",
   "6753deea17e91bf5": "Uso compartido de ChatGPT",
-  "67555e876930ee15": "plantillas fragmentos reutilizar insertar todos los perfiles",
   "675567eb861d9bf5": "Falló la acción sobre el contenido.",
   "6756ae8537340415": "Esc descarta la grabación",
   "67571d84e5950239": "Restaurando...",
@@ -9817,7 +9764,6 @@
     ["running"],
     "."
   ],
-  "69548d6f0634237d": "T3 Mobile",
   "6958c12e7c5bf16f": "Reintentar",
   "69605e01d600b453": "El panel de terminal no está disponible",
   "696344e6437b63f0": [
@@ -9944,17 +9890,6 @@
     ],
     " #",
     ["number"]
-  ],
-  "6a048555ef075422": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "Un hilo sigue trabajando en este perfil.",
-        "other": [["count"], " hilos siguen trabajando en este perfil."]
-      }
-    ],
-    " Al cambiar, se cierra esta ventana y se detienen."
   ],
   "6a04fa75dce373d6": "El contenido de los archivos del diff no está disponible para esta selección.",
   "6a09543ad18a70db": "La entidad de certificación no es de confianza",
@@ -10120,7 +10055,6 @@
   "6af062189346cfa1": ["Instala la CLI de Origin con ", ["install"], " y ejecuta ", ["login"], "."],
   "6b03a76101be7b38": [["done"], " de ", ["total"], " actualizados"],
   "6b15826a94660c9d": "Pausar narración",
-  "6b18146e27a119e8": "Solo sus proyectos e hilos llegan a tu teléfono y a otros dispositivos remotos. El acceso a la red y Tailscale se aplican solo a este perfil; los demás se quedan en este equipo.",
   "6b1b2a61ea19e415": "Desactivar todos",
   "6b1b95bae924cf54": "Reintenta o elimina las cargas de archivos fallidas antes de guardar este prompt",
   "6b24800eb19dce6d": "Registros rotados",
@@ -10172,7 +10106,6 @@
   "6bc1bca9197838d8": "Resolver",
   "6bc7d41e095831d3": "Mostrar todo",
   "6be60e9733a1cef6": "Quitar de favoritos",
-  "6beaf84627a9c03e": "Cierra la ventana de este perfil para eliminarlo.",
   "6bf1a44aeca7a170": ["Aprobar el comando ", ["kind"]],
   "6bf2a0fd092728b2": "Se incluyeron elementos de accesibilidad estructurados, pero no tienen nombres ni valores legibles.",
   "6bf6b4a1004d24fa": [
@@ -10358,7 +10291,6 @@
       }
     }
   ],
-  "6d73f46070baf1f8": "Misma ventana",
   "6d7f7e9d1c304fbf": "Falló la guía de revisión",
   "6d81f52fa8882a54": "El texto citado ha cambiado",
   "6d8afa770f773281": "Añadir ruta directa",
@@ -10429,7 +10361,6 @@
     ]
   ],
   "6e121d73fc197357": "Cambiar el tamaño del explorador de archivos",
-  "6e17ce21d49ee27b": "No se pudo crear el perfil",
   "6e213186f9f6f071": "Abrir el principal",
   "6e22cbe17bed242f": "Soporte de tienda",
   "6e23c5cd99081fc7": "asignó a alguien",
@@ -10585,7 +10516,6 @@
   "6f2675f0185e0a7c": "Grabar de nuevo",
   "6f3a7b3922cc79e5": "Ya se ha pedido",
   "6f4555929091e289": "Proteger clave",
-  "6f49a99db6de9da9": "Proyectos e hilos",
   "6f4b0e797341e214": "Configuración en segundo plano",
   "6f4cb98b3a822d5c": [
     [
@@ -10706,7 +10636,6 @@
   ],
   "70e16db07d20f003": ["Entra en conflicto con ", ["command"], "."],
   "70e182db5b885c48": "Esperando a un comando",
-  "70ebd71baf510e71": "No se pudieron guardar las preferencias de perfiles",
   "70ede01e8b33908a": "Pega la URL. Elige OAuth.",
   "70f1b7c0b66eb79a": "Spans lentos",
   "70f2226cebb3a0b0": "Restablecer las instrucciones de nomenclatura de ramas al valor predeterminado",
@@ -10827,7 +10756,6 @@
   "72161971be7a78f6": "Ejecutando comando",
   "721aafb62c6c47a6": "Este libro contiene metadatos de celda no válidos.",
   "721ed4a6fdc2fd3a": "Consejo",
-  "72230e503c3b6d47": "p. ej., Trabajo o Clientes",
   "7227c80299491e90": "Enviado",
   "72291148e8383f9f": "No se pudo aprobar el dispositivo",
   "7237ac10d727f112": "Se agotó el tiempo al desvincular el entorno del relay.",
@@ -11066,7 +10994,6 @@
   "74860643820a198d": "Algunos precios de entornos no están disponibles.",
   "748868c96e771b99": "Selecciona un entorno para ver los límites.",
   "74892f6cb1b355a4": "Usar un modelo distinto para la guía de revisión",
-  "748aa893fb8612ed": ["Abrir ", ["name"], " en una ventana nueva"],
   "7497c00d5a23b600": "PID del servidor",
   "749971a0806cfceb": "No hay créditos de restablecimiento acumulados",
   "749d60dc1975f103": [
@@ -11456,7 +11383,6 @@
   "7802c1a28d81ded4": "Este proveedor no está disponible en este entorno.",
   "780aba71ed14255d": ["Condición desconocida: ", ["condition"]],
   "780bf019846f3721": "La API del portapapeles no está disponible al copiar el nombre de la rama.",
-  "7810310b03ef1a25": "Cambia a otro perfil para eliminar este.",
   "7812c7250b6052ed": [["time"], " de tiempo de CPU observado"],
   "78137087a7b0860d": "No se pudieron listar los proveedores ACP",
   "7816664d19416de2": ["Fusionar de vuelta en ", ["parentTitle"]],
@@ -12108,7 +12034,6 @@
       }
     ]
   ],
-  "7dfb574b84758f53": "Todos los perfiles lo pierden.",
   "7e061a21f32d4640": "Agente",
   "7e09fc7d5ec8c2b1": "Media",
   "7e128bf076790e29": "Los valores automáticos difieren. Selecciona un entorno o elige un modelo compartido para editar el esfuerzo.",
@@ -12132,6 +12057,7 @@
   "7e8a1d4610743a59": "Restablecer el espacio de trabajo predeterminado al valor predeterminado",
   "7e902de2e09b5afc": "Reactivar",
   "7e926f6a3ccf1b82": "Insértalos con el botón Prompts guardados del cuadro de mensaje, escribiendo / o desde la paleta de comandos.",
+  "41c930ac4f7b43c5": "Texto que se agrega, tras una línea en blanco, al final de los mensajes que envías. Un mensaje empieza con el cierre automático más específico: el del proyecto y luego uno general.",
   "7e9bfc5116140d9e": "Usar sin proyecto",
   "7ea2b2ddea55aa92": "Opciones que se muestran en el cuadro de mensaje",
   "7ea4418c69b344ce": "Opciones",
@@ -12214,7 +12140,6 @@
   "7f885e0e9626b3d2": "No se informaron límites.",
   "7f8baa751c911108": "Detalles del aviso",
   "7f9082282b6178fe": "Advertencia",
-  "7f9616399eef2baf": "Perfiles",
   "7f9ba1635ae9dda1": "Ejecuciones de flujos de trabajo",
   "7fa9827113b721e0": "Actualiza la extensión",
   "7faa182e9651f8ac": [
@@ -12421,7 +12346,6 @@
   "822b2e379e3b5146": "Alto",
   "8235cb84aab88fdf": "Capítulo siguiente",
   "823a6d89d0da3e22": "Esta lista no tiene pasos",
-  "823f4f72a515fb36": ["No se pudo contactar con ", ["profile"], "."],
   "82410ee7e0b0a43f": "Ninguna dirección a la que pueda llegar otra máquina",
   "82421569f3db4125": "Aprobación rechazada. Tu mensaje cambió, así que no se envió.",
   "8244be81de37ed4b": ["Exportar ", ["label"]],
@@ -12487,12 +12411,6 @@
   "82da957e7e4f0b27": "No se pudo detener el flujo de trabajo",
   "82e06f1c9780e8ed": [["days"], " d"],
   "82e38af285845cd4": "Cargando el diff...",
-  "82e99db733d38a07": [
-    "El proyecto ya está en ",
-    ["profile"],
-    ", pero no se pudo quitar de este perfil: ",
-    ["reason"]
-  ],
   "82f90776dbf36695": [
     ["size"],
     " ",
@@ -12590,7 +12508,6 @@
   "83ca942c7163904f": "Combina los repositorios coincidentes de distintos entornos.",
   "83cae9e2273bb008": ["Olvidar ", ["name"]],
   "83d23a73a0803165": "Audio no disponible",
-  "83dbcd41701fce93": "Al hacer clic, esta ventana cambia al perfil",
   "83df3974f69b8f9e": "No se pudo restablecer la instancia del proveedor",
   "83e9890e28774019": "Etiqueta de versión",
   "83f1507db48c66df": "se restablece ahora",
@@ -12692,11 +12609,6 @@
   "851cfdd5c0526192": "Restablecer las plantillas de pull request al valor predeterminado",
   "851e344cd1d660bb": "Desactivar ajuste de línea",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "853c20d2c6bc10d7": [
-    "El proyecto y sus ajustes pasan a ",
-    ["profile"],
-    " y salen de este perfil."
-  ],
   "853f8ef3cf7eddc8": "Respuesta",
   "85474a0da7454f91": "Usa el archivo de ajustes de atajos de tu escritorio. Un --config personalizado o NIRI_CONFIG puede cambiar su ubicación.",
   "854877f0d9daa54e": ["Ver el código fuente del proyecto ", ["name"]],
@@ -12802,6 +12714,7 @@
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
   "86c2717cb88828fa": "Aún no se puede comprobar el acceso. Consulta Avanzado para obtener ayuda.",
   "86d681e02962bb29": "Prompt",
+  "ae210f55cba7f501": "Todos los chats",
   "86dc00963b0c0848": "Enlace de la PR copiado",
   "86dc9a1220ae0f5a": "Restablecer la confirmación al cerrar terminales al valor predeterminado",
   "86df38f50d2697fb": ["CPU media ", ["percent"], "%"],
@@ -12867,7 +12780,6 @@
   ],
   "87735bb456317f47": "Cuerpo (truncado)",
   "8775bd380b7c0af6": ["Dar a ", ["appName"], " acceso a ", ["owner"]],
-  "8778726bbb69484f": "Se abre al iniciar la app",
   "8779da9f65deb1b4": "filtrar",
   "877b66695a4420cf": [
     [
@@ -13403,13 +13315,11 @@
   "8d197b81c6f5e184": ["Conectando con ", ["provider"]],
   "8d21a36c50817d28": "¿Hacer commit y push a la ref predeterminada?",
   "8d28dd7db37deb81": "No se pudo crear un enlace de invitado.",
-  "8d2bd70393859e36": "Cuentas de Claude, Codex, Cursor y otros proveedores",
   "8d2f1c8737f1706f": "Inicia el backend de WSL correspondiente y vuelve a elegir la carpeta.",
   "8d2fd603f7b69b7b": "Firma incorrecta",
   "8d312dd412580772": "Vuelve a conectarte a este entorno e inténtalo de nuevo.",
   "8d363ef3b1559819": "Posponer durante",
   "8d36fa86f5700c05": "No se pudo leer la entrada de la terminal desde el portapapeles.",
-  "8d406195c284d3c8": "No se pudieron cargar los perfiles.",
   "8d4299c18369f2e4": "Esta cuenta no tiene límites de suscripción.",
   "8d48efe1a1e555b7": [
     [
@@ -13588,7 +13498,6 @@
     ]
   ],
   "8f66127ac7b35a99": "Incluye un detector de silencio de 1,2 MB.",
-  "8f6cbbc4cd93af96": "Ajustes predeterminados. Sin proyectos, reglas ni servidores MCP.",
   "8f6d43742110dd63": "Vinculada por el agente",
   "8f769eaef1b7d7e8": "Nunca",
   "8f7b84b12d9832f2": "No se pudo desfijar el proyecto",
@@ -13660,7 +13569,6 @@
   "8ff171e5aaff7018": "Retener webhooks sin conexión",
   "8ff45796457632f4": ["Hilo ", ["id"]],
   "8ffd6203ffaceda4": "Se conservó tu borrador nuevo. Copia el mensaje fallido para volver a enviarlo.",
-  "8ffd7b2a44705df3": "Crear perfil",
   "90005ecaf617a07c": "Se puso en cola y luego se promovió para redirigir el turno activo",
   "90084d8fffa782d8": "Vinculada por ti",
   "9009d3dd5fa62bb6": ["No se pudo cambiar a ", ["label"]],
@@ -13960,7 +13868,6 @@
   "93fa9502d3486944": "Acciones del proyecto",
   "93fbb6b070dc4427": "Quita un adjunto y vuelve a intentar esta captura.",
   "93fbea9e08d34925": "Automático usa el idioma de tu Mac. La primera vez que se usa un idioma, se descarga.",
-  "9400105ef809effe": "Al elegir un perfil",
   "94097f426322e936": "Aceptar",
   "9415847bb6dca558": [["error"], " El proyecto está en ", ["path"], "."],
   "941b1f45b9de79b4": "Revisar",
@@ -14274,7 +14181,6 @@
   "97040363f1f62ee7": "Mostrar detalles",
   "97041f24cb34b781": "No se pudo usar el crédito de restablecimiento.",
   "9707bea3eb79cb1a": "HTTP sin cifrar a otra máquina; T3 Code no le enviará un inicio de sesión.",
-  "970b485c0df86bbd": "Nombre del perfil",
   "97159b8f9c3349a4": "uso cuota límite de uso restablecer recuperar continuar",
   "971ac9e4c3a1fbad": "Gestionado por T3 Code.",
   "971b21465081ce11": "Se enviará cuando esté listo",
@@ -14957,7 +14863,6 @@
   "9eb4c2de6252d332": "Icono",
   "9eb72afe6b556646": "Revisa el cambio de abajo y guarda tu atajo.",
   "9ebfbb25fac124f7": "Esperando una acción",
-  "9ec249cdb7446f28": "Propio de cada perfil",
   "9ec40be10697b223": "Configurando el worktree…",
   "9ec433045537acfc": "Volver a comprobar",
   "9ecd713745bf4623": "Las máquinas sin conexión no recibirán este ajuste",
@@ -15047,7 +14952,6 @@
   "9fb429fda3b1ce10": "Restablecer la fuente del prompt al valor predeterminado",
   "9fb98cdaf4b1fde3": "Cargando el vídeo",
   "9fc74d4e879282e0": ["Moviendo a ", ["machine"], "…"],
-  "9fc9bafa0c5df2c8": "Esta ventana",
   "9fc9c45ad6a9bd17": "Acción de hilo no disponible",
   "9fcba6ab75be131d": "Quitar",
   "9fcf43f2644e7fe9": "Los proveedores compatibles aprueban las acciones rutinarias; los demás siguen preguntando.",
@@ -15248,7 +15152,6 @@
       "v": "v"
     }
   ],
-  "a1dcc002a3e2f64a": ["¿Cambiar a ", ["name"], "?"],
   "a1e2aa31871695e4": "Cancelar reanudación automática",
   "a1eaadb274d99e6f": [
     "Abrir la ",
@@ -15268,7 +15171,6 @@
   "a1ebe663f55465b5": "Ejecutar en",
   "a1ec7bc698dcd42b": "URL del servidor",
   "a1f05362e8741905": "Apariencia",
-  "a1f52012f176a0b3": "Punto de partida",
   "a1fbf2422c588292": "Agente:",
   "a1fdf30827883729": ["Familia de ", ["title"]],
   "a2095e1dd5ceb0a2": "Máximo",
@@ -15449,7 +15351,6 @@
   "a35ead4a249eb413": "No se pudo eliminar el chat lateral",
   "a36126c542953a4f": "Intervalo de comprobación de estado de proveedores en segundos",
   "a362363cc4ed0814": "Vi",
-  "a364b6c0aa8f5c8c": "Elige qué traer: reglas, modelos, servidores MCP, atajos de teclado o apariencia.",
   "a375aa781a25da80": "No se pudo dar de baja el dispositivo móvil en el relay:",
   "a378af4be3c2c500": "Fuera del chat, en archivos privados que los comandos de este agente pueden leer durante 24 horas",
   "a38602a0ece3f34d": "El entorno rechazó la autorización de sesión renovada.",
@@ -16086,7 +15987,6 @@
   ],
   "a9790e6e86fd66cb": "Anuncios del lector de pantalla",
   "a97964cc6a5c7b10": "Elige los colores de las adiciones y eliminaciones, incluidos los recuentos de cambios.",
-  "a97d2b96948c9e29": "Primero elige otro perfil para T3 Mobile.",
   "a97d902d2ae15d65": [["count"], " min"],
   "a98430e73239726f": "Añadir proyecto",
   "a995ac8a302b6845": "Colores y temas",
@@ -16447,7 +16347,6 @@
     ]
   ],
   "ad8c5f05f0abd6e4": "Registrar un proyecto",
-  "ad8d8672cd043f3f": "Dispositivos emparejados",
   "ad9786acbc987855": "Crear repositorio privado",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
   "ad9eee7524568002": "Actualizar esperas en segundo plano",
@@ -16524,7 +16423,6 @@
   "ae5217891f33d8de": "Acceso del agente 24 h",
   "ae5369a4ed8ad286": "Cargando el archivo",
   "ae6274867c074936": "Cohete",
-  "ae62ee3484bd2b50": "Este perfil",
   "ae659281075cedc6": "No hay ningún equipo conectado",
   "ae6be3b731a97a6c": "Tiempo de CPU",
   "ae6f351d081f2eb1": "Engranaje",
@@ -17181,7 +17079,6 @@
     },
     ". El agente puede usar ese vínculo tal cual; cambia su acceso en Ajustes → Entornos."
   ],
-  "b45f27cae8a443be": "Al hacer clic, el perfil se abre en su propia ventana",
   "b45f9c97ff41e89b": "Web",
   "b46b0a7d4c171cdd": "Inicia sesión para seguir autorizando T3 Connect para tu CLI.",
   "b46c8cabe10d10dc": "Lo que hizo la ejecución",
@@ -17222,7 +17119,6 @@
   "b496347fa0c25ab7": "Tableta",
   "b4a42c255cfd77b7": "Texto de la alerta",
   "b4a448c0c71dc178": "Cómo funciona una ejecución",
-  "b4ad1b956748562c": "Revisando el proyecto…",
   "b4ae29a86f8a6ade": "Tokens",
   "b4bd920198f2446f": [
     [
@@ -17291,16 +17187,6 @@
   "b52d5696e3dd83ca": "Introducir manualmente",
   "b534d4cd528ede39": "Las preferencias de modelos y los modelos personalizados se guardan en el entorno seleccionado y se comparten entre los dispositivos conectados.",
   "b539d9ac22f1d10e": "Reintentar estado de la configuración",
-  "b53a300bf86c171d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "Primero se detiene un hilo en ejecución.",
-        "other": [["count"], " hilos en ejecución se detienen primero."]
-      }
-    ]
-  ],
   "b542cf2e60ab1a0a": "Restante",
   "b54d5742ca89d371": "Actualizar",
   "b54f5b24c2e54e66": [["names"], " reaccionó con el emoji de ojos"],
@@ -17799,7 +17685,6 @@
   "bb1b44f68d7576b1": "Ejecución programada para cuando se cierre la ventana; aún no se ha iniciado ninguna.",
   "bb2db27d3ed868e3": "Asígnalo a un modelo distinto.",
   "bb351f81dd72771f": [["label"], ": limitado. ", ["message"]],
-  "bb3ba8dc8bd8d409": "teléfono remoto acceso a la red emparejamiento",
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "bb3c7c70d30c7891": "Cada párrafo o bloque de código aparece en cuanto está completo.",
   "bb3d45845cb2f870": "Personal",
@@ -18096,7 +17981,6 @@
     ["status"],
     "). Inténtalo de nuevo."
   ],
-  "be6fd717913f10f1": ["Cambiar nombre o color de ", ["name"]],
   "be7772d0ebb06b2d": "Cámbiate a Tailscale o consigue más túneles vinculando tu suscripción de T3 Chat (¡lo sentimos!)",
   "be77eeb30301c795": "Copiar código",
   "be7ff035ead03fdb": [["shortcut"], " para enviar"],
@@ -18231,7 +18115,6 @@
   "bff944189ba9c100": "Descargar",
   "bffbde386696893e": "No se pudo guardar la descripción",
   "bffc0568e5a8a02f": "Copiar ruta de la carpeta",
-  "bffe405d17c8e13a": "Esto elimina de este equipo los hilos, los ajustes y la carpeta de datos del perfil. Tus carpetas de proyecto no se tocan.",
   "c0012a8eed24d513": ["Autenticado como ", ["account"]],
   "c0018424e1f46ddb": [
     "¿Eliminar la acción \"",
@@ -18299,7 +18182,6 @@
       }
     ]
   ],
-  "c095abd43dd04e24": ["¿Mover «", ["project"], "» a ", ["profile"], "?"],
   "c09ae2eda0c0bdb5": "Esta conexión no puede cambiar uno o más de los hilos seleccionados.",
   "c0a2d58ea50122a3": "El gestor de issues lo rechazó.",
   "c0b46f14d6e28750": "Permite las extensiones de GNOME",
@@ -18360,7 +18242,6 @@
   "c15fea239e040477": "Abrir el cuadro de mensaje para compactar y enviar",
   "c1600e511e771dce": ["El entorno ", ["environmentId"], " no está conectado."],
   "c167a54bfb678882": "Nombre del tema",
-  "c1686e1830394685": "Perfiles",
   "c168c9fffdde7ad8": "El entorno no pudo autorizar la conexión.",
   "c16daa997ef15f38": "Fusionar",
   "c1700d02d01e7577": "Buscar en el ACP Registry",
@@ -18465,7 +18346,6 @@
   "c2f635b894a95b7a": "Paso 1 de 2: abrir el dispositivo",
   "c2ffba985c5ef4a6": "Uso registrado",
   "c301d61dac5c8752": ["Abierto en ", ["editor"]],
-  "c30fb4f0a65cceb1": "Editar perfil",
   "c3117cc485d775d5": "Mira un simulador de iOS o un emulador de Android.",
   "c317fa79a76d4963": "Código fuente",
   "c318521a16601632": "No se puede acceder a este entorno ahora. Inténtalo de nuevo cuando se vuelva a conectar.",
@@ -18657,7 +18537,6 @@
   "c509b1f3f867965e": "Busca versiones más recientes de las CLI de proveedores instaladas y descarga las actualizaciones del catálogo de modelos. Si está desactivado, puede que no aparezcan modelos nuevos.",
   "c509b6002233722d": "Cerrado",
   "c50d044a5c197a2c": "Dos vínculos, uno en cada sentido.",
-  "c50e9016a2e2d8df": "Todos los chats, en todos los perfiles",
   "c51251c6922d0597": "Introduce una URL http o https.",
   "c517732cc9303a51": "Usando…",
   "c5411f9b4e5753a8": "Buscar proyectos...",
@@ -19496,7 +19375,6 @@
   ],
   "cd7ad8d91a063d09": "¿Configurar HTTPS de Tailscale?",
   "cd7b04b6cf312a8e": "Compactado automáticamente antes de que caducara la caché",
-  "cd7ffd430e6f1726": "Las cuentas de Claude, Codex, Cursor y otros proveedores, y las herramientas propias de T3 Code, se comparten entre todos los perfiles.",
   "cd87cdd348f8dc82": "No se pudieron cargar las issues",
   "cd904b1454c70227": "Este cliente puede cambiar quién puede emitir credenciales de emparejamiento.",
   "cd9b1c1e88f7f0e7": "Modelo de limpieza",
@@ -19843,7 +19721,6 @@
   ],
   "cfd874b32f0c1855": "Más información",
   "cfda2965d282afc2": ["Rama: ", ["branch"]],
-  "cfeb1be4937c5f74": "Cada perfil funciona como una instalación aparte de T3 Code, con su propia ventana.",
   "cfed8e1691896c65": "Volver a las pull requests de este hilo",
   "cfee91ca237c457d": "Codificación",
   "d0091af66f464127": "Comprobando los entornos conectados.",
@@ -20179,7 +20056,6 @@
     ]
   ],
   "d3a56bccdd98ac95": "Instalando herramientas del dispositivo…",
-  "d3ac1e6ac6a9351c": "El perfil original no se puede eliminar. Usa la carpeta propia de la app.",
   "d3b0cba53b777347": ["Cerrar ", ["terminal"], " (", ["shortcut"], ")"],
   "d3b8e536205dde84": "Modelo para limpiar las transcripciones, como uno más barato o más rápido. Si está desactivado, se usa el modelo de generación de texto configurado para este entorno.",
   "d3be0244005cb3ff": "Ejecuta comandos y edita archivos sin preguntar",
@@ -20269,7 +20145,6 @@
   "d499634575de03f6": "Muestra los diffs apilados o en paralelo. El interruptor de la barra del diff también lo cambia.",
   "d4a54e392cc7b9aa": [["server"], " añadido"],
   "d4b2f7ee5a355f8b": "Espacio de trabajo",
-  "d4b6911f0e77310a": "Nuevo perfil…",
   "d4c276eefad167a3": "Cada línea que sale de aquí es una ruta guardada hacia un entorno.",
   "d4c2ae84e841347e": ["Esto quita ", ["count"], " entradas de proyecto agrupadas."],
   "d4ccbc96f4d05950": "Cambiado",
@@ -20338,7 +20213,6 @@
   ],
   "d588ba32a73e7116": "latex tex katex ecuaciones fórmulas markdown",
   "d58cd2a76b084587": "Elimina las entradas de checkout de la máquina seleccionada y sus hilos. No se tocan las demás máquinas ni los archivos en disco.",
-  "d58deb120eebb7ea": "No se pudo guardar el perfil",
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
   "d59edc0d2a9000c6": [
     "localhost:",
@@ -20920,7 +20794,6 @@
   "db1c267a8ced14b6": ["retirada por ", ["by"]],
   "db1e3734340dd332": "No se pudo guardar el permiso de enrutamiento de pull requests",
   "db284bdce8444503": "Contraer diff",
-  "db29bcb0fcf1e28b": "Nombre y color",
   "db2ab9179ba7afa9": "No se pudo detener el servidor",
   "db2ceba8607de735": "No se pudo reproducir la narración.",
   "db30cb90467b0d08": [["label"], ": queda un ", ["remaining"], "%, ", ["resetsIn"]],
@@ -21061,7 +20934,6 @@
   "dc86c8aff6df73a3": ["Nuevo hilo en el proyecto actual: Shift+clic (", ["shortcut"], ")"],
   "dc87902396b8ade4": "Letras, dígitos, '-' o '_'.",
   "dc9a0b68d101e904": "Ya está vinculado. Vincularlo de nuevo lo renueva con el acceso que elijas.",
-  "dc9dc0e6b8343f3e": "Los hilos conservan su conversación, pero no sus diffs ni el detalle de las herramientas.",
   "dca14d90e7fef651": ["No se pudo cargar el hilo: ", ["cause"]],
   "dcb66ca96253d444": "Citar selección en el cuadro de mensaje",
   "dcbb63960222cddf": "voz habla vad silero pausas ruido",
@@ -21167,7 +21039,6 @@
   "de0e3d2eecc3ba36": "Atajo quitado.",
   "de111af2fe5653a6": "No se pudieron cargar los clientes móviles",
   "de15a761c845d969": "Coincidencia anterior",
-  "de1812ca58e11a0a": ["Duplicar ", ["name"]],
   "de1be67854b45646": "Atajo de teclado no válido.",
   "de1ce76602af2a2d": "Otra cuenta",
   "de362c885cc0eb94": "Corregir los hallazgos en un hilo",
@@ -21358,7 +21229,6 @@
   "e075244ca816ebf6": "Guardar acción",
   "e07af20313f28479": "Esta app",
   "e0817800dcff657b": "Cargando entornos vinculados…",
-  "e08ada22db96e51a": "Todos los perfiles",
   "e08b80d1dd34d864": "No se pudieron cargar las refs.",
   "e0903285cf8e1655": [
     "Abrir en ",
@@ -21490,7 +21360,6 @@
   "e1fd2948276c18e3": "Hilo: deshacer",
   "e201f553d62bbf4f": ["Desfijar ", ["name"]],
   "e2095f820dbc3072": ["vía ", ["route"]],
-  "e20a3a69e720a699": "Mover proyecto a perfil",
   "e20f0878193be8ee": "añadir emparejar backend host código ssh config agente túnel guardado t3 connect",
   "e210444d674a40d1": "Pegar",
   "e21a8418bb3ade45": "No es un documento de texto enriquecido válido.",
@@ -21854,7 +21723,6 @@
   "e68e472b27c5037c": "Rápido",
   "e6923dd37872e51a": "Gris",
   "e692e031f82cd6d3": "Editor",
-  "e69c36995d0f19d0": "Esta ventana",
   "e69c3aa0be928f38": "Tarifa de entrada",
   "e69e34d4f44d4136": "Integrado",
   "e6a04e5b5ea8e710": [
@@ -21908,14 +21776,6 @@
     "' no es un tipo de imagen compatible. Adjunta imágenes GIF, HEIC, HEIF, JPEG, PNG o WebP."
   ],
   "e7099a2abf7a2773": "tts texto a voz hablar leer en voz alta voz reproducción Grok OpenRouter ElevenLabs",
-  "e710c454810d0cbb": [
-    "Esperando a que ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " lo reciba…"
-  ],
   "e7115a8f0bb60664": "Prompts guardados",
   "e713386e51caeebe": [["selected"], " de ", ["total"]],
   "e7221c5fca5933ec": "No se pudieron preparar las fuentes del documento",
@@ -22381,7 +22241,6 @@
   "eb18941d08cbd941": "Inaccesible",
   "eb1ec0903b8ed338": "Esta máquina no tiene máquinas vinculadas.",
   "eb2279b8e7b7659f": "Desplazar pestañas del panel",
-  "eb231a8c95a3091c": "No se pudo eliminar el perfil",
   "eb26df2cde78651e": ["en ejecución desde hace ", ["duration"]],
   "eb2c6bd744940fda": "La clave pública DPoP generada no es válida.",
   "eb34ce091b425e55": "Comprobando el atajo…",
@@ -22616,7 +22475,6 @@
   "ed11c79aa6b8865d": "Visualización del esfuerzo",
   "ed16b7112186fcee": "Encontrados en tus agentes",
   "ed21071d64e5b294": "confirmar",
-  "ed21a8b7271b811b": "Reglas, permisos y modelos",
   "ed297ef8e7dfae31": ["cambió el título a «", ["title"], "»"],
   "ed2b58aa84b4ca1c": "Mantener activo mientras trabajan los agentes",
   "ed2bb78baf496744": "Enlace de emparejamiento de la app alojada",
@@ -22852,20 +22710,6 @@
   ],
   "ef8d60e92c2f08a2": "Cargando el desglose",
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
-  "ef97d02bc81a416b": [
-    "El proyecto, sus ajustes y ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " hilo"],
-        "other": [["count"], " hilos"]
-      }
-    ],
-    " pasan a ",
-    ["profile"],
-    " y salen de este perfil."
-  ],
   "ef9d2fa913e924e7": "Este servidor MCP ya no existe.",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
   "efa55bbb1d3aa45e": "Revisar cambios",
@@ -22914,7 +22758,6 @@
   "f008cbebd1e81691": ["Ejecutar ", ["name"]],
   "f013457581cc40f2": "Aún esperando a que cierres sesión y vuelvas a iniciarla.",
   "f01602eaa3509e7f": "Argumentos",
-  "f02800e8a2e4547d": ["Perfil: ", ["name"]],
   "f028016069ad2196": "No se pudo cargar este diff.",
   "f02a7d2cb457ef60": "Nombre de la rama copiado",
   "f02a82691ebf5309": ["Ver el código fuente de ", ["name"]],
@@ -23043,6 +22886,7 @@
   "f1c5283ef348ebb4": "hilo tiempo de espera actividad barra lateral",
   "f1d1686e9329c118": "Las rutas relativas requieren un proyecto activo en este entorno.",
   "f1d6eafab620f7a8": "nueva bóveda de 1password op cli cuenta",
+  "2d1895ef08fb3e50": "plantillas fragmentos reutilizar insertar",
   "f1d9007e232392b0": "El relay no tiene ningún vínculo activo para este entorno. Si se dio de baja de T3 Connect, vuelve a vincularlo en esa máquina.",
   "f1db4339a19ab6c7": "No se pueden abrir las notas de la versión",
   "f1db5aba0c2017ff": [["label"], " no responde a ", ["via"]],
@@ -23126,7 +22970,6 @@
   "f2400365e53495c3": "Otras formas de conectarse",
   "f2450e56e5c042ec": "Formato de marca de tiempo",
   "f24a9891c7178b0b": "Cambiar tema",
-  "f256d224089a7086": "Nuevo perfil",
   "f25b6d65dd158045": "Máquina a la que añadir el proyecto",
   "f25f86888fdd2484": "Mostrar JSON de accesibilidad",
   "f26f56b87cc55f5d": "El mensaje ya no está en cola",
@@ -23374,12 +23217,10 @@
   "f5293dc1049d47c1": "Cuadro de mensaje",
   "f52bb55b43d2db0c": "Identidad",
   "f52e87345a345e4a": [["server"], " necesita un inicio de sesión en T3 Code"],
-  "f534b04c2036958c": ["Cambiando a ", ["name"], "…"],
   "f53cbd95b3fd5650": "El modelo se descargó, pero este entorno no pudo seleccionarlo. Vuelve a intentarlo.",
   "f5506b73a24c8877": "Tú",
   "f551cf1d56d50a62": "Añadir acción",
   "f5655e9e3559a718": "Trabajando",
-  "f568cd33a98cdb43": "Copiar de otro perfil",
   "f57d3bd76279358a": "Cómo rellenan los submódulos de git los nuevos worktrees. Los proyectos y su t3.json pueden anularlo.",
   "f58539dda26ef3a3": "Hilo movido",
   "f5891060a52467c2": ["L", ["start"], " a L", ["end"], " (antes)"],
@@ -23482,7 +23323,6 @@
   "f66e29b8b0fff02b": "Hacer commit y push, gestionar ramas y repositorios y modificar pull requests.",
   "f6729ad1815600e9": ["+", ["percent"], " % en ", ["duration"], " · ", ["time"]],
   "f673f3346658d88e": "Violeta",
-  "f67581b0d25e4cd7": "Disponible en",
   "f6781685f0d26730": "Añadir a un grupo…",
   "f679a90b37c71003": "Creación",
   "f67e08a6379e5113": "Has alcanzado el límite de tu espacio de trabajo para usar tu plan de ChatGPT en otras apps. Copia una solicitud para pedir al administrador de tu espacio de trabajo más límite de uso.",
@@ -23583,7 +23423,6 @@
   "f7f865090f468286": "La API del portapapeles no está disponible al copiar el enlace.",
   "f7fa423b8e364a86": "Este Mac tiene Apple Silicon, pero T3 Code sigue ejecutando la versión para Intel con Rosetta. Reinicia para instalar la versión para Apple Silicon descargada.",
   "f7fb3d2fbe739eec": "Finalizar",
-  "f7fdcc4db5ec6441": ["Mover a ", ["profile"]],
   "f7fe3cc2801edda5": [
     [
       "count",
@@ -23723,7 +23562,6 @@
   "f969738f6417c716": "Posponer hasta que se restablezcan los límites",
   "f96ef44f51316f7c": "empezando",
   "f9808ed6776e5b04": "Prefijo fijo",
-  "f981ec5aa30ec261": "Este perfil",
   "f983c86e40757526": ["Línea ", ["lineStart"]],
   "f9849d33b5718e2e": "Desfijar",
   "f98692d4248cd7c5": "No se pudo convertir en un hilo normal",
@@ -23926,7 +23764,6 @@
   "fbda18083a6279a9": "Mixto. Introduce instrucciones para aplicarlas a todos los destinos seleccionados.",
   "fbe20b092d5576a2": "Configurado",
   "fbe4817d2282af64": ["Abrir en ", ["app"]],
-  "fbec51958bd49ad4": "Perfil que se muestra en T3 Mobile",
   "fbeef3b406bf39c9": "Contenido multimedia no disponible",
   "fbf55f7b88a7ed01": "Restablecer el renderizado matemático al valor predeterminado",
   "fbf7274fe7a1fbfe": "T3 Code reiniciará el backend de WSL en la nueva distro. Las sesiones que sigan en ejecución en la distro actual se interrumpirán.",
@@ -24006,7 +23843,6 @@
   "fcb3e06b291f007b": "El título del proyecto no puede estar vacío",
   "fcb59aa57586e96b": "Hacer rebase de la pila",
   "fcb5f3c4d4753326": "Esta conexión no puede aprobar comandos. Usa un cliente que pueda usar el terminal.",
-  "fcb7215bcf4520e2": ["Abrir ", ["profile"]],
   "fcc3128b08de70fe": "Selecciona un proyecto",
   "fcc675dbe55a5611": "Autor",
   "fccf8a01b9edab46": "Los valores predeterminados difieren. Selecciona un entorno o elige un modelo compartido para editar el esfuerzo.",
@@ -24020,7 +23856,6 @@
   "fcec2af28d2309e2": [["count"], " en curso"],
   "fcf990eb937638a9": "Inicializar submódulos",
   "fd0322cdd77dacec": "Preparando la descarga del archivo…",
-  "fd0f754d78385c9e": "Texto que se agrega, tras una línea en blanco, al final de los mensajes que envías. Un mensaje empieza con el cierre automático más específico: el del proyecto, luego el de este perfil y luego uno general.",
   "fd10d26cf062a1f3": "Crear enlace",
   "fd11d7e665ca9690": "Fallos",
   "fd16edb8e14be650": "Se agotó el tiempo de la solicitud de vínculo de T3 Chat en el relay.",
@@ -24111,7 +23946,6 @@
   "fde32582280275c3": "Diseño de worktrees",
   "fde6363e9a175991": "El manifiesto de licencias tardó demasiado en cargarse.",
   "fdebafe2d78433fd": "Comprueba la cuenta de Expo antes de elegir un proyecto.",
-  "fdec8d2222993b35": "Deteniendo sus hilos y empaquetando el proyecto…",
   "fded5ecafb4a8e2c": ["Expandir tareas, ", ["done"], " de ", ["total"], " completadas"],
   "fdef2f64c0315320": "Stash",
   "fdef871fce25764a": [
@@ -24136,7 +23970,6 @@
   "fe215b38cb1b07f6": "Rojo y verde",
   "fe23c9028563a843": "No se pudo copiar el comando al portapapeles.",
   "fe2704928c9f0189": "Olvidar",
-  "fe283d06e91b61a9": "Administrar perfiles…",
   "fe287dad64a03677": "El agente está controlando este navegador. Cerrarlo puede interrumpir la acción actual del navegador.",
   "fe30b5b63681a5f9": "Tu edición sin guardar se conservó en el cuadro de mensaje.",
   "fe315230bfb476ef": "Modelos de transcripción",
@@ -24144,12 +23977,10 @@
   "fe36b9c792852ca1": "Dónde empiezan los nuevos hilos. Los proyectos y su t3.json pueden anularlo.",
   "fe37795066feca8e": "Aún no hay ejecuciones de flujos de trabajo",
   "fe3b3460786d3529": "Subagente de",
-  "fe3d32735526a095": ["No se pudo abrir ", ["name"]],
   "fe4b289ff5686116": "Cargando el diff del punto de control...",
   "fe4d961437e66da1": "Estado",
   "fe4e834cd36123fe": "No hay clientes móviles",
   "fe5152e353840f46": "Muy grande",
-  "fe54fa3e9ba602f4": "Reglas y permisos",
   "fe5dae7423558ddf": ["T3 Code ya usa esto para \"", ["command"], "\"."],
   "fe624e918c303c7f": [
     [

@@ -105,10 +105,7 @@ const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const profilePath = path.join(config.stateDir, PROFILE_FILE_NAME);
-  const sharedDirectory = path.join(
-    config.sharedStateDir ?? config.stateDir,
-    SHARED_DIRECTORY_NAME,
-  );
+  const sharedDirectory = path.join(config.stateDir, SHARED_DIRECTORY_NAME);
   const sharedPath = path.join(sharedDirectory, PROFILE_FILE_NAME);
 
   const readStore = (filePath: string): Effect.Effect<StoredLibrary> =>

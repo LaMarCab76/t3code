@@ -17,8 +17,6 @@ import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import {
   Menu,
-  MenuGroup,
-  MenuGroupLabel,
   MenuItem,
   MenuPopup,
   MenuRadioGroup,
@@ -55,10 +53,6 @@ export function ComposerSavedPromptsButton({
     (prompt) =>
       foldSearchText(prompt.name).includes(query) || foldSearchText(prompt.text).includes(query),
   );
-  const groups = [
-    { key: "profile", label: gt`This profile`, prompts: visible.filter((p) => p.scope !== "all") },
-    { key: "all", label: gt`All profiles`, prompts: visible.filter((p) => p.scope === "all") },
-  ].filter((group) => group.prompts.length > 0);
   const Items = filterable ? MenuPrimitive.List : Fragment;
   return (
     <Menu onOpenChange={(open) => (open ? undefined : setFilter(""))}>
@@ -90,25 +84,20 @@ export function ComposerSavedPromptsButton({
             <MenuItem disabled>
               <T>No saved prompts yet</T>
             </MenuItem>
-          ) : groups.length === 0 ? (
+          ) : visible.length === 0 ? (
             <MenuItem disabled>
               <T>No prompts match</T>
             </MenuItem>
           ) : (
-            groups.map((group) => (
-              <MenuGroup key={group.key}>
-                <MenuGroupLabel>{group.label}</MenuGroupLabel>
-                {group.prompts.map((prompt) => (
-                  <MenuItem key={prompt.id} onClick={() => onInsert(prompt)}>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate">{prompt.name}</span>
-                      <span className="truncate text-muted-foreground text-xs">
-                        {prompt.text.trim().split("\n", 1)[0]}
-                      </span>
-                    </span>
-                  </MenuItem>
-                ))}
-              </MenuGroup>
+            visible.map((prompt) => (
+              <MenuItem key={prompt.id} onClick={() => onInsert(prompt)}>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate">{prompt.name}</span>
+                  <span className="truncate text-muted-foreground text-xs">
+                    {prompt.text.trim().split("\n", 1)[0]}
+                  </span>
+                </span>
+              </MenuItem>
             ))
           )}
         </Items>

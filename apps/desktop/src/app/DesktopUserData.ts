@@ -1,6 +1,5 @@
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
-import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
@@ -38,7 +37,6 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     readonly userDataDirectoryOverride?: string | undefined;
     readonly isDevelopment: boolean;
     readonly platform: NodeJS.Platform;
-    readonly profileId?: Option.Option<string>;
   }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -48,10 +46,6 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     const names = input.isDevelopment
       ? { current: "t3code-dev", legacy: "T3 Code (Dev)" }
       : { current: "t3code-v2", legacy: "T3 Code (Alpha)" };
-    // Each profile needs its own Chromium profile: storage, cookies and the single-instance lock.
-    if (input.profileId !== undefined && Option.isSome(input.profileId)) {
-      return path.join(input.appDataDirectory, `${names.current}-profile-${input.profileId.value}`);
-    }
     const destinationPath = path.join(input.appDataDirectory, names.current);
     const legacyPath = path.join(input.appDataDirectory, names.legacy);
     const inspect = (resourcePath: string) =>

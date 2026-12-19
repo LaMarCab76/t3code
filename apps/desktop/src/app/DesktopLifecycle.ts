@@ -234,8 +234,7 @@ export const make = DesktopLifecycle.of({
       yield* Ref.set(state.quitting, true);
       const shutdown = requestDesktopShutdownAndWait();
       yield* channelSwitch ? shutdown.pipe(Effect.timeout(SHUTDOWN_STALL_THRESHOLD)) : shutdown;
-      // The dev runner restarts the default profile; a profile's process has no runner to do it.
-      if (environment.isDevelopment && !channelSwitch && Option.isNone(environment.profileId)) {
+      if (environment.isDevelopment && !channelSwitch) {
         yield* electronApp.exit(75);
         return;
       }

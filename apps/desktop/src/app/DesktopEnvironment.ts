@@ -14,11 +14,7 @@ import * as Path from "effect/Path";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
 import { resolveLinuxDesktopEntryName } from "./DesktopEarlyElectronStartup.ts";
-import {
-  resolveDesktopBaseDir,
-  resolveDesktopProfilesHome,
-  resolveDesktopStateDir,
-} from "./DesktopStatePaths.ts";
+import { resolveDesktopBaseDir, resolveDesktopStateDir } from "./DesktopStatePaths.ts";
 import { isNightlyDesktopVersion } from "../updates/updateChannels.ts";
 import { CLIENT_SETTINGS_FILE_NAME } from "@t3tools/shared/clientSettingsFile";
 import type { OtlpProtocol } from "@t3tools/shared/observability";
@@ -53,11 +49,6 @@ export class DesktopEnvironment extends Context.Service<
     readonly baseDir: string;
     readonly configuredT3Home: Option.Option<string>;
     readonly stateDir: string;
-    /** None in the default profile, which keeps the app's original T3 home. */
-    readonly profileId: Option.Option<string>;
-    readonly profilesHome: string;
-    /** The default profile's T3CODE_HOME; None when it uses the built-in location. */
-    readonly profilesRootHome: Option.Option<string>;
     readonly desktopSettingsPath: string;
     readonly clientSettingsPath: string;
     readonly savedEnvironmentRegistryPath: string;
@@ -191,20 +182,6 @@ const make = Effect.fn("desktop.environment.make")(function* (
     joinPath: path.join,
     t3Home: config.t3Home,
   });
-  const profileId = config.profileId;
-  const profilesRootHome = Option.isSome(profileId)
-    ? Option.flatMap(config.profilesRootHome, (value) =>
-        value.trim().length > 0 ? Option.some(value.trim()) : Option.none(),
-      )
-    : config.t3Home;
-  const profilesHome = Option.isSome(profileId)
-    ? Option.getOrElse(config.profilesHome, () => path.dirname(baseDir))
-    : resolveDesktopProfilesHome({
-        baseDir,
-        isDevelopment,
-        joinPath: path.join,
-        t3Home: config.t3Home,
-      });
   const linuxApplicationsDir = path.join(
     Option.getOrElse(config.xdgDataHome, () => path.join(homeDirectory, ".local", "share")),
     "applications",
@@ -229,9 +206,6 @@ const make = Effect.fn("desktop.environment.make")(function* (
     baseDir,
     configuredT3Home: config.t3Home,
     stateDir,
-    profileId,
-    profilesHome,
-    profilesRootHome,
     desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
     clientSettingsPath: path.join(stateDir, CLIENT_SETTINGS_FILE_NAME),
     savedEnvironmentRegistryPath: path.join(stateDir, "saved-environments.json"),

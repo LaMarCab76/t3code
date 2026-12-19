@@ -4,7 +4,6 @@ import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 
 import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, PortSchema, TrimmedNonEmptyString } from "./baseSchemas.ts";
-import { ProfileMoveId, type ProfileMoveResult } from "./profileMove.ts";
 import { BrowserProfileId } from "./browserProfile.ts";
 import type {
   BrowserImportResult,
@@ -363,89 +362,6 @@ export const DesktopCliCommandStateSchema = Schema.Struct({
   wslDistro: Schema.optionalKey(Schema.String),
 });
 export type DesktopCliCommandState = typeof DesktopCliCommandStateSchema.Type;
-
-/** The profile kept in the app's original T3 home. It always exists and cannot be deleted. */
-export const DESKTOP_DEFAULT_PROFILE_ID = "default";
-
-export const DesktopProfileIdSchema = Schema.String.check(
-  Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,47}$/),
-);
-export const DesktopProfileColorSchema = Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/));
-export const DesktopProfileNameSchema = TrimmedNonEmptyString.check(Schema.isMaxLength(40));
-
-export const DesktopProfileSchema = Schema.Struct({
-  id: DesktopProfileIdSchema,
-  name: DesktopProfileNameSchema,
-  color: DesktopProfileColorSchema,
-  /** The profile in the app's original T3 home; it cannot be deleted. */
-  isOriginal: Schema.Boolean,
-  isCurrent: Schema.Boolean,
-  /** Another app process already serves this profile. */
-  isRunning: Schema.Boolean,
-  /** The profile's T3 home, shown so users can find its files. */
-  homePath: Schema.String,
-});
-export type DesktopProfile = typeof DesktopProfileSchema.Type;
-
-/** What picking a profile in the switcher does; the other action stays one click away. */
-export const DesktopProfileOpenModeSchema = Schema.Literals(["window", "switch"]);
-export type DesktopProfileOpenMode = typeof DesktopProfileOpenModeSchema.Type;
-
-export const DesktopProfilesStateSchema = Schema.Struct({
-  profiles: Schema.Array(DesktopProfileSchema),
-  currentProfileId: DesktopProfileIdSchema,
-  /** The only profile T3 Mobile and other remote clients can reach. */
-  mobileProfileId: DesktopProfileIdSchema,
-  /** The profile a plain app start opens. */
-  startupProfileId: DesktopProfileIdSchema,
-  openMode: DesktopProfileOpenModeSchema,
-});
-export type DesktopProfilesState = typeof DesktopProfilesStateSchema.Type;
-
-export const DesktopProfilePreferencesInputSchema = Schema.Struct({
-  startupProfileId: Schema.optionalKey(DesktopProfileIdSchema),
-  openMode: Schema.optionalKey(DesktopProfileOpenModeSchema),
-});
-export type DesktopProfilePreferencesInput = typeof DesktopProfilePreferencesInputSchema.Type;
-
-export const DesktopProfileCopySectionSchema = Schema.Literals([
-  "rules",
-  "models",
-  "mcp",
-  "keybindings",
-  "appearance",
-]);
-export type DesktopProfileCopySection = typeof DesktopProfileCopySectionSchema.Type;
-
-export const DesktopProfileCreateInputSchema = Schema.Struct({
-  name: DesktopProfileNameSchema,
-  color: DesktopProfileColorSchema,
-  /** `null` starts from defaults; provider accounts are carried over either way. */
-  copyFromProfileId: Schema.NullOr(DesktopProfileIdSchema),
-  copy: Schema.Array(DesktopProfileCopySectionSchema).check(Schema.isMaxLength(5)),
-});
-export type DesktopProfileCreateInput = typeof DesktopProfileCreateInputSchema.Type;
-
-export const DesktopProfileUpdateInputSchema = Schema.Struct({
-  id: DesktopProfileIdSchema,
-  name: Schema.optionalKey(DesktopProfileNameSchema),
-  color: Schema.optionalKey(DesktopProfileColorSchema),
-});
-export type DesktopProfileUpdateInput = typeof DesktopProfileUpdateInputSchema.Type;
-
-export const DesktopProfileOpenInputSchema = Schema.Struct({
-  id: DesktopProfileIdSchema,
-  /** `switch` replaces this window's profile; `window` keeps it and opens another window. */
-  target: Schema.Literals(["switch", "window"]),
-});
-export type DesktopProfileOpenInput = typeof DesktopProfileOpenInputSchema.Type;
-
-/** Hands a project this profile's server exported to another profile, and waits for its answer. */
-export const DesktopProfileMoveProjectInputSchema = Schema.Struct({
-  moveId: ProfileMoveId,
-  targetProfileId: DesktopProfileIdSchema,
-});
-export type DesktopProfileMoveProjectInput = typeof DesktopProfileMoveProjectInputSchema.Type;
 
 export interface DesktopUpdateActionResult {
   accepted: boolean;
@@ -1376,18 +1292,6 @@ export interface DesktopBridge {
     onRequest: (listener: (request: DesktopAppActivationRequest) => void) => () => void;
   };
   preview: DesktopPreviewBridge;
-  /** Each profile is its own T3 home served by its own app process; absent in older desktop builds. */
-  profiles?: {
-    getState: () => Promise<DesktopProfilesState>;
-    create: (input: DesktopProfileCreateInput) => Promise<DesktopProfile>;
-    update: (input: DesktopProfileUpdateInput) => Promise<DesktopProfilesState>;
-    remove: (id: string) => Promise<DesktopProfilesState>;
-    setMobile: (id: string) => Promise<DesktopProfilesState>;
-    setPreferences: (input: DesktopProfilePreferencesInput) => Promise<DesktopProfilesState>;
-    open: (input: DesktopProfileOpenInput) => Promise<void>;
-    /** Absent in desktop builds without project moves. */
-    moveProject?: (input: DesktopProfileMoveProjectInput) => Promise<ProfileMoveResult>;
-  };
   /** On-device dictation through macOS 26 SpeechAnalyzer; absent in older desktop builds. */
   appleSpeech?: {
     supportedLocales: () => Promise<readonly string[]>;

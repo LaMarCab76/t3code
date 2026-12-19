@@ -125,7 +125,7 @@ function EnvironmentPromptLibrary({
 
       <SettingsSection
         {...setting("message-closings")}
-        description={gt`Text added after a blank line at the end of the messages you send. A message starts with the most specific automatic closing: the project's, then this profile's, then a general one.`}
+        description={gt`Text added after a blank line at the end of the messages you send. A message starts with the most specific automatic closing: the project's, then a general one.`}
         headerAction={
           canEdit ? (
             <Button
@@ -245,14 +245,7 @@ function SavedPromptRow({
   const update = useUpdatePromptLibrary(environmentId);
   return (
     <SettingsRow
-      title={
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="min-w-0 truncate">{prompt.name}</span>
-          <Badge size="sm" variant={prompt.scope === "all" ? "info" : "outline"}>
-            {prompt.scope === "all" ? <T>All profiles</T> : <T>This profile</T>}
-          </Badge>
-        </span>
-      }
+      title={<span className="min-w-0 truncate">{prompt.name}</span>}
       description={<TextPreview text={prompt.text} />}
       control={
         <div className="flex items-center gap-1">
@@ -261,8 +254,7 @@ function SavedPromptRow({
             canEdit={canEdit}
             onEdit={onEdit}
             onDelete={async () => {
-              const shared = prompt.scope === "all" ? `\n${gt`Every profile loses it.`}` : "";
-              if (await confirmDelete(`${gt`Delete "${{ name: prompt.name }}"?`}${shared}`)) {
+              if (await confirmDelete(gt`Delete "${{ name: prompt.name }}"?`)) {
                 void update({ _tag: "removePrompt", id: prompt.id });
               }
             }}
@@ -282,17 +274,10 @@ function ClosingScopeBadge({
 }) {
   const projects = useEnvironmentProjectChoices(environmentId);
   const scope = closing.scope;
-  if (scope.kind === "general") {
+  if (scope.kind === "general" || scope.kind === "profile") {
     return (
       <Badge size="sm" variant="info">
         <T>General</T>
-      </Badge>
-    );
-  }
-  if (scope.kind === "profile") {
-    return (
-      <Badge size="sm" variant="outline">
-        <T>This profile</T>
       </Badge>
     );
   }
@@ -350,9 +335,7 @@ function MessageClosingRow({
             canEdit={canEdit}
             onEdit={onEdit}
             onDelete={async () => {
-              const shared =
-                closing.scope.kind === "general" ? `\n${gt`Every profile loses it.`}` : "";
-              if (await confirmDelete(`${gt`Delete "${{ name: closing.name }}"?`}${shared}`)) {
+              if (await confirmDelete(gt`Delete "${{ name: closing.name }}"?`)) {
                 void update({ _tag: "removeClosing", id: closing.id });
               }
             }}

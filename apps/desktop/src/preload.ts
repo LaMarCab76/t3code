@@ -379,17 +379,6 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     uninstall: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_UNINSTALL_CHANNEL),
     addToPath: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_ADD_TO_PATH_CHANNEL),
   },
-  profiles: {
-    getState: () => ipcRenderer.invoke(IpcChannels.PROFILES_GET_STATE_CHANNEL),
-    create: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_CREATE_CHANNEL, input),
-    update: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_UPDATE_CHANNEL, input),
-    remove: (id) => ipcRenderer.invoke(IpcChannels.PROFILES_REMOVE_CHANNEL, id),
-    setMobile: (id) => ipcRenderer.invoke(IpcChannels.PROFILES_SET_MOBILE_CHANNEL, id),
-    setPreferences: (input) =>
-      ipcRenderer.invoke(IpcChannels.PROFILES_SET_PREFERENCES_CHANNEL, input),
-    open: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_OPEN_CHANNEL, input),
-    moveProject: (input) => ipcRenderer.invoke(IpcChannels.PROFILES_MOVE_PROJECT_CHANNEL, input),
-  },
   onUpdateState: (listener) => {
     const wrappedListener = (_event: Electron.IpcRendererEvent, state: unknown) => {
       if (typeof state !== "object" || state === null) return;

@@ -9,11 +9,9 @@ import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- Version output must flush before Electron exits, and the startup profile is read, without acquiring the runtime.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Version output must flush before Electron exits, without acquiring the runtime.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- The startup profile is resolved before the runtime exists.
-import * as NodePath from "node:path";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -70,8 +68,6 @@ import * as DesktopSshEnvironment from "./ssh/DesktopSshEnvironment.ts";
 import * as DesktopSshPasswordPrompts from "./ssh/DesktopSshPasswordPrompts.ts";
 import * as DesktopState from "./app/DesktopState.ts";
 import * as DesktopLegacyLocalStorage from "./app/DesktopLegacyLocalStorage.ts";
-import * as DesktopProfiles from "./app/DesktopProfiles.ts";
-import * as DesktopProfileProjectMove from "./app/DesktopProfileProjectMove.ts";
 import * as DesktopTelemetryPublisher from "./telemetry/DesktopTelemetryPublisher.ts";
 import * as DesktopRendererHistory from "./telemetry/DesktopRendererHistory.ts";
 import * as DesktopUpdatePolicy from "./updates/DesktopUpdatePolicy.ts";
@@ -157,8 +153,6 @@ const layerDesktopFoundation = Layer.mergeAll(
   DesktopState.layer,
   DesktopShutdown.layer,
   DesktopLegacyLocalStorage.layer,
-  DesktopProfiles.layer,
-  DesktopProfileProjectMove.layer.pipe(Layer.provide(DesktopProfiles.layer)),
   DesktopAppSettings.layer,
   DesktopClientSettings.layer,
   DesktopConnectionCatalogStore.layer.pipe(Layer.provideMerge(DesktopSavedEnvironments.layer)),
@@ -291,13 +285,5 @@ const layerDesktopRuntime = layerDesktopClerk.pipe(
   ),
   Layer.provideMerge(DesktopPreReadyPlatform.layer),
 );
-
-// Before the runtime: Config snapshots process.env on its first read, and the profile decides
-// every path, the userData directory and the single-instance lock.
-DesktopProfiles.applyStartupProfile(process.env, {
-  homeDirectory: NodeOS.homedir(),
-  joinPath: NodePath.join,
-  readFileString: (path) => NodeFS.readFileSync(path, "utf8"),
-});
 
 DesktopApp.program.pipe(Effect.provide(layerDesktopRuntime), NodeRuntime.runMain);

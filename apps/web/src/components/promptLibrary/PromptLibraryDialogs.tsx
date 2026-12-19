@@ -8,7 +8,6 @@ import {
   type PromptLibraryItemId,
   type ProjectId,
   type SavedPrompt,
-  type SavedPromptScope,
 } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { type ReactNode, useState } from "react";
@@ -106,7 +105,6 @@ function SavedPromptDialogPopup({
   const update = useUpdatePromptLibrary(environmentId);
   const [name, setName] = useState(draft.name);
   const [text, setText] = useState(draft.text);
-  const [scope, setScope] = useState<SavedPromptScope>(draft.scope);
   const [busy, setBusy] = useState(false);
   const valid = name.trim().length > 0 && text.trim().length > 0;
 
@@ -115,7 +113,7 @@ function SavedPromptDialogPopup({
     setBusy(true);
     const saved = await update({
       _tag: "upsertPrompt",
-      prompt: { id: draft.id ?? newItemId(), name: name.trim(), text, scope },
+      prompt: { id: draft.id ?? newItemId(), name: name.trim(), text, scope: draft.scope },
     });
     setBusy(false);
     if (saved) onClose();
@@ -157,26 +155,6 @@ function SavedPromptDialogPopup({
                 value={text}
                 onChange={(event) => setText(event.target.value)}
               />
-            </Field>
-            <Field label={gt`Available in`}>
-              <Select
-                value={scope}
-                onValueChange={(value) => {
-                  if (value !== null) setScope(value);
-                }}
-              >
-                <SelectTrigger aria-label={gt`Available in`} disabled={busy}>
-                  <SelectValue>{scope === "all" ? gt`All profiles` : gt`This profile`}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value="profile">
-                    <T>This profile</T>
-                  </SelectItem>
-                  <SelectItem value="all">
-                    <T>All profiles</T>
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
             </Field>
           </div>
         </DialogPanel>
@@ -235,7 +213,9 @@ function MessageClosingDialogPopup({
   const projects = useEnvironmentProjectChoices(environmentId);
   const [name, setName] = useState(draft.name);
   const [text, setText] = useState(draft.text);
-  const [scopeKind, setScopeKind] = useState<MessageClosingScope["kind"]>(draft.scope.kind);
+  const [scopeKind, setScopeKind] = useState<"general" | "project">(
+    draft.scope.kind === "project" ? "project" : "general",
+  );
   const [projectId, setProjectId] = useState<ProjectId | null>(
     draft.scope.kind === "project" ? draft.scope.projectId : (projects[0]?.id ?? null),
   );
@@ -246,11 +226,10 @@ function MessageClosingDialogPopup({
       ? projectId === null
         ? null
         : { kind: "project", projectId }
-      : { kind: scopeKind };
+      : { kind: "general" };
   const valid = name.trim().length > 0 && text.trim().length > 0 && scope !== null;
-  const scopeLabels: Record<MessageClosingScope["kind"], string> = {
-    general: gt`Every chat, in all profiles`,
-    profile: gt`This profile`,
+  const scopeLabels: Record<"general" | "project", string> = {
+    general: gt`Every chat`,
     project: gt`One project`,
   };
   const projectTitle = (id: ProjectId | null) =>
@@ -323,7 +302,7 @@ function MessageClosingDialogPopup({
                     <SelectValue>{scopeLabels[scopeKind]}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup>
-                    {(["general", "profile", "project"] as const).map((kind) => (
+                    {(["general", "project"] as const).map((kind) => (
                       <SelectItem
                         key={kind}
                         value={kind}
