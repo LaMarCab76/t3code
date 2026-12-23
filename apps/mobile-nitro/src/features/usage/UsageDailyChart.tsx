@@ -1,15 +1,14 @@
-import type { DailyTotals } from "@t3tools/shared/usageMerge";
+import type { UsageChartColumn, UsageExtremes } from "@t3tools/client-runtime/state/usage-chart";
 import { useMemo } from "react";
 
 import { useTheme } from "../../ui/theme.ts";
 import { UsageChartView } from "../../ui/UsageChartView.tsx";
-import { buildChartDays, type UsageChartMetric } from "./usageChartData.ts";
-import { useProviderColors } from "./usageColors.ts";
+import { useProviderColors, useUsageExtremeColors } from "./usageColors.ts";
 
 export interface UsageDailyChartProps {
-  readonly days: readonly string[];
-  readonly daily: readonly DailyTotals[];
-  readonly metric: UsageChartMetric;
+  readonly columns: readonly UsageChartColumn[];
+  readonly extremes: UsageExtremes;
+  readonly openIndex: number | null;
   readonly height: number;
   readonly onSelectIndex?: (index: number | null) => void;
 }
@@ -19,23 +18,29 @@ export interface UsageDailyChartProps {
  * scrubbing on Android.
  */
 export function UsageDailyChart(props: UsageDailyChartProps) {
+  const { columns, extremes, openIndex } = props;
   const theme = useTheme();
   const colors = useProviderColors();
+  const extremeColors = useUsageExtremeColors();
 
-  const dataJson = useMemo(() => {
-    const chartDays = buildChartDays(props.days, props.daily, props.metric);
-    return JSON.stringify(
-      chartDays.map((bucket) => ({
-        day: bucket.day,
-        total: bucket.total,
-        segments: bucket.values.map((entry) => ({
-          provider: entry.provider,
-          value: entry.value,
-          color: colors[entry.provider],
+  const dataJson = useMemo(
+    () =>
+      JSON.stringify(
+        columns.map((column, index) => ({
+          day: column.period,
+          total: column.total,
+          segments: column.bands.flatMap((band) =>
+            band.value > 0
+              ? [{ provider: band.provider, value: band.value, color: colors[band.provider] }]
+              : [],
+          ),
+          ...(index === extremes.max ? { mark: extremeColors.max } : {}),
+          ...(index === extremes.min ? { mark: extremeColors.min } : {}),
+          ...(column.active || index === openIndex ? {} : { idle: true }),
         })),
-      })),
-    );
-  }, [props.days, props.daily, props.metric, colors]);
+      ),
+    [columns, extremes, openIndex, colors, extremeColors],
+  );
 
   return (
     <UsageChartView

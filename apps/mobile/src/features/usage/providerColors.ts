@@ -1,3 +1,4 @@
+import type { UsageExtreme } from "@t3tools/client-runtime/state/usage-chart";
 import type { UsageProviderKind } from "@t3tools/contracts";
 
 export function providerColors(scheme: "light" | "dark"): Record<UsageProviderKind, string> {
@@ -11,4 +12,10 @@ export function providerColors(scheme: "light" | "dark"): Record<UsageProviderKi
     pi: "#4d9f8a",
     muse: "#0866ff",
   };
+}
+
+export function usageExtremeColors(scheme: "light" | "dark"): Record<UsageExtreme, string> {
+  return scheme === "dark"
+    ? { min: "#38bdf8", max: "#fbbf24" }
+    : { min: "#0284c7", max: "#d97706" };
 }

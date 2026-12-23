@@ -44,6 +44,14 @@ private struct ChartBucketDTO: Decodable {
   let day: String
   let total: Double
   let segments: [ChartSegmentDTO]
+  let mark: String?
+  let idle: Bool?
+}
+
+private struct ChartHighlight: Identifiable {
+  let id: Int
+  let total: Double
+  let color: SwiftUI.Color
 }
 
 private struct ChartBarMark: Identifiable {
@@ -58,6 +66,8 @@ private struct ChartBarMark: Identifiable {
 private final class UsageChartModel: ObservableObject {
   @Published var buckets: [ChartBucketDTO] = []
   @Published var marks: [ChartBarMark] = []
+  @Published var highlights: [ChartHighlight] = []
+  @Published var idleIndexes: [Int] = []
   @Published var selectedIndex: Int? = nil
   @Published var ruleColor: SwiftUI.Color = .secondary
 }
@@ -104,6 +114,8 @@ final class UsageChartHostView: UIView {
     else {
       model.buckets = []
       model.marks = []
+      model.highlights = []
+      model.idleIndexes = []
       model.selectedIndex = nil
       return
     }
@@ -135,6 +147,11 @@ final class UsageChartHostView: UIView {
     }
     model.buckets = parsed
     model.marks = marks
+    model.highlights = parsed.enumerated().compactMap { index, bucket in
+      guard let mark = bucket.mark, let color = Self.color(from: mark) else { return nil }
+      return ChartHighlight(id: index, total: bucket.total, color: color)
+    }
+    model.idleIndexes = parsed.indices.filter { parsed[$0].idle == true }
     if let selected = model.selectedIndex, selected >= parsed.count {
       model.selectedIndex = nil
     }
@@ -161,6 +178,23 @@ private struct UsageChartSwiftUIView: SwiftUI.View {
 
   var body: some SwiftUI.View {
     Chart {
+      ForEach(model.highlights) { highlight in
+        RectangleMark(
+          xStart: .value("Period", Double(highlight.id) - 0.5),
+          xEnd: .value("Period", Double(highlight.id) + 0.5)
+        )
+        .foregroundStyle(highlight.color.opacity(0.15))
+      }
+      ForEach(model.idleIndexes, id: \.self) { index in
+        RectangleMark(
+          xStart: .value("Period", Double(index) - 0.35),
+          xEnd: .value("Period", Double(index) + 0.35),
+          y: .value("Value", 0.0),
+          height: .fixed(2)
+        )
+        .offset(y: -1)
+        .foregroundStyle(model.ruleColor.opacity(0.5))
+      }
       ForEach(model.marks) { mark in
         BarMark(
           x: .value("Period", mark.bucketIndex),
@@ -171,6 +205,11 @@ private struct UsageChartSwiftUIView: SwiftUI.View {
         .opacity(
           model.selectedIndex == nil || model.selectedIndex == mark.bucketIndex ? 1.0 : 0.35
         )
+      }
+      ForEach(model.highlights) { highlight in
+        RuleMark(y: .value("Value", highlight.total))
+          .foregroundStyle(highlight.color)
+          .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
       }
       if let selected = model.selectedIndex {
         RuleMark(x: .value("Selected", selected))

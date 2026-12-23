@@ -262,6 +262,7 @@
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
     "./prompt-format": "./src/promptFormat.ts",
     "./state/usage-archive": "./src/state/usageArchive.ts",
+    "./state/usage-chart": "./src/state/usageChart.ts",
     "./state/thread-insights": "./src/state/threadInsights.ts"
   },
   "scripts": {

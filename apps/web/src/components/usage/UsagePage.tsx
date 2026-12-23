@@ -134,6 +134,7 @@ import {
 import {
   readUsagePagePreferences,
   saveUsagePagePreferences,
+  type UsageChartMode,
   type UsageLimitsView,
   type UsagePagePreferences,
 } from "./usagePagePreferences";
@@ -229,6 +230,7 @@ export function UsagePage() {
     preferences.section ?? (preferences.metric === "limits" ? "limits" : "calculation");
   const showingLimits = section === "limits";
   const limitsView = preferences.limitsView ?? "bars";
+  const chartMode = preferences.chartMode ?? "line";
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [limitsNow, setLimitsNow] = useState(() => Date.now());
   const refreshingRef = useRef(false);
@@ -283,6 +285,7 @@ export function UsagePage() {
     setPreferences(nextPreferences);
     saveUsagePagePreferences(nextPreferences);
   };
+  const selectChartMode = (next: UsageChartMode) => updatePreferences({ chartMode: next });
   const selectPreset = (period: Exclude<UsagePeriodSelection, "custom">) => {
     updatePreferences(
       typeof period === "number"
@@ -578,7 +581,13 @@ export function UsagePage() {
                 ))}
               </div>
             ) : (
-              <UsageOverview {...overview} metric={metric} onSelectModel={selectUsageModel} />
+              <UsageOverview
+                {...overview}
+                metric={metric}
+                chartMode={chartMode}
+                onChartModeChange={selectChartMode}
+                onSelectModel={selectUsageModel}
+              />
             )}
           </WorkspacePageContainer>
         </ScrollArea>
@@ -596,6 +605,8 @@ export function UsagePage() {
             referenceTime: shownWindow.untilTime,
             hour12,
           }}
+          chartMode={chartMode}
+          onChartModeChange={selectChartMode}
           onSetPrice={(model) => setPriceDialog({ model })}
         />
       )}
@@ -621,6 +632,8 @@ function UsageOverview({
   hours,
   showingKept,
   metric,
+  chartMode,
+  onChartModeChange,
   selectedEnvironments,
   hiddenProviders,
   refreshingUsage,
@@ -634,6 +647,8 @@ function UsageOverview({
   readonly hours: readonly string[];
   readonly showingKept: boolean;
   readonly metric: "tokens" | "cost";
+  readonly chartMode: UsageChartMode;
+  readonly onChartModeChange: (mode: UsageChartMode) => void;
   readonly selectedEnvironments: readonly EnvironmentUsageStatus[];
   readonly hiddenProviders: ReadonlySet<UsageProviderKind>;
   readonly refreshingUsage: boolean;
@@ -829,6 +844,8 @@ function UsageOverview({
             hours={hours}
             hourly={merged.hourly}
             metric={metric}
+            mode={chartMode}
+            onModeChange={onChartModeChange}
             referenceTime={shownWindow.untilTime}
             resolution={shownHourly ? "hour" : "day"}
             timeZone={shownWindow.timeZone}

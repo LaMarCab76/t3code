@@ -12,7 +12,8 @@ export * from "#nitro/UsageChartView";
 export declare class UsageChartView extends View {
   public constructor();
   /**
-   * JSON array of buckets: `[{ day: string, total: number, segments: [{ provider: string, value: number, color: string }] }]`.
+   * JSON array of buckets: `[{ day: string, total: number, segments: [{ provider: string, value: number, color: string }], mark?: string, idle?: boolean }]`.
+   * `mark` is a hex color that shades the bucket and draws a dashed line at its total; `idle` draws a flat mark at the baseline.
    */
   dataJson: string;
   /** Hex color for the vertical scrub indicator rule line. */

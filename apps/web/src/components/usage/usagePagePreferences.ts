@@ -6,6 +6,8 @@ import { getLocalStorageItem, setLocalStorageItem } from "../../hooks/useLocalSt
 const STORAGE_KEY = "t3code:usage-page-preferences:v1";
 const UsageLimitsViewSchema = Schema.Literals(["bars", "chart"]);
 export type UsageLimitsView = typeof UsageLimitsViewSchema.Type;
+const UsageChartModeSchema = Schema.Literals(["line", "bars", "cumulative"]);
+export type UsageChartMode = typeof UsageChartModeSchema.Type;
 const UsagePagePreferencesSchema = Schema.Struct({
   metric: Schema.Literals(["cost", "tokens", "limits"]),
   windowDays: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 36525 })),
@@ -14,6 +16,7 @@ const UsagePagePreferencesSchema = Schema.Struct({
   dateRange: Schema.optional(Schema.Struct({ sinceDay: UsageDay, untilDay: UsageDay })),
   hiddenProviders: Schema.optional(Schema.Array(UsageProviderKind)),
   limitsView: Schema.optional(UsageLimitsViewSchema),
+  chartMode: Schema.optional(UsageChartModeSchema),
 });
 export type UsagePagePreferences = typeof UsagePagePreferencesSchema.Type;
 

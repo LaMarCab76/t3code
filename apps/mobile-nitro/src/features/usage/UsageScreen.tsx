@@ -1,5 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
+import {
+  buildUsageColumns,
+  openUsagePeriod,
+  usageExtremeLabel,
+  usageExtremes,
+  usageIdleLabel,
+  type UsageChartColumn,
+  type UsageChartMetric,
+  type UsageExtremes,
+} from "@t3tools/client-runtime/state/usage-chart";
 import { usageProgress } from "@t3tools/client-runtime/state/usage-progress";
 import { type EnvironmentId, type UsageProviderKind } from "@t3tools/contracts";
 import {
@@ -54,9 +64,8 @@ import {
   useRefreshLimits,
   useUsageLimitBlocks,
 } from "./UsageLimits.tsx";
-import { buildChartDays, type UsageChartMetric } from "./usageChartData.ts";
 import { UsageDailyChart } from "./UsageDailyChart.tsx";
-import { useProviderColors, useUsageMixColors } from "./usageColors.ts";
+import { useProviderColors, useUsageExtremeColors, useUsageMixColors } from "./usageColors.ts";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection.ts";
 import { PROVIDER_LABEL, PROVIDER_ORDER } from "./usageProviders.ts";
 import { useListBottomPadding } from "../../ui/bottomInsets.ts";
@@ -566,11 +575,20 @@ function ChartCard(props: {
       ? formatHourShort(props.days[index] ?? "", props.timeZone)
       : formatDayShort(day, locale);
 
-  const chartDays = buildChartDays(props.days, props.daily, props.metric);
+  const format = (value: number) =>
+    props.metric === "cost" ? formatUsd(value, locale) : formatTokens(value, locale);
+
+  const resolution = props.isPast24Hours ? "hour" : "day";
+  const { columns, openIndex, extremes } = useMemo(() => {
+    const columns = buildUsageColumns(props.days, props.daily, PROVIDER_ORDER, props.metric);
+    const openIndex = openUsagePeriod(props.days, resolution);
+    return { columns, openIndex, extremes: usageExtremes(columns, openIndex) };
+  }, [props.days, props.daily, props.metric, resolution]);
   const scrubbed =
-    scrubIndex !== null && scrubIndex >= 0 && scrubIndex < chartDays.length
-      ? chartDays[scrubIndex]!
+    scrubIndex !== null && scrubIndex >= 0 && scrubIndex < columns.length
+      ? columns[scrubIndex]!
       : null;
+  const scrubbedBands = scrubbed?.bands.filter((band) => band.value > 0) ?? [];
 
   return (
     <View
@@ -583,25 +601,16 @@ function ChartCard(props: {
             <View layout={{ gap: 2 }}>
               <View layout={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
                 <Text fontSize={36} fontWeight="bold" color={theme.foreground}>
-                  {props.metric === "cost"
-                    ? formatUsd(scrubbed.total, locale)
-                    : formatTokens(scrubbed.total, locale)}
+                  {format(scrubbed.total)}
                 </Text>
                 <Text fontSize={14} color={theme.secondary}>
-                  {axisLabel(scrubIndex!, scrubbed.day)}
+                  {axisLabel(scrubIndex!, scrubbed.period)}
                 </Text>
               </View>
               <Text fontSize={14} color={theme.secondary} numberOfLines={1} iosRenderer="label">
-                {scrubbed.values.length > 0
-                  ? scrubbed.values
-                      .map(
-                        (entry) =>
-                          `${PROVIDER_LABEL[entry.provider]} ${
-                            props.metric === "cost"
-                              ? formatUsd(entry.value, locale)
-                              : formatTokens(entry.value, locale)
-                          }`,
-                      )
+                {scrubbedBands.length > 0
+                  ? scrubbedBands
+                      .map((band) => `${PROVIDER_LABEL[band.provider]} ${format(band.value)}`)
                       .join(" · ")
                   : m(msg("No activity in this window."))}
               </Text>
@@ -624,9 +633,9 @@ function ChartCard(props: {
       </View>
       {hasActivity ? (
         <UsageDailyChart
-          days={props.days}
-          daily={props.daily}
-          metric={props.metric}
+          columns={columns}
+          extremes={extremes}
+          openIndex={openIndex}
           height={CHART_HEIGHT}
           onSelectIndex={setScrubIndex}
         />
@@ -645,8 +654,73 @@ function ChartCard(props: {
           {axisLabel(props.days.length - 1, props.untilDay)}
         </Text>
       </View>
+      {hasActivity ? (
+        <ExtremeNotes
+          columns={columns}
+          extremes={extremes}
+          resolution={resolution}
+          format={format}
+          axisLabel={axisLabel}
+        />
+      ) : null}
       {props.merged.providers.length > 0 ? (
         <UsageRows entries={props.merged.providers} metric={props.metric} />
+      ) : null}
+    </View>
+  );
+}
+
+/** The figures behind the chart's marks: least and most used periods, and how many had no usage. */
+function ExtremeNotes(props: {
+  readonly columns: readonly UsageChartColumn[];
+  readonly extremes: UsageExtremes;
+  readonly resolution: "day" | "hour";
+  readonly format: (value: number) => string;
+  readonly axisLabel: (index: number, period: string) => string;
+}) {
+  const { columns, extremes } = props;
+  const theme = useTheme();
+  const m = useMessages();
+  const colors = useUsageExtremeColors();
+  if (extremes.max === null && extremes.idle === 0) return null;
+  return (
+    <View layout={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+      {(["min", "max"] as const).map((extreme) => {
+        const index = extremes[extreme];
+        if (index === null) return null;
+        const column = columns[index]!;
+        return (
+          <View
+            key={extreme}
+            layout={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+            }}
+            style={{ background: theme.subtle, cornerRadius: 12 }}
+          >
+            <View
+              layout={{ width: 8, height: 8, marginRight: 2 }}
+              style={{ background: colors[extreme], cornerRadius: 4 }}
+            />
+            <Text fontSize={12} color={theme.muted}>
+              {usageExtremeLabel(extreme, m)}
+            </Text>
+            <Text fontSize={12} fontWeight="bold" color={theme.foreground}>
+              {props.format(column.total)}
+            </Text>
+            <Text fontSize={12} color={theme.muted}>
+              {`· ${props.axisLabel(index, column.period)}`}
+            </Text>
+          </View>
+        );
+      })}
+      {extremes.idle > 0 ? (
+        <Text fontSize={12} color={theme.muted}>
+          {usageIdleLabel(extremes.idle, props.resolution, m)}
+        </Text>
       ) : null}
     </View>
   );

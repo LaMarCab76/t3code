@@ -1,42 +1,65 @@
+import type { UsageChartColumn, UsageExtremes } from "@t3tools/client-runtime/state/usage-chart";
 import { View } from "react-native";
+import Svg, { Line } from "react-native-svg";
 
-import type { DailyTotals } from "@t3tools/shared/usageMerge";
-
-import { buildChartDays, type UsageChartMetric } from "./usageChartData";
-import { useProviderColors } from "./usageProviders";
+import { UsageChartBackdrop } from "./UsageChartBackdrop";
+import { useProviderColors, useUsageExtremeColors } from "./usageProviders";
 
 export interface UsageDailyChartProps {
-  readonly days: readonly string[];
-  readonly daily: readonly DailyTotals[];
-  readonly metric: UsageChartMetric;
+  readonly columns: readonly UsageChartColumn[];
+  readonly extremes: UsageExtremes;
+  readonly openIndex: number | null;
   readonly height: number;
 }
 
-export function UsageDailyChart({ days, daily, metric, height }: UsageDailyChartProps) {
+export function UsageDailyChart({ columns, extremes, openIndex, height }: UsageDailyChartProps) {
   const colors = useProviderColors();
-  const chartDays = buildChartDays(days, daily, metric);
-  const max = chartDays.reduce((peak, day) => Math.max(peak, day.total), 0);
+  const extremeColors = useUsageExtremeColors();
+  const max = columns.reduce((peak, column) => Math.max(peak, column.total), 0);
 
   return (
-    <View style={{ height }} className="flex-row items-end gap-px">
-      {/* Use column-reverse: provider values are bottom-first and Hermes lacks toReversed. */}
-      {chartDays.map((day) => (
-        <View
-          key={day.day}
-          style={{ height: max === 0 ? 0 : (day.total / max) * height }}
-          className="flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
-        >
-          {day.values.map((entry) => (
-            <View
-              key={entry.provider}
-              style={{
-                height: max === 0 ? 0 : (entry.value / max) * height,
-                backgroundColor: colors[entry.provider],
-              }}
+    <View style={{ height }}>
+      <UsageChartBackdrop columns={columns} extremes={extremes} openIndex={openIndex} />
+      <View style={{ height }} className="flex-row items-end gap-px">
+        {/* Use column-reverse: provider values are bottom-first and Hermes lacks toReversed. */}
+        {columns.map((column) => (
+          <View
+            key={column.period}
+            style={{ height: max === 0 ? 0 : (column.total / max) * height }}
+            className="flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
+          >
+            {column.bands.map((band) => (
+              <View
+                key={band.provider}
+                style={{
+                  height: max === 0 ? 0 : (band.value / max) * height,
+                  backgroundColor: colors[band.provider],
+                }}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+      <Svg width="100%" height={height} style={{ position: "absolute" }} pointerEvents="none">
+        {(["min", "max"] as const).map((extreme) => {
+          const index = extremes[extreme];
+          if (index === null) return null;
+          // Half the stroke stays inside the chart at the very top.
+          const y = Math.max(0.5, height * (1 - columns[index]!.total / max));
+          return (
+            <Line
+              key={extreme}
+              x1="0"
+              x2="100%"
+              y1={y}
+              y2={y}
+              stroke={extremeColors[extreme]}
+              strokeWidth={1}
+              strokeDasharray="4 4"
             />
-          ))}
-        </View>
-      ))}
+          );
+        })}
+      </Svg>
     </View>
   );
 }

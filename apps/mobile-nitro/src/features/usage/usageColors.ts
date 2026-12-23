@@ -1,3 +1,4 @@
+import type { UsageExtreme } from "@t3tools/client-runtime/state/usage-chart";
 import type { UsageProviderKind } from "@t3tools/contracts";
 
 import { useTheme } from "../../ui/theme.ts";
@@ -15,6 +16,12 @@ export function useProviderColors(): Record<UsageProviderKind, string> {
     pi: "#4d9f8a",
     muse: "#0866ff",
   };
+}
+
+export function useUsageExtremeColors(): Record<UsageExtreme, string> {
+  return useTheme().appearance === "dark"
+    ? { min: "#38bdf8", max: "#fbbf24" }
+    : { min: "#0284c7", max: "#d97706" };
 }
 
 export function useUsageMixColors() {

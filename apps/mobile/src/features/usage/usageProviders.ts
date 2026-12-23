@@ -4,7 +4,7 @@ import {
   type UsageProviderKind,
 } from "@t3tools/contracts";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import { providerColors } from "./providerColors";
+import { providerColors, usageExtremeColors } from "./providerColors";
 
 export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
   "codex",
@@ -35,6 +35,10 @@ export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
 
 export function useProviderColors(): Record<UsageProviderKind, string> {
   return providerColors(useAppearancePreferences().themeAppearance);
+}
+
+export function useUsageExtremeColors() {
+  return usageExtremeColors(useAppearancePreferences().themeAppearance);
 }
 
 export function useUsageMixColors() {

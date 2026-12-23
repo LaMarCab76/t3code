@@ -57,7 +57,12 @@ private constructor(
 }
 
 private data class ChartSegment(val value: Double, val color: Int)
-private data class ChartBucket(val total: Double, val segments: List<ChartSegment>)
+private data class ChartBucket(
+  val total: Double,
+  val segments: List<ChartSegment>,
+  val mark: Int?,
+  val idle: Boolean,
+)
 
 private class UsageBarChartCanvasView(context: Context) : View(context) {
   private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -65,6 +70,11 @@ private class UsageBarChartCanvasView(context: Context) : View(context) {
     style = Paint.Style.STROKE
     strokeWidth = resources.displayMetrics.density
     pathEffect = DashPathEffect(floatArrayOf(6f, 6f), 0f)
+  }
+  private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    strokeWidth = resources.displayMetrics.density
+    pathEffect = DashPathEffect(FloatArray(2) { 4f * resources.displayMetrics.density }, 0f)
   }
   private val rect = RectF()
   private var buckets: List<ChartBucket> = emptyList()
@@ -95,7 +105,14 @@ private class UsageBarChartCanvasView(context: Context) : View(context) {
             )
           }
         }
-        parsed.add(ChartBucket(total, segs))
+        parsed.add(
+          ChartBucket(
+            total,
+            segs,
+            mark = parseHexColor(obj.optString("mark")),
+            idle = obj.optBoolean("idle", false),
+          ),
+        )
       }
     }
     buckets = parsed
@@ -117,6 +134,22 @@ private class UsageBarChartCanvasView(context: Context) : View(context) {
 
     for (i in 0 until count) {
       val bucket = buckets[i]
+      if (bucket.mark != null) {
+        barPaint.color = bucket.mark
+        barPaint.alpha = 38
+        canvas.drawRect(i * slotWidth, 0f, (i + 1) * slotWidth, height.toFloat(), barPaint)
+      }
+      if (bucket.idle) {
+        barPaint.color = rulePaint.color
+        barPaint.alpha = 128
+        canvas.drawRect(
+          (i + 0.15f) * slotWidth,
+          height - 2f * density,
+          (i + 0.85f) * slotWidth,
+          height.toFloat(),
+          barPaint,
+        )
+      }
       if (bucket.total <= 0.0) continue
       val left = i * slotWidth + (slotWidth - barWidth) * 0.5f
       val right = left + barWidth
@@ -136,6 +169,13 @@ private class UsageBarChartCanvasView(context: Context) : View(context) {
         }
         bottom = top
       }
+    }
+
+    for (bucket in buckets) {
+      markPaint.color = bucket.mark ?: continue
+      val y =
+        max(density * 0.5f, height * (1f - (bucket.total / maxTotal).toFloat()))
+      canvas.drawLine(0f, y, width.toFloat(), y, markPaint)
     }
 
     if (selectedIndex in 0 until count) {

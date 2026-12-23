@@ -1,4 +1,15 @@
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import {
+  buildUsageColumns,
+  NO_USAGE_EXTREMES,
+  openUsagePeriod,
+  usageExtremeLabel,
+  usageExtremes,
+  type UsageChartColumn,
+  type UsageChartMetric,
+  type UsageExtreme,
+  type UsageExtremes,
+} from "@t3tools/client-runtime/state/usage-chart";
 import type { UsageProviderKind } from "@t3tools/contracts";
 import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -12,17 +23,16 @@ import {
 } from "@t3tools/shared/usageFormat";
 import { formatRelativeHourShort } from "@t3tools/shared/usageFormatCopy";
 import { cn } from "~/lib/utils";
-import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from "./usageProviders";
+import { BARS_TOP, UsageBars, UsageExtremeMarks, UsageExtremePills } from "./UsageProviderBars";
+import { CHART_VIEW_HEIGHT as VIEW_HEIGHT, CHART_VIEW_WIDTH as VIEW_WIDTH } from "./usageChartView";
+import type { UsageChartMode } from "./usagePagePreferences";
+import { PROVIDER_PRESENTATION } from "./usageProviders";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { observeResize } from "~/lib/observeResize";
 
-const VIEW_WIDTH = 960;
-const VIEW_HEIGHT = 260;
 const TICK_COUNT = 4;
 const PLOT_TOP = 8;
 const NONE_LOADING: ReadonlySet<UsageProviderKind> = new Set();
-
-export type UsageChartMetric = "tokens" | "cost";
 
 interface UsageProviderChartProps {
   readonly intervalTitle?: string;
@@ -33,51 +43,17 @@ interface UsageProviderChartProps {
   readonly hours: readonly string[];
   readonly hourly: readonly HourlyTotals[];
   readonly metric: UsageChartMetric;
+  readonly mode: UsageChartMode;
+  readonly onModeChange: (mode: UsageChartMode) => void;
   readonly referenceTime: string | undefined;
   readonly resolution: "day" | "hour";
   readonly timeZone: string;
   readonly hour12: boolean;
 }
 
-export interface DayColumn {
-  readonly bands: readonly {
-    readonly provider: UsageProviderKind;
-    readonly value: number;
-  }[];
-  readonly total: number;
-}
-
 interface Point {
   readonly x: number;
   readonly y: number;
-}
-
-function valueFor(
-  totals: DailyTotals | HourlyTotals | undefined,
-  provider: UsageProviderKind,
-  metric: UsageChartMetric,
-): number {
-  const entry = totals?.byProvider.get(provider);
-  if (entry === undefined) return 0;
-  return metric === "tokens" ? entry.totalTokens : entry.costUsd;
-}
-
-function buildPeriodColumns(
-  periods: readonly string[],
-  byPeriod: ReadonlyMap<string, DailyTotals | HourlyTotals>,
-  metric: UsageChartMetric,
-  cumulative = false,
-): readonly DayColumn[] {
-  const running = new Map<UsageProviderKind, number>();
-  return periods.map((period) => {
-    const entry = byPeriod.get(period);
-    const bands = PROVIDER_ORDER.map((provider) => {
-      const value = (running.get(provider) ?? 0) + valueFor(entry, provider, metric);
-      if (cumulative) running.set(provider, value);
-      return { provider, value };
-    });
-    return { bands, total: bands.reduce((sum, band) => sum + band.value, 0) };
-  });
 }
 
 function monotoneTangents(points: readonly Point[]): readonly number[] {
@@ -185,17 +161,17 @@ function niceScale(
 const PLACEHOLDER_TICKS = Array.from({ length: TICK_COUNT + 1 }, (_, index) => index);
 
 function chartScale(
-  columns: readonly DayColumn[],
+  columns: readonly UsageChartColumn[],
   loadingProviders: ReadonlySet<UsageProviderKind>,
-  cumulative: boolean,
+  mode: UsageChartMode,
   minStep: number,
 ) {
   // Layered series each start at zero; summing peaks would waste plot height.
   const peak = columns.reduce(
     (max, column) =>
-      cumulative
-        ? Math.max(max, column.total)
-        : column.bands.reduce((inner, band) => Math.max(inner, band.value), max),
+      mode === "line"
+        ? column.bands.reduce((inner, band) => Math.max(inner, band.value), max)
+        : Math.max(max, column.total),
     0,
   );
   return peak === 0 && loadingProviders.size > 0
@@ -203,25 +179,26 @@ function chartScale(
     : { ...niceScale(peak, TICK_COUNT, minStep), labeled: true };
 }
 
-function valueToY(value: number, max: number) {
-  return max === 0 ? VIEW_HEIGHT : VIEW_HEIGHT - (value / max) * (VIEW_HEIGHT - PLOT_TOP);
+function valueToY(value: number, max: number, top = PLOT_TOP) {
+  return max === 0 ? VIEW_HEIGHT : VIEW_HEIGHT - (value / max) * (VIEW_HEIGHT - top);
 }
 
 function buildChart(
   periods: readonly string[],
-  byPeriod: ReadonlyMap<string, DailyTotals | HourlyTotals>,
+  totals: readonly (DailyTotals | HourlyTotals)[],
   metric: UsageChartMetric,
   providers: readonly UsageProviderKind[],
   loadingProviders: ReadonlySet<UsageProviderKind>,
-  cumulative = false,
+  mode: UsageChartMode,
 ) {
-  const columns = buildPeriodColumns(periods, byPeriod, metric, cumulative);
+  const cumulative = mode === "cumulative";
+  const columns = buildUsageColumns(periods, totals, providers, metric, cumulative);
   // Labels show whole tokens or whole cents, so finer steps would repeat a label.
-  const scale = chartScale(columns, loadingProviders, cumulative, metric === "tokens" ? 1 : 0.01);
+  const scale = chartScale(columns, loadingProviders, mode, metric === "tokens" ? 1 : 0.01);
   const stepX = periods.length < 2 ? 0 : VIEW_WIDTH / (periods.length - 1);
+  if (mode === "bars") return { columns, scale, stepX, paths: [] };
   const bases = columns.map(() => 0);
-  const paths = providers.map((provider) => {
-    const slot = PROVIDER_ORDER.indexOf(provider);
+  const paths = providers.map((provider, slot) => {
     if (cumulative) {
       const lower = bases.map((v, i) => `${i * stepX},${valueToY(v, scale.max)}`);
       const upper = columns.map((column, i) => {
@@ -261,6 +238,8 @@ function buildChart(
 function UsageChartTooltip({
   tooltipRef,
   label,
+  extreme,
+  idle,
   column,
   providers,
   loadingProviders,
@@ -268,7 +247,9 @@ function UsageChartTooltip({
 }: {
   readonly tooltipRef: React.Ref<HTMLDivElement>;
   readonly label: string;
-  readonly column: DayColumn | undefined;
+  readonly extreme: string | null;
+  readonly idle: boolean;
+  readonly column: UsageChartColumn | undefined;
   readonly providers: readonly UsageProviderKind[];
   readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly format: (value: number) => string;
@@ -283,38 +264,51 @@ function UsageChartTooltip({
         top: "var(--usage-tooltip-top, 0px)",
       }}
     >
-      <div className="mb-1 text-muted-foreground">{label}</div>
-      {providers.map((provider) => {
-        const { label: providerLabel, driverKind } = PROVIDER_PRESENTATION[provider];
-        return (
-          <div key={provider} className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <ProviderInstanceIcon
-                driverKind={driverKind}
-                displayName={providerLabel}
-                iconClassName="size-3"
-              />
-              {providerLabel}
+      <div className="mb-1 flex justify-between gap-3 text-muted-foreground">
+        <span>{label}</span>
+        {extreme === null ? null : <span className="font-medium text-foreground">{extreme}</span>}
+      </div>
+      {idle ? (
+        <div className="text-foreground">
+          <T>No usage</T>
+        </div>
+      ) : (
+        <>
+          {providers.map((provider) => {
+            const { label: providerLabel, driverKind } = PROVIDER_PRESENTATION[provider];
+            return (
+              <div key={provider} className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <ProviderInstanceIcon
+                    driverKind={driverKind}
+                    displayName={providerLabel}
+                    iconClassName="size-3"
+                  />
+                  {providerLabel}
+                </span>
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    loadingProviders.has(provider) ? "text-muted-foreground" : "text-foreground",
+                  )}
+                >
+                  {format(column?.bands.find((band) => band.provider === provider)?.value ?? 0)}
+                </span>
+              </div>
+            );
+          })}
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-1">
+            <span className="text-muted-foreground">
+              <T>Total</T>
             </span>
             <span
-              className={cn(
-                "tabular-nums",
-                loadingProviders.has(provider) ? "text-muted-foreground" : "text-foreground",
-              )}
+              className={cn("tabular-nums", partial ? "text-muted-foreground" : "text-foreground")}
             >
-              {format(column?.bands.find((band) => band.provider === provider)?.value ?? 0)}
+              {format(column?.total ?? 0)}
             </span>
           </div>
-        );
-      })}
-      <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-1">
-        <span className="text-muted-foreground">
-          <T>Total</T>
-        </span>
-        <span className={cn("tabular-nums", partial ? "text-muted-foreground" : "text-foreground")}>
-          {format(column?.total ?? 0)}
-        </span>
-      </div>
+        </>
+      )}
     </div>
   );
 }
@@ -327,32 +321,51 @@ function UsageChartPlot({
   loadingProviders,
   format,
   formatTooltipPeriod,
+  bars,
+  overlay,
   children,
 }: {
   readonly periods: readonly string[];
-  readonly columns: readonly DayColumn[];
+  readonly columns: readonly UsageChartColumn[];
   readonly stepX: number;
   readonly providers: readonly UsageProviderKind[];
   readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly format: (value: number) => string;
   readonly formatTooltipPeriod: (period: string) => string;
-  readonly children: React.ReactNode;
+  readonly bars: {
+    readonly extremes: UsageExtremes;
+    readonly openIndex: number | null;
+    /** The period a control outside the plot points at. */
+    readonly highlighted: number | null;
+  } | null;
+  readonly overlay: React.ReactNode;
+  readonly children: (activeIndex: number | null) => React.ReactNode;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   // The pointer's x as a fraction of the plot, so a period change re-derives the hovered bucket.
   const [hoverFraction, setHoverFraction] = useState<number | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const hoverPositionRef = useRef<{ x: number; y: number } | null>(null);
+  const highlighted = bars?.highlighted ?? null;
   const hoverIndex =
     hoverFraction === null || periods.length === 0
-      ? null
-      : Math.min(periods.length - 1, Math.round(hoverFraction * (periods.length - 1)));
+      ? highlighted
+      : bars === null
+        ? Math.round(hoverFraction * (periods.length - 1))
+        : Math.min(periods.length - 1, Math.floor(hoverFraction * periods.length));
 
   const positionTooltip = () => {
     const plot = plotRef.current;
     const tooltip = tooltipRef.current;
-    const hoverPosition = hoverPositionRef.current;
-    if (plot === null || tooltip === null || hoverPosition === null) return;
+    if (plot === null || tooltip === null) return;
+    const hoverPosition =
+      hoverPositionRef.current ??
+      (highlighted === null
+        ? null
+        : { x: ((highlighted + 0.5) / periods.length) * plot.clientWidth, y: BARS_TOP });
+    if (hoverPosition === null) return;
 
     const gap = 12;
     const tooltipWidth = tooltip.offsetWidth;
@@ -398,6 +411,16 @@ function UsageChartPlot({
   };
 
   const hoveredPeriod = hoverIndex === null ? undefined : periods[hoverIndex];
+  const hoveredColumn = hoverIndex === null ? undefined : columns[hoverIndex];
+  const hoveredExtreme =
+    hoverIndex === null || bars === null
+      ? null
+      : hoverIndex === bars.extremes.max
+        ? "max"
+        : hoverIndex === bars.extremes.min
+          ? "min"
+          : null;
+  const hoveredLabel = hoveredPeriod === undefined ? "" : formatTooltipPeriod(hoveredPeriod);
 
   return (
     <div
@@ -415,8 +438,8 @@ function UsageChartPlot({
         preserveAspectRatio="none"
         aria-hidden
       >
-        {children}
-        {hoverIndex === null ? null : (
+        {children(hoverIndex)}
+        {hoverIndex === null || bars !== null ? null : (
           <line
             x1={hoverIndex * stepX}
             x2={hoverIndex * stepX}
@@ -430,11 +453,18 @@ function UsageChartPlot({
         )}
       </svg>
 
-      {hoverIndex === null || hoveredPeriod === undefined ? null : (
+      {overlay}
+      {hoveredPeriod === undefined ? null : (
         <UsageChartTooltip
           tooltipRef={tooltipRef}
-          label={formatTooltipPeriod(hoveredPeriod)}
-          column={columns[hoverIndex]}
+          label={
+            bars !== null && hoverIndex === bars.openIndex
+              ? `${hoveredLabel} · ${gt`today so far`}`
+              : hoveredLabel
+          }
+          extreme={hoveredExtreme === null ? null : usageExtremeLabel(hoveredExtreme, m)}
+          idle={bars !== null && hoveredColumn?.active === false && loadingProviders.size === 0}
+          column={hoveredColumn}
           providers={providers}
           loadingProviders={loadingProviders}
           format={format}
@@ -453,6 +483,8 @@ export function UsageProviderChart({
   hours,
   hourly,
   metric,
+  mode,
+  onModeChange,
   referenceTime,
   resolution,
   timeZone,
@@ -461,22 +493,23 @@ export function UsageProviderChart({
   const gt = useGT();
   const locale = useLocale();
   const m = useMessages();
-  const [cumulative, setCumulative] = useState(false);
+  const [highlight, setHighlight] = useState<UsageExtreme | null>(null);
+  const cumulative = mode === "cumulative";
+  const barMode = mode === "bars";
   const periods = resolution === "hour" ? hours : days;
   const totals: readonly (DailyTotals | HourlyTotals)[] = resolution === "hour" ? hourly : daily;
-  const byPeriod = new Map(
-    totals.map((entry) => ["hourStart" in entry ? entry.hourStart : entry.day, entry]),
-  );
   const { columns, scale, paths, stepX } = buildChart(
     periods,
-    byPeriod,
+    totals,
     metric,
     providers,
     loadingProviders,
-    cumulative,
+    mode,
   );
+  const openIndex = openUsagePeriod(periods, resolution);
+  const extremes = barMode && scale.labeled ? usageExtremes(columns, openIndex) : NO_USAGE_EXTREMES;
 
-  const toY = (value: number) => valueToY(value, scale.max);
+  const toY = (value: number) => valueToY(value, scale.max, barMode ? BARS_TOP : PLOT_TOP);
   const seriesClassName = (loading: boolean) =>
     cn("transition-opacity", loading && "opacity-40 delay-150");
   const format = (value: number) =>
@@ -497,24 +530,40 @@ export function UsageProviderChart({
         <ToggleGroup
           variant="segmented"
           aria-label={gt`Chart type`}
-          value={[cumulative ? "cumulative" : "interval"]}
-          onValueChange={([mode]) => {
-            if (mode) setCumulative(mode === "cumulative");
+          value={[mode]}
+          onValueChange={([next]) => {
+            if (next === "line" || next === "bars" || next === "cumulative") onModeChange(next);
           }}
         >
-          <Toggle value="interval">{gt({ context: "chart type" })`Line`}</Toggle>
+          <Toggle value="line">{gt({ context: "chart type" })`Line`}</Toggle>
+          <Toggle value="bars">{resolution === "hour" ? gt`Hourly bars` : gt`Daily bars`}</Toggle>
           <Toggle value="cumulative">{gt`Cumulative`}</Toggle>
         </ToggleGroup>
       </div>
-      {intervalTitle && (
-        <h2 className="text-sm font-medium">
-          {cumulative
-            ? metric === "tokens"
-              ? gt`Cumulative tokens`
-              : gt`Cumulative cost`
-            : intervalTitle}
-        </h2>
-      )}
+      {intervalTitle || barMode ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          {intervalTitle && (
+            <h2 className="text-sm font-medium">
+              {cumulative
+                ? metric === "tokens"
+                  ? gt`Cumulative tokens`
+                  : gt`Cumulative cost`
+                : intervalTitle}
+            </h2>
+          )}
+          {barMode ? (
+            <UsageExtremePills
+              columns={columns}
+              extremes={extremes}
+              format={format}
+              formatPeriod={formatPeriod}
+              onHighlight={setHighlight}
+              resolution={resolution}
+              loading={loadingProviders.size > 0}
+            />
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex gap-2">
         <div aria-hidden className="relative h-56 w-14 shrink-0">
           {scale.labeled
@@ -538,50 +587,81 @@ export function UsageProviderChart({
           loadingProviders={loadingProviders}
           format={format}
           formatTooltipPeriod={formatTooltipPeriod}
+          bars={
+            barMode
+              ? {
+                  extremes,
+                  openIndex,
+                  highlighted: highlight === null ? null : extremes[highlight],
+                }
+              : null
+          }
+          overlay={
+            barMode ? <UsageExtremeMarks columns={columns} extremes={extremes} toY={toY} /> : null
+          }
         >
-          {scale.ticks.map((tick) => {
-            const y = toY(tick);
-            return (
-              <line
-                key={tick}
-                x1={0}
-                x2={VIEW_WIDTH}
-                y1={y}
-                y2={y}
-                stroke="currentColor"
-                strokeWidth={1}
-                className="text-border"
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
+          {(activeIndex) => (
+            <>
+              {scale.ticks.map((tick) => {
+                const y = toY(tick);
+                return (
+                  <line
+                    key={tick}
+                    x1={0}
+                    x2={VIEW_WIDTH}
+                    y1={y}
+                    y2={y}
+                    stroke="currentColor"
+                    strokeWidth={1}
+                    className="text-border"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
 
-          {paths.map(({ provider, loading, area }) => (
-            <path
-              key={provider}
-              d={area}
-              className={seriesClassName(loading)}
-              fill={PROVIDER_PRESENTATION[provider].color}
-              fillOpacity={cumulative ? 0.6 : 0.12}
-            />
-          ))}
-          {paths.map(({ provider, loading, line }) => (
-            <path
-              key={provider}
-              d={line}
-              className={seriesClassName(loading)}
-              fill="none"
-              stroke={PROVIDER_PRESENTATION[provider].color}
-              strokeWidth={2}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+              {paths.map(({ provider, loading, area }) => (
+                <path
+                  key={provider}
+                  d={area}
+                  className={seriesClassName(loading)}
+                  fill={PROVIDER_PRESENTATION[provider].color}
+                  fillOpacity={cumulative ? 0.6 : 0.12}
+                />
+              ))}
+              {paths.map(({ provider, loading, line }) => (
+                <path
+                  key={provider}
+                  d={line}
+                  className={seriesClassName(loading)}
+                  fill="none"
+                  stroke={PROVIDER_PRESENTATION[provider].color}
+                  strokeWidth={2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+              {barMode && scale.labeled ? (
+                <UsageBars
+                  columns={columns}
+                  providers={providers}
+                  loadingProviders={loadingProviders}
+                  extremes={extremes}
+                  openIndex={openIndex}
+                  activeIndex={activeIndex}
+                  toY={toY}
+                />
+              ) : null}
+            </>
+          )}
         </UsageChartPlot>
       </div>
 
       <div
         aria-hidden
-        className="flex justify-between pl-16 text-3xs text-muted-foreground uppercase"
+        className={cn(
+          "flex justify-between pl-16 text-3xs text-muted-foreground uppercase",
+          // The lowest day's label hangs below the baseline.
+          barMode && "mt-5",
+        )}
       >
         <span>{periods[0] === undefined ? "" : formatPeriod(periods[0])}</span>
         <span>

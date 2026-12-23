@@ -18,6 +18,12 @@ import { UsagePeriodControls } from "./UsagePeriodControls";
 import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/native";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import {
+  buildUsageColumns,
+  openUsagePeriod,
+  usageExtremes,
+  type UsageChartMetric,
+} from "@t3tools/client-runtime/state/usage-chart";
+import {
   updatingProvidersLabel,
   usageEnvironmentProgress,
   usageProgress,
@@ -80,13 +86,13 @@ import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { usageAxisDayLabel, usageAxisHourLabel } from "./usageAxisLabels";
 import { CumulativeChart } from "./UsageCumulativeChart";
+import { UsageExtremeNotes } from "./UsageExtremeNotes";
 import { UsageModelShareBar, type ModelShareRow } from "./UsageModelShareBar";
 import { UsageAccessCard, type UsageAccessPrompt } from "./UsageAccessCard";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection";
 import { useRefreshLimits } from "./UsageLimitsSection";
 import { UsageLimitsSection } from "./UsageLimitsPooled";
-import type { UsageChartMetric } from "./usageChartData";
 import {
   PROVIDER_LABEL,
   PROVIDER_ORDER,
@@ -539,11 +545,25 @@ function ChartCard(props: {
   const [mode, setMode] = useState<"interval" | "cumulative">("interval");
   const [fillHeight, setFillHeight] = useState(0);
   const height = props.fill ? Math.max(fillHeight, props.height) : props.height;
+  const formattingLocale = useFormattingLocale();
+  const resolution = props.isPast24Hours ? "hour" : "day";
+  const columns = buildUsageColumns(props.days, props.daily, PROVIDER_ORDER, metric);
+  const openIndex = openUsagePeriod(props.days, resolution);
+  const extremes = usageExtremes(columns, openIndex);
+  const periodLabel = (period: string) =>
+    props.isPast24Hours
+      ? usageAxisHourLabel(period, locale, props.timeZone)
+      : usageAxisDayLabel(period, locale);
   const chart = hasActivity ? (
     mode === "cumulative" ? (
-      <CumulativeChart days={props.days} daily={props.daily} metric={metric} height={height} />
+      <CumulativeChart columns={columns} height={height} />
     ) : (
-      <UsageDailyChart days={props.days} daily={props.daily} metric={metric} height={height} />
+      <UsageDailyChart
+        columns={columns}
+        extremes={extremes}
+        openIndex={openIndex}
+        height={height}
+      />
     )
   ) : (
     <View style={{ height }} className="items-center justify-center">
@@ -587,16 +607,27 @@ function ChartCard(props: {
 
       <View className="flex-row items-center justify-between">
         <Text className="text-xs text-foreground-tertiary">
-          {props.isPast24Hours
-            ? usageAxisHourLabel(props.days[0] ?? "", locale, props.timeZone)
-            : usageAxisDayLabel(props.sinceDay, locale)}
+          {periodLabel(props.isPast24Hours ? (props.days[0] ?? "") : props.sinceDay)}
         </Text>
         <Text className="text-xs text-foreground-tertiary">
-          {props.isPast24Hours
-            ? usageAxisHourLabel(props.days[props.days.length - 1] ?? "", locale, props.timeZone)
-            : usageAxisDayLabel(props.untilDay, locale)}
+          {periodLabel(
+            props.isPast24Hours ? (props.days[props.days.length - 1] ?? "") : props.untilDay,
+          )}
         </Text>
       </View>
+      {hasActivity && mode === "interval" ? (
+        <UsageExtremeNotes
+          columns={columns}
+          extremes={extremes}
+          resolution={resolution}
+          format={(value) =>
+            metric === "cost"
+              ? formatUsd(value, formattingLocale)
+              : formatTokens(value, formattingLocale)
+          }
+          formatPeriod={periodLabel}
+        />
+      ) : null}
       {props.title ? null : <UsageRows entries={merged.providers} metric={metric} />}
     </View>
   );

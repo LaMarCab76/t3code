@@ -17,7 +17,9 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { UsageProviderChart, type UsageChartMetric } from "./UsageProviderChart";
+import type { UsageChartMetric } from "@t3tools/client-runtime/state/usage-chart";
+import type { UsageChartMode } from "./usagePagePreferences";
+import { UsageProviderChart } from "./UsageProviderChart";
 import { UsageShareDonut } from "./UsageShareDonut";
 import {
   cacheHitRate,
@@ -42,6 +44,8 @@ export function UsageModelDialog({
   environments,
   metric,
   chartWindow,
+  chartMode,
+  onChartModeChange,
   onSetPrice,
   onClose,
 }: {
@@ -49,6 +53,8 @@ export function UsageModelDialog({
   readonly environments: readonly EnvironmentUsageStatus[];
   readonly metric: UsageChartMetric;
   readonly chartWindow: UsageChartWindow;
+  readonly chartMode: UsageChartMode;
+  readonly onChartModeChange: (mode: UsageChartMode) => void;
   readonly onSetPrice: () => void;
   readonly onClose: () => void;
 }) {
@@ -115,6 +121,8 @@ export function UsageModelDialog({
               hours={chartWindow.hours}
               hourly={usage.hourly}
               metric={costUnknown ? "tokens" : metric}
+              mode={chartMode}
+              onModeChange={onChartModeChange}
               referenceTime={chartWindow.referenceTime}
               resolution={chartWindow.resolution}
               timeZone={chartWindow.timeZone}
