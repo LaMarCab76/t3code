@@ -65,11 +65,15 @@ export type ShellResumePlan =
 export const planShellResume = Effect.fnUntraced(function* (
   events: Pick<
     OrchestrationEventStore.OrchestrationEventStore["Service"],
-    "prunedThroughSequence" | "getReplayStats" | "shellChangesAfter"
+    "prunedThroughSequence" | "getReplayStats" | "shellChangesAfter" | "holdsCursor"
   >,
   afterSequence: number,
   headSequence: number,
+  eventLogId?: string,
 ) {
+  if (!events.holdsCursor({ sequence: afterSequence, eventLogId })) {
+    return { kind: "snapshot" } satisfies ShellResumePlan;
+  }
   // A cursor at the head missed nothing, even where pruning has passed the head.
   if (afterSequence === headSequence) {
     return { kind: "events", throughSequence: headSequence } satisfies ShellResumePlan;
@@ -114,9 +118,14 @@ export const planShellResume = Effect.fnUntraced(function* (
 export const loadShellUnlessResumable = Effect.fnUntraced(function* <A, E, R>(input: {
   readonly events: Pick<
     OrchestrationEventStore.OrchestrationEventStore["Service"],
-    "prunedThroughSequence" | "getReplayStats" | "shellChangesAfter" | "latestApplicationSequence"
+    | "prunedThroughSequence"
+    | "getReplayStats"
+    | "shellChangesAfter"
+    | "holdsCursor"
+    | "latestApplicationSequence"
   >;
   readonly resumeFrom: number | undefined;
+  readonly eventLogId: string | undefined;
   readonly loadSnapshot: Effect.Effect<A, E, R>;
 }) {
   if (
@@ -125,6 +134,7 @@ export const loadShellUnlessResumable = Effect.fnUntraced(function* <A, E, R>(in
       input.events,
       input.resumeFrom,
       yield* input.events.latestApplicationSequence,
+      input.eventLogId,
     )).kind !== "snapshot"
   ) {
     return { resumable: true as const };

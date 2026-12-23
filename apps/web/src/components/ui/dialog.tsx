@@ -181,7 +181,7 @@ function DialogPopup({
           bottomStickOnMobile && variant !== "panel" && DIALOG_MOBILE_SHEET_CLASS,
           className,
         )}
-        data-slot="dialog-popup"
+        data-slot={variant === "media" ? "media-dialog-popup" : "dialog-popup"}
         initialFocus={initialFocus}
         finalFocus={fallbackFinalFocus}
         render={renderRetainedPopup}

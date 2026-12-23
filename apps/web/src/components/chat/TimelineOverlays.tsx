@@ -1,7 +1,9 @@
+import type { ScopedThreadRef } from "@t3tools/contracts";
 import { T } from "gt-react";
 import { ChevronDownIcon, PaperclipIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
+import { useRunningCommandSummary } from "./useCommandProgress";
 
 export function WorkspaceFileDropOverlay() {
   return (
@@ -22,13 +24,17 @@ export function WorkspaceFileDropOverlay() {
 
 /**
  * Sits `bottom` pixels up, clear of the composer and its attached banners. The summary names
- * what waits at the end of the timeline, which is out of view while it shows.
+ * what waits at the end of the timeline, which is out of view while it shows, after the progress
+ * of `threadRef`'s running command.
  */
 export function ScrollToEndButton(props: {
   readonly bottom: number;
   readonly summary: string | null;
+  readonly threadRef?: ScopedThreadRef | null;
   readonly onScrollToEnd: () => void;
 }) {
+  const command = useRunningCommandSummary(props.threadRef ?? null);
+  const summary = [command, props.summary].filter((part) => part !== null).join(" · ");
   return (
     <div
       className="chat-scroll-to-bottom pointer-events-none absolute z-30 flex justify-center py-1.5"
@@ -44,10 +50,10 @@ export function ScrollToEndButton(props: {
       >
         <ChevronDownIcon className="size-3.5" />
         <T>Scroll to end</T>
-        {props.summary === null ? null : (
+        {summary === "" ? null : (
           <span className="text-muted-foreground">
             <span aria-hidden>· </span>
-            {props.summary}
+            {summary}
           </span>
         )}
       </Button>

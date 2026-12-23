@@ -1,7 +1,13 @@
-import type { OrchestrationV2CommandProgress, ScopedThreadRef } from "@t3tools/contracts";
+import {
+  formatCommandProgress,
+  type OrchestrationV2CommandProgress,
+  type ScopedThreadRef,
+} from "@t3tools/contracts";
 
+import { useThreadStructureValue } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
+import { selectRunningCommands } from "./threadSelections";
 
 const NO_PROGRESS: ReadonlyArray<OrchestrationV2CommandProgress> = [];
 
@@ -31,4 +37,16 @@ export function truncateCommandLabel(command: string): string {
   return label.length > COMMAND_LABEL_MAX_CHARS
     ? `${label.slice(0, COMMAND_LABEL_MAX_CHARS - 1)}…`
     : label;
+}
+
+/** The first running command that reports progress, such as `pnpm test 24/31`. */
+export function useRunningCommandSummary(threadRef: ScopedThreadRef | null): string | null {
+  const commands = useThreadStructureValue(threadRef, selectRunningCommands);
+  const progress = useCommandProgress(threadRef, commands.length > 0).find((entry) =>
+    commands.some((command) => command.id === entry.itemId),
+  );
+  const command = commands.find(({ id }) => id === progress?.itemId);
+  return command && progress
+    ? `${truncateCommandLabel(command.input)} ${formatCommandProgress(progress)}`
+    : null;
 }
