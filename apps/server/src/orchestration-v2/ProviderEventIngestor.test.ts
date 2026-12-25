@@ -139,6 +139,113 @@ describe("ProviderEventIngestor plan updates", () => {
       assert.equal(yield* reportedBy(originRunId), originRunId);
     }).pipe(Effect.provide(layer)),
   );
+
+  it.effect("counts only the current work's tasks once a stopped turn is resumed", () =>
+    Effect.gen(function* () {
+      yield* createThread;
+      const ingestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
+      const eventSink = yield* EventSink.EventSinkV2;
+      const idAllocator = yield* IdAllocator.IdAllocatorV2;
+      const store = yield* ProjectionStore.ProjectionStoreV2;
+      const start = Effect.fnUntraced(function* (
+        ordinal: number,
+        time: string,
+        continuesFrom?: string,
+      ) {
+        const startedAt = DateTime.makeUnsafe(time);
+        const id = RunId.make(`run:ingest-plan:${ordinal}`);
+        yield* eventSink.write({
+          events: [
+            {
+              id: yield* idAllocator.allocate.event({ threadId }),
+              type: "run.created",
+              threadId,
+              occurredAt: startedAt,
+              payload: {
+                id,
+                threadId,
+                ordinal,
+                providerInstanceId: instanceId,
+                modelSelection: { instanceId, model: "test" },
+                providerThreadId: null,
+                userMessageId: MessageId.make(`message:ingest-plan:${ordinal}`),
+                rootNodeId: null,
+                activeAttemptId: null,
+                status: "running",
+                requestedAt: startedAt,
+                startedAt,
+                ...(continuesFrom === undefined
+                  ? {}
+                  : { workStartedAt: DateTime.makeUnsafe(continuesFrom) }),
+                completedAt: null,
+                checkpointId: null,
+                contextHandoffId: null,
+              },
+            },
+          ],
+        });
+        return id;
+      });
+      const report = (
+        runId: RunId,
+        list: string,
+        done: number,
+        extra: ReadonlyArray<string> = [],
+      ) =>
+        ingestor.ingestNormalized({
+          providerSessionId: ProviderSessionId.make("provider-session:ingest-plan"),
+          providerInstanceId: instanceId,
+          threadId,
+          runId,
+          event: {
+            type: "plan.updated",
+            driver: ProviderDriverKind.make("acp"),
+            plan: {
+              ...plan,
+              id: PlanId.make(`plan:ingest-plan:${list}`),
+              runId,
+              steps: ["a", "b", "c", "d", ...extra].map((text, index) => ({
+                id: String(index),
+                text,
+                status: index < done ? ("completed" as const) : ("pending" as const),
+              })),
+            },
+          },
+        });
+      const progress = Effect.gen(function* () {
+        const shell = yield* store.getThreadShell(threadId);
+        const memory = ProjectionStore.threadShellFromProjection(
+          yield* store.getThreadProjection(threadId),
+        );
+        assert.deepEqual(shell?.taskProgress, memory.taskProgress);
+        return shell?.taskProgress;
+      });
+
+      const first = "2026-03-01T10:00:00.000Z";
+      const stopped = yield* start(1, first);
+      yield* report(stopped, "first", 2);
+      assert.deepEqual(yield* progress, { completed: 2, total: 4 });
+
+      // A wake continues the same work, so its progress stays.
+      const wake = yield* start(2, "2026-03-01T10:05:00.000Z", first);
+      assert.deepEqual(yield* progress, { completed: 2, total: 4 });
+      yield* report(wake, "wake", 2);
+      assert.deepEqual(yield* progress, { completed: 2, total: 4 });
+
+      const resumed = yield* start(3, "2026-03-01T11:00:00.000Z");
+      assert.deepEqual(yield* progress, { completed: 0, total: 2 });
+      yield* report(resumed, "resumed", 3);
+      assert.deepEqual(yield* progress, { completed: 1, total: 2 });
+      yield* report(resumed, "resumed", 4, ["e"]);
+      assert.deepEqual(yield* progress, { completed: 2, total: 3 });
+
+      const next = yield* start(4, "2026-03-01T12:00:00.000Z");
+      yield* report(next, "next", 5, ["e"]);
+      assert.deepEqual(yield* progress, { completed: 1, total: 1 });
+      yield* start(5, "2026-03-01T13:00:00.000Z");
+      assert.isUndefined(yield* progress);
+    }).pipe(Effect.provide(layer)),
+  );
 });
 
 describe("ProviderEventIngestor progress writes", () => {

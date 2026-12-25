@@ -32,6 +32,7 @@ import {
   threadRuntimeIsActive,
 } from "./models.ts";
 import { createListedThreadGroupsCache } from "./threadGroups.ts";
+import { isSubagentShellActive } from "./threadSubagents.ts";
 import { hiddenThreadKeys, NO_HIDDEN_THREADS } from "./threadTagFilter.ts";
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "./connections.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
@@ -824,7 +825,8 @@ export function createEnvironmentThreadShellAtoms(input: {
         if (from === undefined || from.environmentId === runsIn || thread.archivedAt !== null) {
           continue;
         }
-        const own = thread.taskProgress;
+        // The delegating server cannot see this row, so its finished tasks are dropped here.
+        const own = isSubagentShellActive(thread) ? thread.taskProgress : undefined;
         const localSubs = thread.subagentTaskProgress;
         const completed = (own?.completed ?? 0) + (localSubs?.completed ?? 0);
         const total = (own?.total ?? 0) + (localSubs?.total ?? 0);

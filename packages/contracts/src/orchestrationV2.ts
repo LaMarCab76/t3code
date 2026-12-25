@@ -1811,6 +1811,8 @@ export const OrchestrationV2PlanStep = Schema.Struct({
   status: Schema.Literals(["pending", "running", "completed"]),
   durationAnchorAt: Schema.optional(IsoDateTime),
   durationMs: Schema.optional(NonNegativeInt),
+  /** Completed by earlier work and listed again; the thread's task progress leaves it out. */
+  completedEarlier: Schema.optional(Schema.Literal(true)),
 });
 export type OrchestrationV2PlanStep = typeof OrchestrationV2PlanStep.Type;
 
@@ -2787,6 +2789,7 @@ export const OrchestrationV2LatestVisibleMessageSummary = Schema.Struct({
 export type OrchestrationV2LatestVisibleMessageSummary =
   typeof OrchestrationV2LatestVisibleMessageSummary.Type;
 
+/** The lists of the subagents running now, at any depth. A subagent leaves when it finishes. */
 export const OrchestrationV2SubagentTaskProgress = Schema.Struct({
   completed: NonNegativeInt,
   total: PositiveInt,
@@ -2855,6 +2858,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   /** Excludes wakes and agent messages that advance latestUserMessageAt through the user role. */
   latestUserAuthoredMessageAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   hasRunningCommand: Schema.optionalKey(Schema.Literal(true)),
+  /** The latest task list's open steps plus those the current work completed. */
   taskProgress: Schema.optionalKey(
     Schema.Struct({ completed: NonNegativeInt, total: PositiveInt }),
   ),

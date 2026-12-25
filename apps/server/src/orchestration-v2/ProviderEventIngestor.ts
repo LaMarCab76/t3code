@@ -156,6 +156,31 @@ function withPlanStepDurations(
   };
 }
 
+/** Agents resuming a list write its finished steps again; those are not this work's progress. */
+function withEarlierCompletions(
+  plan: TodoListPlan,
+  prior: ProjectionStore.ProjectionPriorTodoList | undefined,
+): TodoListPlan {
+  if (prior === undefined) return plan;
+  const earlier = new Set(
+    prior.list.steps
+      .filter(
+        (step) =>
+          step.status === "completed" && (prior.fromEarlierWork || step.completedEarlier === true),
+      )
+      .map((step) => step.text),
+  );
+  if (earlier.size === 0) return plan;
+  return {
+    ...plan,
+    steps: plan.steps.map((step) =>
+      step.status === "completed" && earlier.has(step.text)
+        ? { ...step, completedEarlier: true }
+        : step,
+    ),
+  };
+}
+
 const CONVERSATION_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
   "completed",
   "interrupted",
@@ -829,17 +854,24 @@ export const layer: Layer.Layer<
             case "plan.updated": {
               const occurredAt = yield* DateTime.now;
               const plan = input.event.plan;
-              const previous =
+              const prior =
                 plan.kind === "todo_list"
-                  ? yield* projections.getPlan(plan.threadId, plan.id)
+                  ? yield* projections.getPriorTodoList({
+                      threadId: plan.threadId,
+                      planId: plan.id,
+                      runId: input.runId,
+                    })
                   : undefined;
               const payload =
                 plan.kind === "todo_list"
                   ? {
-                      ...withPlanStepDurations(
-                        plan,
-                        previous?.kind === "todo_list" ? previous : undefined,
-                        occurredAt,
+                      ...withEarlierCompletions(
+                        withPlanStepDurations(
+                          plan,
+                          prior?.list.id === plan.id ? prior.list : undefined,
+                          occurredAt,
+                        ),
+                        prior,
                       ),
                       ...(input.runId === undefined ? {} : { reportedByRunId: input.runId }),
                     }

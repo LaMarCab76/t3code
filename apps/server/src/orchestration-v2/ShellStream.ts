@@ -655,17 +655,17 @@ export function isSubagentTranscriptEvent(event: OrchestrationV2StoredEvent["eve
   }
 }
 
+/** Ancestors count the lists of running subagents, and of each only what its current work did. */
 export function mayChangeSubagentTasksEvent(event: OrchestrationV2StoredEvent["event"]): boolean {
-  const payload = event.payload as
-    | { readonly kind?: string; readonly type?: string; readonly status?: string }
-    | undefined;
+  const payload = event.payload as { readonly kind?: string; readonly type?: string } | undefined;
   switch (event.type) {
     case "plan.updated":
       return payload?.kind === "todo_list";
     case "turn-item.updated":
       return payload?.type === "todo_list";
+    case "run.created":
     case "run.updated":
-      return payload?.status === "rolled_back";
+    case "subagent.updated":
     case "thread.archived":
     case "thread.unarchived":
     case "thread.deleted":

@@ -127,10 +127,11 @@ const agent = Effect.fn("test.insights.agent")(function* (
   child: ThreadId,
   origin: OrchestrationV2Subagent["origin"] = "app_owned",
   remote = false,
+  status: OrchestrationV2Subagent["status"] = "completed",
 ) {
   const id = NodeId.make(`${parent}:${child}:agent`);
   yield* apply({
-    id: EventId.make(`${id}:event`),
+    id: EventId.make(`${id}:event:${status}`),
     type: "subagent.updated",
     threadId: parent,
     occurredAt: now,
@@ -158,7 +159,7 @@ const agent = Effect.fn("test.insights.agent")(function* (
       prompt: "",
       title: child,
       model: selection.model,
-      status: "completed",
+      status,
       result: null,
       startedAt: now,
       completedAt: now,
@@ -326,7 +327,7 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
     Effect.gen(function* () {
       const root = yield* thread("native-plans-root");
       const child = yield* thread("native-plans-child", root, "subagent");
-      yield* agent(root, child, "provider_native");
+      yield* agent(root, child, "provider_native", false, "running");
       const owner = { threadId: child, id: null };
       yield* plan(owner, "z-first", false, "active", 1);
       yield* plan(owner, "a-latest", true, "active", 2);
@@ -351,7 +352,7 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
     }),
   );
   it.effect(
-    "rolls up app-owned, native, and nested subagent taskProgress onto shells without leaking across forks",
+    "rolls up running app-owned, native, and nested subagent taskProgress onto shells without leaking across forks",
     () =>
       Effect.gen(function* () {
         const root = yield* thread("rollup-root");
@@ -369,6 +370,15 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
         yield* plan({ threadId: nativeSub, id: null }, "native-todo", true, "active", 1);
         const forkSubRun = yield* run(forkSub, 1);
         yield* plan(forkSubRun, "fork-sub-todo", true);
+        for (const [parent, child] of [
+          [root, directSub],
+          [root, intermediate],
+          [intermediate, nestedSub],
+          [root, nativeSub],
+          [fork, forkSub],
+        ] as const) {
+          yield* agent(parent, child, "app_owned", false, "running");
+        }
 
         const store = yield* ProjectionStore.ProjectionStoreV2;
         const snapshot = yield* store.getShellSnapshot({ location: "active" });
@@ -394,6 +404,18 @@ it.layer(layer)("ThreadInsightsQuery", (it) => {
           total: 3,
           count: 3,
         });
+
+        // A finished subagent leaves, open steps included; its running child still counts.
+        yield* agent(root, directSub);
+        yield* agent(root, intermediate);
+        yield* agent(root, nativeSub);
+        expect((yield* store.getThreadShell(root))?.subagentTaskProgress).toEqual({
+          completed: 0,
+          total: 1,
+          count: 1,
+        });
+        yield* agent(intermediate, nestedSub);
+        expect((yield* store.getThreadShell(root))?.subagentTaskProgress).toBeUndefined();
       }),
   );
   it.effect("bounds provider-turn reads and exposes omitted rows before decoding", () =>

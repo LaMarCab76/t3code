@@ -348,7 +348,7 @@ export type PendingSubagentRequest = "approval" | "user_input";
 export interface ThreadTaskProgress {
   readonly completed: number;
   readonly total: number;
-  /** Number of subagents contributing tasks; absent when only the thread itself has tasks. */
+  /** Number of running subagents contributing tasks; absent when only the thread itself has tasks. */
   readonly subagentCount?: number;
   /** Completed tasks contributed by subagents; present when subagentCount is set. */
   readonly subagentCompleted?: number;

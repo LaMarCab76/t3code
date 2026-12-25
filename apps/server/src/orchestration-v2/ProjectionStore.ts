@@ -785,6 +785,12 @@ export type ProjectionRecords<K extends ProjectionRecordField> = Pick<
   "thread" | K
 >;
 
+export interface ProjectionPriorTodoList {
+  readonly list: Extract<OrchestrationV2PlanArtifact, { readonly kind: "todo_list" }>;
+  /** Its last update came from a turn before the work the asking run belongs to. */
+  readonly fromEarlierWork: boolean;
+}
+
 /**
  * A page holds the oldest matches after `afterPosition`, or with `beforePosition`,
  * the newest matches before it. `itemId` ignores both bounds.
@@ -1213,6 +1219,12 @@ export interface ProjectionStoreV2Shape {
     threadId: ThreadId,
     planId: PlanId,
   ) => Effect.Effect<OrchestrationV2PlanArtifact | undefined, ProjectionStoreV2Error>;
+  /** The stored version of a list or, before its first update, the last list its thread wrote. */
+  readonly getPriorTodoList: (input: {
+    readonly threadId: ThreadId;
+    readonly planId: PlanId;
+    readonly runId: RunId | undefined;
+  }) => Effect.Effect<ProjectionPriorTodoList | undefined, ProjectionStoreV2Error>;
   readonly hasUnpairedRunInterruptRequest: (
     threadId: ThreadId,
     requestId: TurnItemId,
@@ -1887,7 +1899,7 @@ type ShellThreadRow = {
   readonly latest_user_message_at: string | null;
   readonly latest_user_authored_message_at: string | null;
   readonly has_running_command: number;
-  readonly task_total: number | null;
+  readonly task_open: number;
   readonly task_completed: number;
   readonly has_actionable_proposed_plan: number;
 };
@@ -1912,7 +1924,7 @@ type ShellForkRunRow = {
 type ShellSubagentTaskRow = {
   readonly thread_id: string;
   readonly parent_thread_id: string | null;
-  readonly task_total: number | null;
+  readonly task_open: number;
   readonly task_completed: number;
 };
 
@@ -2541,7 +2553,10 @@ const waitsOnUser = (
 const linkCardStillAsks = (item: OrchestrationV2TurnItem, movedOnAt: DateTime.Utc | null) =>
   movedOnAt === null || !DateTime.isGreaterThan(movedOnAt, item.startedAt ?? item.updatedAt);
 
-function latestTaskProgress(projection: OrchestrationV2ThreadProjection) {
+function latestTaskProgress(
+  projection: OrchestrationV2ThreadProjection,
+  shellRuns: ReadonlyArray<OrchestrationV2Run>,
+) {
   const lists = projection.plans.filter(
     (plan) => plan.kind === "todo_list" && plan.status !== "superseded",
   );
@@ -2573,11 +2588,31 @@ function latestTaskProgress(projection: OrchestrationV2ThreadProjection) {
       }
       return (b?.ordinal ?? -1) - (a?.ordinal ?? -1) || right.id.localeCompare(left.id);
     })[0];
-  if (latest?.kind !== "todo_list" || latest.steps.length === 0) return undefined;
-  return {
-    completed: latest.steps.filter((step) => step.status === "completed").length,
-    total: latest.steps.length,
-  };
+  if (latest?.kind !== "todo_list") return undefined;
+  const reporterId = latest.reportedByRunId ?? latest.runId;
+  const reportedAt = projection.runs.find((run) => run.id === reporterId)?.startedAt ?? null;
+  const currentRun = shellRuns
+    .filter((run) => run.startedAt !== null && run.status !== "rolled_back")
+    .toSorted((left, right) => right.ordinal - left.ordinal)[0];
+  const fromEarlierWork =
+    reportedAt !== null &&
+    currentRun !== undefined &&
+    DateTime.isLessThan(reportedAt, orchestrationV2RunWorkStartedAt(currentRun));
+  return taskProgressOf({
+    task_open: latest.steps.filter((step) => step.status !== "completed").length,
+    task_completed: fromEarlierWork
+      ? 0
+      : latest.steps.filter((step) => step.status === "completed" && !step.completedEarlier).length,
+  });
+}
+
+/** Undefined once nothing is open and the current work completed nothing. */
+function taskProgressOf(row: {
+  readonly task_open: number;
+  readonly task_completed: number;
+}): OrchestrationV2ThreadShell["taskProgress"] {
+  const total = row.task_open + row.task_completed;
+  return total === 0 ? undefined : { completed: row.task_completed, total };
 }
 
 function rollupSubagentTaskProgress(
@@ -2590,7 +2625,8 @@ function rollupSubagentTaskProgress(
   }
   const totals = new Map<string, { completed: number; total: number; count: number }>();
   for (const row of rows) {
-    if (row.task_total === null || row.task_total <= 0) continue;
+    const progress = taskProgressOf(row);
+    if (progress === undefined) continue;
     const seen = new Set<string>([row.thread_id]);
     let ancestorId = row.parent_thread_id;
     while (ancestorId !== null && !seen.has(ancestorId)) {
@@ -2598,13 +2634,12 @@ function rollupSubagentTaskProgress(
       const current = totals.get(ancestorId);
       if (current === undefined) {
         totals.set(ancestorId, {
-          completed: row.task_completed,
-          total: row.task_total,
+          ...progress,
           count: 1,
         });
       } else {
-        current.completed += row.task_completed;
-        current.total += row.task_total;
+        current.completed += progress.completed;
+        current.total += progress.total;
         current.count += 1;
       }
       if (!parentBySubagentId.has(ancestorId)) break;
@@ -2710,7 +2745,7 @@ export function threadShellFromProjection(
       pendingRuntimeRequest = waitingCard;
     }
   }
-  const taskProgress = latestTaskProgress(projection);
+  const taskProgress = latestTaskProgress(projection, runs);
   const latestUserMessage = userMessages[0] ?? null;
   const pendingBackgroundTasks = derivePendingBackgroundWork({
     latestRun,
@@ -9181,6 +9216,68 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
     );
 
+    // Mirrors orchestrationV2RunWorkStartedAt.
+    const runWorkStartedAt = (alias: string) => {
+      const run = sql.literal(alias);
+      return sql`COALESCE(
+        json_extract(${run}.payload_json, '$.workStartedAt'),
+        json_extract(${run}.payload_json, '$.startedAt'),
+        ${run}.requested_at
+      )`;
+    };
+
+    /** The run that last updated a list started before this time. */
+    const reportedBefore = (plan: Statement.Fragment, time: Statement.Fragment) => sql`EXISTS (
+        SELECT 1 FROM orchestration_v2_projection_runs reporter
+        WHERE reporter.run_id =
+            COALESCE(json_extract(${plan}.payload_json, '$.reportedByRunId'), ${plan}.run_id)
+          AND json_extract(reporter.payload_json, '$.startedAt') < ${time}
+      )`;
+
+    const getPriorTodoList: ProjectionStoreV2Shape["getPriorTodoList"] = ({
+      threadId,
+      planId,
+      runId,
+    }) =>
+      sql
+        .withTransaction(
+          Effect.gen(function* () {
+            yield* requireThread(threadId);
+            const [row] = yield* sql<PayloadRow & { readonly from_earlier_work: number }>`
+              SELECT plan.payload_json,
+                ${reportedBefore(
+                  sql`plan`,
+                  sql`(
+                  SELECT ${runWorkStartedAt("asking")}
+                  FROM orchestration_v2_projection_runs asking WHERE asking.run_id = ${runId ?? null}
+                )`,
+                )} AS from_earlier_work
+              FROM orchestration_v2_projection_plans plan
+              WHERE plan.plan_id = COALESCE(
+                (
+                  SELECT plan_id FROM orchestration_v2_projection_plans
+                  WHERE plan_id = ${planId} AND thread_id = ${threadId}
+                ),
+                (
+                  SELECT last.plan_id
+                  FROM orchestration_v2_projection_plans last
+                  LEFT JOIN orchestration_v2_projection_runs owner ON owner.run_id = last.run_id
+                  WHERE last.thread_id = ${threadId} AND last.kind = 'todo_list'
+                    AND owner.status IS NOT 'rolled_back'
+                  ORDER BY owner.ordinal DESC, last.rowid DESC
+                  LIMIT 1
+                )
+              )
+            `;
+            if (row === undefined) return undefined;
+            const list = yield* decodePlanJson(row.payload_json);
+            return list.kind === "todo_list"
+              ? { list, fromEarlierWork: row.from_earlier_work === 1 }
+              : undefined;
+          }),
+        )
+        .pipe(Effect.mapError(controlReadError(threadId)));
+
     const latestTodoId = (threadId: ThreadId | Statement.Fragment) => sql`COALESCE(
         (SELECT plan_id FROM (${latestTodoOwner(threadId)})),
         (
@@ -13050,6 +13147,27 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         `CASE WHEN json_valid(${table}.payload_json) THEN ${read}(${table}.payload_json, '${path}') END`,
       );
 
+    // Mirrors latestTaskProgress for the joined todo list.
+    const todoStepCounts = (threadId: Statement.Fragment) => sql`
+              (SELECT COUNT(*) FROM json_each(todo.payload_json, '$.steps') AS step
+                WHERE json_extract(step.value, '$.status') <> 'completed') AS task_open,
+              CASE WHEN todo.plan_id IS NULL OR ${reportedBefore(
+                sql`todo`,
+                sql`(
+                SELECT ${runWorkStartedAt("newest")}
+                FROM orchestration_v2_projection_runs newest
+                WHERE newest.thread_id = ${threadId} AND newest.status <> 'rolled_back'
+                  AND json_extract(newest.payload_json, '$.startedAt') IS NOT NULL
+                  AND NOT ${isSilentShellRun("newest")}
+                ORDER BY newest.ordinal DESC
+                LIMIT 1
+              )`,
+              )} THEN 0 ELSE (
+                SELECT COUNT(*) FROM json_each(todo.payload_json, '$.steps') AS step
+                WHERE json_extract(step.value, '$.status') = 'completed'
+                  AND json_extract(step.value, '$.completedEarlier') IS NULL
+              ) END AS task_completed`;
+
     // Mirrors threadShellFromProjection: a provider-native subagent's live runless root turn.
     const runlessWorkShellColumn = (column: "status" | "started_at") => {
       const value = sql.literal(`n.${column}`);
@@ -13274,10 +13392,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                       AND owner.status = 'rolled_back'
                   )
               ) AS has_running_command,
-              json_array_length(todo.payload_json, '$.steps') AS task_total,
-              (SELECT COUNT(*) FROM json_each(todo.payload_json, '$.steps') AS step
-                WHERE json_extract(step.value, '$.status') = 'completed') AS task_completed`
-                  : sql`0 AS has_running_command, NULL AS task_total, 0 AS task_completed`
+              ${todoStepCounts(sql`t.thread_id`)}`
+                  : sql`0 AS has_running_command, 0 AS task_open, 0 AS task_completed`
               }
             FROM orchestration_v2_projection_threads t
             ${
@@ -14100,9 +14216,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               : DateTime.makeUnsafe(row.latest_user_message_at),
           latestUserAuthoredMessageAt,
           hasRunningCommand: row.has_running_command === 1,
-          taskProgress: row.task_total
-            ? { completed: row.task_completed, total: row.task_total }
-            : undefined,
+          taskProgress: taskProgressOf(row),
           subagentTaskProgress,
           hasActionableProposedPlan: row.has_actionable_proposed_plan === 1,
           pendingBackgroundTasks,
@@ -14163,13 +14277,16 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         SELECT
           sub.thread_id,
           ${indexedField("$.lineage.parentThreadId", "json_extract", "sub")} AS parent_thread_id,
-          json_array_length(todo.payload_json, '$.steps') AS task_total,
-          (SELECT COUNT(*) FROM json_each(todo.payload_json, '$.steps') AS step
-            WHERE json_extract(step.value, '$.status') = 'completed') AS task_completed
+          ${todoStepCounts(sql`sub.thread_id`)}
         FROM orchestration_v2_projection_threads sub
         LEFT JOIN orchestration_v2_projection_plans todo
+          -- A finished subagent keeps its row, which still links its running children upwards.
           ON todo.plan_id = CASE
             WHEN EXISTS (
+              SELECT 1 FROM orchestration_v2_projection_subagents task
+              WHERE task.child_thread_id = sub.thread_id
+                AND task.status IN ('pending', 'running', 'waiting')
+            ) AND EXISTS (
               SELECT 1 FROM orchestration_v2_projection_plans p
               WHERE p.thread_id = sub.thread_id
                 AND p.kind = 'todo_list'
@@ -15099,6 +15216,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getRuntimeRequest: readOnReader(getRuntimeRequest),
       getPlan: readOnReader(getPlan),
       getLatestTodoList: readOnReader(getLatestTodoList),
+      getPriorTodoList: readOnReader(getPriorTodoList),
       getProviderControlContext: readOnReader(getProviderControlContext),
       getLimitRecoveryCandidates: readOnReader(getLimitRecoveryCandidates),
       getLimitRecoveryWakeAt: readOnReader(getLimitRecoveryWakeAt),

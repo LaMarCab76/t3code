@@ -1404,6 +1404,8 @@ describe("taskProgress with subagents", () => {
       id: remoteChildId,
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: remoteChildId },
       delegatedFrom: { environmentId, threadId: parentId, title: "Parent" },
+      status: "running",
+      activityRunStatus: "running",
       taskProgress: { completed: 2, total: 2 },
       subagentTaskProgress: { completed: 1, total: 2, count: 1 },
     };
@@ -1444,6 +1446,19 @@ describe("taskProgress with subagents", () => {
       subagentCount: 3,
       subagentCompleted: 5,
       subagentTotal: 7,
+    });
+
+    const { subagentTaskProgress: _finished, ...idleRemoteChild } = remoteChild;
+    registry.set(snapshotAtom(remoteEnv), {
+      ...v2ShellSnapshot,
+      threads: [{ ...idleRemoteChild, status: "idle", activityRunStatus: null }],
+    });
+    expect(registry.get(threads.quietThreadShellAtom(parentRef))?.taskProgress).toEqual({
+      completed: 3,
+      total: 7,
+      subagentCount: 1,
+      subagentCompleted: 1,
+      subagentTotal: 3,
     });
 
     disposeQuiet();
