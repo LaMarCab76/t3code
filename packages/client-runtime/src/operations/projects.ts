@@ -5,6 +5,7 @@ import type {
   ProjectMutation,
   ProjectTrackedFolder,
   ProjectId,
+  RepositoryIdentity,
   ServerConfig,
   ServerSettings,
   SourceControlDiscoveryResult,
@@ -15,6 +16,7 @@ import {
   cloneUrlProtocol,
   cloneUrlRepositoryPath,
   isScpLikeCloneUrl,
+  withoutRemoteUrlCredentials,
   withoutScpQuery,
 } from "@t3tools/shared/cloneUrl";
 import {
@@ -196,6 +198,44 @@ export function getDefaultCloneUrl(
   return sourceControlClients.get(repository.provider).defaultCloneTransport === "https"
     ? repository.url
     : repository.sshUrl;
+}
+
+const SSH_CLONE_HOST =
+  /^((?:ssh:\/\/)?)((?:[^-@/:\s][^@/:\s]*@)?)(\[[^\]@/\s]+\]|[^:/\s[\]]+)([:/].*)$/iu;
+
+function resolvePublicForgeSshAlias(rawUrl: string, canonicalKey: string | undefined): string {
+  if (cloneUrlProtocol(rawUrl) !== "ssh") return rawUrl;
+  const canonicalHost = canonicalKey?.split("/", 1)[0]?.toLowerCase();
+  if (!canonicalHost || !sourceControlClients.findByPublicHost(canonicalHost)) return rawUrl;
+  const match = SSH_CLONE_HOST.exec(rawUrl.trim());
+  if (!match) return rawUrl;
+  const [, scheme = "", user = "", remoteHost = "", rest = ""] = match;
+  const lowerHost = remoteHost.toLowerCase();
+  if (lowerHost === canonicalHost || lowerHost.endsWith(`.${canonicalHost}`)) return rawUrl;
+  const targetHost = canonicalHost === "bitbucket.org" ? "ssh.bitbucket.org" : canonicalHost;
+  return `${scheme}${user || "git@"}${targetHost}${rest}`;
+}
+
+/**
+ * The clone URL another machine can reach for a project. Prefers the fork's `origin` over
+ * `upstream` and drops local SSH host aliases so the target machine does not need the source's
+ * `~/.ssh/config`.
+ */
+export function getProjectCloneUrl(identity: RepositoryIdentity | null | undefined): string {
+  if (!identity) return "";
+  const origin = identity.origin;
+  const useOrigin = origin?.cloneUrl !== undefined || origin?.remoteUrl !== undefined;
+  const resolved = useOrigin ? origin?.cloneUrl : identity.locator.cloneUrl;
+  if (resolved !== undefined) {
+    return withoutRemoteUrlCredentials(resolved);
+  }
+  const rawUrl = withoutRemoteUrlCredentials(
+    (useOrigin ? origin?.remoteUrl : undefined) ?? identity.locator.remoteUrl,
+  );
+  return resolvePublicForgeSshAlias(
+    rawUrl,
+    useOrigin ? origin?.canonicalKey : identity.canonicalKey,
+  );
 }
 
 export type OfferedSourceControlProviders = ServerSettings["offeredSourceControlProviders"];

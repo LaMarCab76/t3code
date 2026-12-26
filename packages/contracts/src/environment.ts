@@ -310,12 +310,16 @@ export const RepositoryIdentityLocator = Schema.Struct({
   source: Schema.Literal("git-remote"),
   remoteName: GitRefName,
   remoteUrl: TrimmedNonEmptyString,
+  /** Portable URL another machine can clone when `remoteUrl` relies on a local SSH host alias. */
+  cloneUrl: Schema.optionalKey(TrimmedNonEmptyString),
 });
 export type RepositoryIdentityLocator = typeof RepositoryIdentityLocator.Type;
 
 export const RepositoryOrigin = Schema.Struct({
   canonicalKey: TrimmedNonEmptyString,
   remoteUrl: Schema.optionalKey(TrimmedNonEmptyString),
+  /** Portable URL another machine can clone when `remoteUrl` relies on a local SSH host alias. */
+  cloneUrl: Schema.optionalKey(TrimmedNonEmptyString),
   displayName: Schema.optionalKey(TrimmedNonEmptyString),
 });
 export type RepositoryOrigin = typeof RepositoryOrigin.Type;

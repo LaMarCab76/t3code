@@ -204,7 +204,7 @@ function repositoryPathOf(canonicalKey: string, remoteUrl: string): string {
 }
 
 // A leading `-` on the user or host would be read by ssh as an option.
-const SSH_REMOTE = /^((?:ssh:\/\/)?)((?:[^-@/:][^@/:]*@)?)([A-Za-z0-9][A-Za-z0-9._-]*)([:/].*)$/su;
+const SSH_REMOTE = /^((?:ssh:\/\/)?)((?:[^-@/:][^@/:]*@)?)([A-Za-z0-9][A-Za-z0-9._-]*)([:/].*)$/isu;
 const SSH_HOST_NAME = /^[a-z0-9][a-z0-9.-]*$/u;
 const IPV4 = /^[\d.]+$/u;
 
@@ -213,7 +213,8 @@ const IPV4 = /^[\d.]+$/u;
 // replaces it. `ssh -G` prints the configuration it would use and opens no connection.
 const sshResolvedRemoteUrl = Effect.fn("RepositoryIdentityResolver.sshResolvedRemoteUrl")(
   function* (remoteUrl: string) {
-    const match = isSshRemoteUrl(remoteUrl) ? SSH_REMOTE.exec(remoteUrl.trim()) : null;
+    const trimmed = remoteUrl.trim();
+    const match = isSshRemoteUrl(trimmed) ? SSH_REMOTE.exec(trimmed) : null;
     if (!match) return remoteUrl;
     const [, scheme = "", user = "", host = "", rest = ""] = match;
     if (sourceControlDefinitions.findByPublicHost(host)) return remoteUrl;
@@ -229,22 +230,40 @@ const sshResolvedRemoteUrl = Effect.fn("RepositoryIdentityResolver.sshResolvedRe
       })
       .pipe(Effect.option);
     if (result._tag === "None" || result.value.code !== 0) return remoteUrl;
-    const hostName = result.value.stdout
-      .split("\n")
-      .find((line) => line.startsWith("hostname "))
-      ?.slice("hostname ".length)
-      .trim()
-      .toLowerCase();
+    const lines = result.value.stdout.split(/\r?\n/);
+    const sshOption = (key: string) =>
+      lines
+        .find((line) => line.startsWith(`${key} `))
+        ?.slice(key.length + 1)
+        .trim();
+    const hostName = sshOption("hostname")?.toLowerCase();
     if (
       hostName === undefined ||
       !SSH_HOST_NAME.test(hostName) ||
       IPV4.test(hostName) ||
       hostName === host.toLowerCase() ||
-      (host.includes(".") && !sourceControlDefinitions.findByPublicHost(hostName))
+      (host.includes(".") && !sourceControlDefinitions.findByPublicDomain(hostName))
     ) {
       return remoteUrl;
     }
-    return `${scheme}${user}${hostName}${rest}`;
+    const configuredUser = user.length === 0 ? sshOption("user") : undefined;
+    const localUsername = configuredUser === undefined ? null : yield* HostProcess.Username;
+    const resolvedUser =
+      user.length > 0
+        ? user
+        : configuredUser !== undefined &&
+            configuredUser.length > 0 &&
+            (configuredUser === "git" || configuredUser !== localUsername)
+          ? `${configuredUser}@`
+          : "";
+    const port = sshOption("port");
+    const hasExplicitPort = scheme.length > 0 && /^:\d+\//u.test(rest);
+    if (port !== undefined && /^\d+$/u.test(port) && port !== "22" && !hasExplicitPort) {
+      const urlPath =
+        scheme.length > 0 ? rest : rest.startsWith(":/") ? rest.slice(1) : `/${rest.slice(1)}`;
+      return `ssh://${resolvedUser}${hostName}:${port}${urlPath}`;
+    }
+    return `${scheme}${resolvedUser}${hostName}${rest}`;
   },
 );
 
@@ -257,7 +276,14 @@ function buildRepositoryOrigin(
   const originKey = sourceControlDefinitions.repositoryKeyFromRemote(originKeyUrl ?? originUrl);
   if (originKey === canonicalKey) return undefined;
   const displayName = repositoryPathOf(originKey, originUrl);
-  return { canonicalKey: originKey, remoteUrl: originUrl, ...(displayName ? { displayName } : {}) };
+  const cloneUrl =
+    originKeyUrl !== undefined && originKeyUrl !== originUrl ? originKeyUrl : undefined;
+  return {
+    canonicalKey: originKey,
+    remoteUrl: originUrl,
+    ...(cloneUrl ? { cloneUrl } : {}),
+    ...(displayName ? { displayName } : {}),
+  };
 }
 
 function buildRepositoryIdentity(input: {
@@ -275,6 +301,7 @@ function buildRepositoryIdentity(input: {
   const [owner] = repositoryPathSegments;
   const repositoryName = repositoryPathSegments.at(-1);
   const origin = buildRepositoryOrigin(input.originUrl, input.originKeyUrl, canonicalKey);
+  const cloneUrl = input.keyUrl !== input.remoteUrl ? input.keyUrl : undefined;
 
   return {
     canonicalKey,
@@ -282,6 +309,7 @@ function buildRepositoryIdentity(input: {
       source: "git-remote",
       remoteName: input.remoteName,
       remoteUrl: input.remoteUrl,
+      ...(cloneUrl ? { cloneUrl } : {}),
     },
     rootPath: input.rootPath,
     ...(repositoryPath ? { displayName: repositoryPath } : {}),

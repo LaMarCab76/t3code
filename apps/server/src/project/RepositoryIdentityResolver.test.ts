@@ -62,22 +62,37 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const plainDir = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "t3-repository-identity-ssh-plain-test-",
       });
+      const forkDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-repository-identity-ssh-fork-test-",
+      });
+      const customPortDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-repository-identity-ssh-port-test-",
+      });
 
       yield* git(aliasDir, ["init"]);
       yield* git(aliasDir, ["remote", "add", "origin", "git@github.com-personal:owner/repo.git"]);
       yield* git(plainDir, ["init"]);
       yield* git(plainDir, ["remote", "add", "origin", "git@github.com:owner/repo.git"]);
+      yield* git(forkDir, ["init"]);
+      yield* git(forkDir, ["remote", "add", "origin", "git@github-lamar:LaMarCab76/t3code.git"]);
+      yield* git(forkDir, ["remote", "add", "upstream", "https://github.com/pingdotgg/t3code.git"]);
+      yield* git(customPortDir, ["init"]);
+      yield* git(customPortDir, ["remote", "add", "origin", "work-git:team/repo.git"]);
 
       const runner = yield* ProcessRunner.ProcessRunner;
-      // Stands in for `Host github.com-personal` / `HostName github.com` in ~/.ssh/config.
+      // Stands in for `~/.ssh/config` host aliases.
       const resolver = yield* RepositoryIdentityResolver.make().pipe(
         Effect.provideService(ProcessRunner.ProcessRunner, {
           run: (input) =>
             input.command === "ssh" && input.args.includes("-G")
               ? Effect.succeed({
-                  stdout: input.args.some((arg) => arg.includes("github.com-personal"))
+                  stdout: input.args.some(
+                    (arg) => arg.includes("github.com-personal") || arg.includes("github-lamar"),
+                  )
                     ? "user git\nhostname github.com\nport 22\n"
-                    : `hostname ${input.args.at(-1) ?? ""}\nport 22\n`,
+                    : input.args.some((arg) => arg.includes("work-git"))
+                      ? "user git\nhostname git.company.internal\nport 2222\n"
+                      : `hostname ${input.args.at(-1) ?? ""}\nport 22\n`,
                   stderr: "",
                   code: ChildProcessSpawner.ExitCode(0),
                   timedOut: false,
@@ -92,10 +107,21 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       const aliasIdentity = yield* resolver.resolve(aliasDir);
       const plainIdentity = yield* resolver.resolve(plainDir);
+      const forkIdentity = yield* resolver.resolve(forkDir);
+      const customPortIdentity = yield* resolver.resolve(customPortDir);
 
       expect(plainIdentity?.canonicalKey).toBe("github.com/owner/repo");
+      expect(plainIdentity?.locator.cloneUrl).toBeUndefined();
       expect(aliasIdentity?.canonicalKey).toBe(plainIdentity?.canonicalKey);
       expect(aliasIdentity?.locator.remoteUrl).toBe("git@github.com-personal:owner/repo.git");
+      expect(aliasIdentity?.locator.cloneUrl).toBe("git@github.com:owner/repo.git");
+      expect(forkIdentity?.locator.cloneUrl).toBeUndefined();
+      expect(forkIdentity?.origin?.remoteUrl).toBe("git@github-lamar:LaMarCab76/t3code.git");
+      expect(forkIdentity?.origin?.cloneUrl).toBe("git@github.com:LaMarCab76/t3code.git");
+      expect(customPortIdentity?.canonicalKey).toBe("git.company.internal/team/repo");
+      expect(customPortIdentity?.locator.cloneUrl).toBe(
+        "ssh://git@git.company.internal:2222/team/repo.git",
+      );
     }).pipe(Effect.provide(ProcessRunner.layer)),
   );
 

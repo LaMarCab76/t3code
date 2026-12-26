@@ -8,6 +8,7 @@ import {
   getCloneDirectoryLeafName,
   getCloneDirectoryName,
   getCloneDirectoryPath,
+  getProjectCloneUrl,
   normalizePastedCloneUrl,
   resolveAddProjectEnvironment,
 } from "./projects.ts";
@@ -192,6 +193,136 @@ describe("add project shared logic", () => {
     expect(pick("C:\\Projects\\Repo", false)).toBe("C:\\Projects\\Repo\\");
     expect(pick("C:\\Projects", false)).toBe("C:\\Projects\\repo");
     expect(pick("/")).toBe("/repo");
+  });
+
+  it("resolves portable clone URLs without local SSH host aliases", () => {
+    expect(getProjectCloneUrl(null)).toBe("");
+
+    // Server-provided resolved cloneUrl wins for both forks and non-forks, including custom ports.
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/pingdotgg/t3code",
+        locator: {
+          source: "git-remote",
+          remoteName: "upstream",
+          remoteUrl: "https://github.com/pingdotgg/t3code.git",
+        },
+        origin: {
+          canonicalKey: "github.com/lamarcab76/t3code",
+          remoteUrl: "git@github-lamar:LaMarCab76/t3code.git",
+          cloneUrl: "git@github.com:LaMarCab76/t3code.git",
+        },
+      }),
+    ).toBe("git@github.com:LaMarCab76/t3code.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "git.company.internal/team/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "work-git:team/repo.git",
+          cloneUrl: "ssh://git@git.company.internal:2222/team/repo.git",
+        },
+      }),
+    ).toBe("ssh://git@git.company.internal:2222/team/repo.git");
+
+    // Older servers without cloneUrl still rewrite local aliases for public forges via canonicalKey.
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/pingdotgg/t3code",
+        locator: {
+          source: "git-remote",
+          remoteName: "upstream",
+          remoteUrl: "https://github.com/pingdotgg/t3code.git",
+        },
+        origin: {
+          canonicalKey: "github.com/lamarcab76/t3code",
+          remoteUrl: "git@github-lamar:LaMarCab76/t3code.git",
+        },
+      }),
+    ).toBe("git@github.com:LaMarCab76/t3code.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/owner/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "git@github.com-personal:owner/repo.git",
+        },
+      }),
+    ).toBe("git@github.com:owner/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/owner/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "github-personal:owner/repo.git",
+        },
+      }),
+    ).toBe("git@github.com:owner/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "bitbucket.org/workspace/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "git@bitbucket-work:workspace/repo.git",
+        },
+      }),
+    ).toBe("git@ssh.bitbucket.org:workspace/repo.git");
+
+    // Real alternate SSH hosts, self-hosted SSH hosts, and HTTPS remotes stay intact (minus creds).
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/owner/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "ssh://git@ssh.github.com:443/owner/repo.git",
+        },
+      }),
+    ).toBe("ssh://git@ssh.github.com:443/owner/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "gitlab.com/group/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "ssh://git@altssh.gitlab.com:443/group/repo.git",
+        },
+      }),
+    ).toBe("ssh://git@altssh.gitlab.com:443/group/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "bitbucket.org/workspace/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "git@ssh.bitbucket.org:workspace/repo.git",
+        },
+      }),
+    ).toBe("git@ssh.bitbucket.org:workspace/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "gitlab.company.internal/team/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "git@ssh.company.internal:team/repo.git",
+        },
+      }),
+    ).toBe("git@ssh.company.internal:team/repo.git");
+    expect(
+      getProjectCloneUrl({
+        canonicalKey: "github.com/owner/repo",
+        locator: {
+          source: "git-remote",
+          remoteName: "origin",
+          remoteUrl: "https://user:secret@github.com/owner/repo.git",
+        },
+      }),
+    ).toBe("https://github.com/owner/repo.git");
   });
 
   it("finds existing projects by normalized path in the target environment", () => {
