@@ -1,5 +1,6 @@
 import { T, Var, useGT, useMessages } from "gt-react";
-import type { ScopedThreadRef, UsageLimitSourceSnapshots } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useAtomValue, RegistryContext } from "@effect/atom-react";
 import { useContext } from "react";

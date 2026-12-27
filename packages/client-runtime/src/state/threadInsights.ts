@@ -1,10 +1,8 @@
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type {
-  EnvironmentId,
-  OrchestrationV2GetThreadInsightsResult,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2GetThreadInsightsResult } from "@t3tools/contracts/orchestrationV2";
 import { scopedThreadKey } from "../environment/scoped.ts";
 
 export interface ThreadInsightsAnswer {

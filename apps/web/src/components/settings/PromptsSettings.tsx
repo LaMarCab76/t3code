@@ -1,12 +1,11 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   applicableMessageClosings,
   defaultMessageClosing,
   EMPTY_PROMPT_LIBRARY,
-  type EnvironmentId,
   type MessageClosing,
-  type ProjectId,
   type SavedPrompt,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/promptLibrary";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";

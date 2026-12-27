@@ -1,12 +1,9 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  type UsageLimitSourceAccount,
-  UsageLimitSourceId,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { UsageLimitSourceAccount } from "@t3tools/contracts/providerUsageLimits";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -150,6 +147,15 @@ describe("new thread model fallback", () => {
         : { selection: fallback, fallback: null },
     );
     expect(exhaustedUsageWindow(claude, now)).toEqual(expectedWindow);
+  });
+  it("keeps a full allowance usable when it can go over", () => {
+    const windows = [{ ...window, usedPercent: 100, overageAllowed: true }];
+    expect(
+      exhaustedUsageWindow(
+        provider({ usageLimits: { checkedAt: limited.checkedAt, windows } }),
+        now,
+      ),
+    ).toBeUndefined();
   });
   it.each([undefined])("treats an unknown reset as exhausted: %s", (resetsAt) => {
     expect(
@@ -1636,4 +1642,39 @@ it("uses the window observation time for the weekly comparison and joins reading
     "2026-09-03T12:00:00.000Z",
   );
   expect(unstarted).toMatchObject({ at: Date.parse("2026-09-03T12:00:04.000Z"), started: false });
+});
+
+describe("external usage links", () => {
+  const managed = (auth: ServerProvider["auth"]) =>
+    new Map([
+      [
+        EnvironmentId.make("env-a"),
+        {
+          entry: { target: { label: "Laptop" } },
+          serverConfig: {
+            providers: [
+              provider({
+                auth,
+                usageLimits: {
+                  checkedAt: "2026-09-03T11:00:00.000Z",
+                  windows: [],
+                  unavailable: { reason: "unsupported", message: "Ask your administrator." },
+                  externalUsage: { label: "Quota", url: "https://example.com/quota" },
+                },
+              }),
+            ],
+          },
+        },
+      ],
+    ]);
+
+  it.each([
+    ["authenticated", 1, 0],
+    ["unknown", 1, 0],
+    ["unauthenticated", 0, 1],
+  ] as const)("shows a %s account's guidance exactly once", (status, links, notices) => {
+    const presentations = managed({ status });
+    expect(collectExternalUsageLinks(presentations)).toHaveLength(links);
+    expect(collectLimitNotices(presentations)).toHaveLength(notices);
+  });
 });

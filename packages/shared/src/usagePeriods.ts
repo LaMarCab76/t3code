@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/global-date -- Period windows use native calendar arithmetic alongside the viewer-zone windows in usageFormat.
-import { UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
+import { UsageDay, type UsageSummaryInput } from "@t3tools/contracts/usage";
 import { makeWindow } from "./usageFormat.ts";
 
 const DAY = 86_400_000;

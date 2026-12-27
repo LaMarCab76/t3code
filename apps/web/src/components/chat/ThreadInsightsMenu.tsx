@@ -1,7 +1,8 @@
 import { T, useGT } from "gt-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { useEnvironmentScope } from "../../state/session";
-import { AuthOrchestrationReadScope, type ScopedThreadRef } from "@t3tools/contracts";
+import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { ListTodoIcon, ChartNoAxesCombinedIcon, MoreHorizontalIcon } from "lucide-react";
 import { useServerConfigs } from "../../state/entities";
 import { useRightPanelStore } from "../../rightPanelStore";

@@ -1,4 +1,4 @@
-import type { UsageProviderKind, UsageResolution } from "@t3tools/contracts";
+import type { UsageProviderKind, UsageResolution } from "@t3tools/contracts/usage";
 import { makeWindow } from "@t3tools/shared/usageFormat";
 import type { DailyTotals, HourlyTotals } from "@t3tools/shared/usageMerge";
 import { mSource, msg, part, plural } from "gt-i18n";

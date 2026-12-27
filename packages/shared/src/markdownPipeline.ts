@@ -18,9 +18,10 @@ import {
   remarkKeepLeadingWhitespace,
 } from "./markdownLeadingWhitespace.ts";
 import { remarkCodexDirectives } from "./codexMarkdownDirectives.ts";
+import { ascendingRangeLookup, type MarkdownRange } from "./markdownRanges.ts";
 import { absoluteFilePathMatches } from "./markdownLinks.ts";
 import { remarkEndAutolinksAtScriptPunctuation } from "./markdownScriptPunctuationAutolinks.ts";
-import { isWindowsAbsolutePath, isWindowsDrivePath } from "./path.ts";
+import { isWindowsAbsolutePath } from "./path.ts";
 import { scanRawHtmlAnchors } from "./markdownRawHtmlAnchors.ts";
 import {
   CHAT_MARKDOWN_SANITIZE_SCHEMA,
@@ -332,17 +333,14 @@ function remarkLinkAbsoluteFilePaths(): Transformer<Root> {
         }
         const parts: PhrasingContent[] = [];
         let offset = 0;
-        for (const { index, path } of absoluteFilePathMatches(child.value)) {
+        for (const { index, path, href, isDrivePath } of absoluteFilePathMatches(child.value)) {
           if (index > offset) parts.push({ type: "text", value: child.value.slice(offset, index) });
           parts.push({
             type: "link",
-            // A path in prose holds no escapes: `%20` in it is part of the file's name.
-            url: path.replaceAll("%", "%25"),
+            url: href,
             children: [{ type: "text", value: path }],
             // Chat keeps a prose `C:\x` as text on a host that cannot open drive paths.
-            ...(isWindowsDrivePath(path)
-              ? { data: { hProperties: { dataBareDrivePath: "" } } }
-              : {}),
+            ...(isDrivePath ? { data: { hProperties: { dataBareDrivePath: "" } } } : {}),
           });
           offset = index + path.length;
         }
@@ -403,7 +401,9 @@ function remarkNormalizeLinksAndTagInlineCode() {
 }
 
 function rewriteAssistantInsights(source: string, tree: Root) {
-  const protectedRanges: { start: number; end: number; code: boolean }[] = [];
+  // A parent starts no later than its children, so both lists are sorted by start.
+  const codeRanges: Array<MarkdownRange> = [];
+  const codeAndQuoteRanges: Array<MarkdownRange> = [];
   const inspect = (node: RootContent | PhrasingContent) => {
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
@@ -412,11 +412,14 @@ function rewriteAssistantInsights(source: string, tree: Root) {
         node.type === "code" ||
         node.type === "html" ||
         (node.type === "inlineCode" && node.position?.start.line !== node.position?.end.line);
-      if (code || node.type === "blockquote") protectedRanges.push({ start, end, code });
+      if (code) codeRanges.push([start, end]);
+      if (code || node.type === "blockquote") codeAndQuoteRanges.push([start, end]);
     }
     if ("children" in node) node.children.forEach(inspect);
   };
   tree.children.forEach(inspect);
+  const blocksClosing = ascendingRangeLookup(codeRanges);
+  const blocksOpening = ascendingRangeLookup(codeAndQuoteRanges);
   const blocks: Array<{
     line: number;
     indent: string;
@@ -433,9 +436,7 @@ function rewriteAssistantInsights(source: string, tree: Root) {
     const value = line.replace(/[\r\n]+$/u, "");
     const blocked =
       value.includes("───") &&
-      protectedRanges.some(
-        (range) => original >= range.start && original < range.end && (!open || range.code),
-      );
+      (open === undefined ? blocksOpening(original) : blocksClosing(original));
     const opening =
       !open && !blocked ? /^( {0,3})(`?)★ Insight[ \t]+─{3,}\2[ \t]*$/u.exec(value) : null;
     const closing = open && !blocked ? /^( {0,3})(`?)─{3,}\2[ \t]*$/u.exec(value) : null;

@@ -1,25 +1,21 @@
 import { mSource, msg, select, part } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type {
-  EnvironmentId,
-  OrchestrationV2ShellSnapshot,
-  OrchestrationV2SubagentTaskProgress,
-  OrchestrationV2ThreadFamily,
-  ProjectId,
-  ScopedProjectRef,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
+  type OrchestrationV2ShellSnapshot,
+  type OrchestrationV2SubagentTaskProgress,
+  type OrchestrationV2ThreadFamily,
+  type OrchestrationV2ThreadShell,
   isListedThreadLineage,
   isProviderNativeSubagentThread,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { requestOutlivesRun } from "@t3tools/shared/agentAwareness";
 import { backgroundWorkNeedsUserAction } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { sameData, sameDataIgnoring } from "./sameData.ts";
 import { getShellArrayReplacementIndex } from "./shellReducer.ts";
 
@@ -33,6 +29,7 @@ import {
 } from "./models.ts";
 import { createListedThreadGroupsCache } from "./threadGroups.ts";
 import { isSubagentShellActive } from "./threadSubagents.ts";
+import { hasUnseenPermissionDenial } from "./threadSettled.ts";
 import { hiddenThreadKeys, NO_HIDDEN_THREADS } from "./threadTagFilter.ts";
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "./connections.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
@@ -537,6 +534,19 @@ export function createEnvironmentThreadShellAtoms(input: {
     OrchestrationV2ThreadShell,
     Map<string, EnvironmentThreadShell>
   >();
+  // The lists present every row again on each update, nearly always with the inputs of the last
+  // time. Comparing those is several times cheaper than building the string key for each row.
+  const lastScoped = new WeakMap<
+    OrchestrationV2ThreadShell,
+    {
+      readonly environmentId: EnvironmentId;
+      readonly request: PendingSubagentRequest | null;
+      readonly remote: boolean;
+      readonly remoteTasksKey: string;
+      readonly connectionPhase: EnvironmentConnectionPhase | undefined;
+      readonly value: EnvironmentThreadShell;
+    }
+  >();
   const scopedThread = (
     environmentId: EnvironmentId,
     thread: OrchestrationV2ThreadShell,
@@ -544,12 +554,7 @@ export function createEnvironmentThreadShellAtoms(input: {
     connectionPhase: EnvironmentConnectionPhase | undefined,
     remoteWork?: ReadonlySet<string>,
     remoteSubagentTasks?: ReadonlyMap<ThreadId, OrchestrationV2SubagentTaskProgress>,
-  ) => {
-    let byEnvironment = scopedThreads.get(thread);
-    if (byEnvironment === undefined) {
-      byEnvironment = new Map();
-      scopedThreads.set(thread, byEnvironment);
-    }
+  ): EnvironmentThreadShell => {
     const request = subagentRequests.get(thread.id) ?? null;
     const remote =
       remoteWork !== undefined &&
@@ -560,15 +565,60 @@ export function createEnvironmentThreadShellAtoms(input: {
       remoteTasks === null
         ? ""
         : `${remoteTasks.completed}/${remoteTasks.total}/${remoteTasks.count}`;
+    const last = lastScoped.get(thread);
+    if (
+      last !== undefined &&
+      last.environmentId === environmentId &&
+      last.request === request &&
+      last.remote === remote &&
+      last.remoteTasksKey === remoteTasksKey &&
+      last.connectionPhase === connectionPhase
+    ) {
+      return last.value;
+    }
+    const value = presentScopedThread(
+      environmentId,
+      thread,
+      request,
+      remote,
+      remoteTasks,
+      remoteTasksKey,
+      connectionPhase,
+    );
+    lastScoped.set(thread, {
+      environmentId,
+      request,
+      remote,
+      remoteTasksKey,
+      connectionPhase,
+      value,
+    });
+    return value;
+  };
+  const presentScopedThread = (
+    environmentId: EnvironmentId,
+    thread: OrchestrationV2ThreadShell,
+    request: PendingSubagentRequest | null,
+    remote: boolean,
+    remoteTasks: OrchestrationV2SubagentTaskProgress | null,
+    remoteTasksKey: string,
+    connectionPhase: EnvironmentConnectionPhase | undefined,
+  ): EnvironmentThreadShell => {
+    let byEnvironment = scopedThreads.get(thread);
+    if (byEnvironment === undefined) {
+      byEnvironment = new Map();
+      scopedThreads.set(thread, byEnvironment);
+    }
     const key = `${environmentId}:${request ?? ""}:${remote}:${remoteTasksKey}`;
     let value = byEnvironment.get(key);
     if (value === undefined) {
       const shell = presentThreadShell(environmentId, thread, request, remoteTasks);
-      // Its own run, background wait or failure outranks work it delegated elsewhere.
+      // Its own run, background wait, failure or unseen block outranks work it delegated elsewhere.
       const ownState =
         threadRuntimeIsActive(shell.runtime) ||
         shell.runtime?.status === "idle" ||
-        shell.runtime?.status === "failed";
+        shell.runtime?.status === "failed" ||
+        hasUnseenPermissionDenial(shell);
       value = { ...shell, remoteWorking: remote && !ownState };
       byEnvironment.set(key, value);
     }

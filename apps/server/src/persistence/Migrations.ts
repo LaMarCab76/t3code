@@ -520,15 +520,46 @@ const migrationEntries = [
     "ScopedMessageSearchThreadTriggers",
     () => import("./Migrations/183_ScopedMessageSearchThreadTriggers.ts"),
   ],
+  [184, "RefreshEscapeSearchText", () => import("./Migrations/184_RefreshEscapeSearchText.ts")],
+  [185, "WorkflowStepMessage", () => import("./Migrations/185_WorkflowStepMessage.ts")],
+  [
+    186,
+    "DeletedThreadCleanupClaims",
+    () => import("./Migrations/186_DeletedThreadCleanupClaims.ts"),
+  ],
+  [
+    187,
+    "LatestAuthoredMessageIndex",
+    () => import("./Migrations/187_LatestAuthoredMessageIndex.ts"),
+  ],
+  [188, "FewerEventIndexWrites", () => import("./Migrations/188_FewerEventIndexWrites.ts")],
+  [189, "ResumingMessageIndex", () => import("./Migrations/189_ResumingMessageIndex.ts")],
+  [
+    190,
+    "RunningNativeSubagentIndex",
+    () => import("./Migrations/190_RunningNativeSubagentIndex.ts"),
+  ],
+  [
+    191,
+    "RefreshMultilineInlineCodeSearchText",
+    () => import("./Migrations/191_RefreshMultilineInlineCodeSearchText.ts"),
+  ],
+  [
+    192,
+    "SharedSessionSubagentIndexes",
+    () => import("./Migrations/192_SharedSessionSubagentIndexes.ts"),
+  ],
+  [193, "LaunchNotices", () => import("./Migrations/193_LaunchNotices.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
 
 // Startup screens warn before steps that scan or rewrite every turn item, event, or message.
-// Fork ids: upstream's 130/133/134/139/149/153/161/163/165/168 are 133/136/137/142/152/156/164/166/168/171 here.
+// Fork ids: upstream's 130/133/134/139/149/153/161/163/165/168/181/184/185/186/188 are
+// 133/136/137/142/152/156/164/166/168/171/184/187/188/189/191 here.
 const LONG_MIGRATION_IDS: ReadonlySet<number> = new Set([
   60, 62, 64, 66, 68, 69, 72, 73, 81, 82, 85, 86, 88, 92, 94, 95, 99, 133, 136, 137, 142, 152, 156,
-  164, 166, 168, 171,
+  164, 166, 168, 171, 184, 187, 188, 189, 191,
 ]);
 
 // The newest migration that can outlast the fixed 30-minute deadline of older service launchers on
@@ -787,7 +818,8 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   ];
   yield* Effect.gen(function* () {
     const prefetch =
-      latestRecordedId > 0 && pending.some(([id]) => id === 142 || id === 152 || id === 156)
+      latestRecordedId > 0 &&
+      pending.some(([id]) => id === 142 || id === 152 || id === 156 || id === 188)
         ? yield* migrationPrefetch()
         : undefined;
     for (const [index, [id, name]] of pending.entries()) {

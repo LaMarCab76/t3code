@@ -1,4 +1,4 @@
-import { PullRequestOperationError } from "@t3tools/contracts";
+import { PullRequestOperationError } from "@t3tools/contracts/pullRequest";
 import { parseGitRemoteHost } from "@t3tools/source-control-core/shared/definition";
 import { canonicalRepositoryPath, parseGitRemoteRepository } from "@t3tools/shared/git";
 import type { ProviderChangeRequestDetail } from "@t3tools/source-control-core/server/PullRequestProvider";

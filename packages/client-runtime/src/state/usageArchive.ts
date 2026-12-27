@@ -2,16 +2,16 @@ import {
   AuthDiagnosticsReadScope,
   AuthEnvironmentMaintainScope,
   sessionGrantsScope,
-  type EnvironmentId,
-  type UsageArchiveCopy,
-  type UsageSummary,
-  type UsageArchiveState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageArchiveCopy, UsageSummary, UsageArchiveState } from "@t3tools/contracts/usage";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
 import type { createEnvironmentShellAtoms } from "./shell.ts";
 import type { createEnvironmentSessionAtoms } from "./session.ts";

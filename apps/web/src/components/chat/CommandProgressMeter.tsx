@@ -1,7 +1,9 @@
 import { cn } from "~/lib/utils";
 import { useGT } from "gt-react";
-import { formatCommandProgress, type OrchestrationV2CommandProgress } from "@t3tools/contracts";
-
+import {
+  formatCommandProgress,
+  type OrchestrationV2CommandProgress,
+} from "@t3tools/contracts/orchestrationV2";
 export function CommandProgressMeter({
   progress,
   compact = false,

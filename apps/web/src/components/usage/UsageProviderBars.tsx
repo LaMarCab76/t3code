@@ -5,7 +5,7 @@ import {
   type UsageExtreme,
   type UsageExtremes,
 } from "@t3tools/client-runtime/state/usage-chart";
-import type { UsageProviderKind, UsageResolution } from "@t3tools/contracts";
+import type { UsageProviderKind, UsageResolution } from "@t3tools/contracts/usage";
 import { useMessages } from "gt-react";
 
 import { cn } from "~/lib/utils";

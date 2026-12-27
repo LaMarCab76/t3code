@@ -1,11 +1,10 @@
+import type { ThreadId, ProviderThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   OrchestrationV2GetThreadProjectionError,
   type OrchestrationV2GetThreadInsightsResult,
   type OrchestrationV2ThreadInsightsRow,
   type OrchestrationV2ProviderTurn,
-  type ThreadId,
-  type ProviderThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { combinedStatus, sumOf } from "@t3tools/shared/turnTokenUsage";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

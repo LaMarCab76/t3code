@@ -1,12 +1,12 @@
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import type {
-  OrchestrationProjectShell,
   OrchestrationV2RelatedSubagentTaskProgress,
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ShellStreamItem,
   OrchestrationV2SubagentTaskProgress,
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadShellPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { sameData } from "./sameData.ts";
 
 export function sameThreadPullRequests(

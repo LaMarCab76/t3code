@@ -3,12 +3,12 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   EMPTY_PROMPT_LIBRARY,
-  type EnvironmentId,
   type PromptLibrary,
   type PromptLibraryChange,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/promptLibrary";
 import { useGT } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";

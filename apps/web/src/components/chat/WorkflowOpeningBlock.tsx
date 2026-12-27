@@ -1,6 +1,7 @@
 import { T, useGT, useMessages } from "gt-react";
 import { ThreadInsightsMenu } from "./ThreadInsightsMenu";
-import { ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { useAtomValue } from "@effect/atom-react";
@@ -11,12 +12,9 @@ import {
   type RuntimeSubagent,
   type WorkflowOpening,
 } from "@t3tools/client-runtime/state/subagentRuntime";
-import type {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ServerProvider,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { ChevronRightIcon, WorkflowIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -193,7 +191,7 @@ function WorkflowMemberRow(props: {
           </span>
           {member.cached || member.startedAt ? (
             <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-              <WorkflowMemberElapsed member={member} />
+              <WorkflowMemberElapsed environmentId={props.environmentId} member={member} />
             </span>
           ) : null}
           {threadId !== null ? (
@@ -215,7 +213,7 @@ function WorkflowMemberRow(props: {
             )}
             providers={props.providers}
             driver={props.driver}
-            elapsed={<WorkflowMemberElapsed member={member} />}
+            elapsed={<WorkflowMemberElapsed environmentId={props.environmentId} member={member} />}
             status={member.status}
             result={member.result ?? member.error}
             progress={member.progress}

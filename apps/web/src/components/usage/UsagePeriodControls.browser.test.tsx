@@ -2,7 +2,7 @@ import "../../index.css";
 import { useState } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import type { UsageSummaryInput } from "@t3tools/contracts";
+import type { UsageSummaryInput } from "@t3tools/contracts/usage";
 import { usagePresetWindow, type UsagePeriodSelection } from "@t3tools/shared/usagePeriods";
 import { render } from "../../../test/render";
 import { UsagePeriodControls } from "./UsagePeriodControls";

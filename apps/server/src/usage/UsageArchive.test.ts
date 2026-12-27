@@ -1,10 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  UsageDay,
-  USAGE_CONTRACT_VERSION,
-  type UsageSummary,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { UsageDay, USAGE_CONTRACT_VERSION, type UsageSummary } from "@t3tools/contracts/usage";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";

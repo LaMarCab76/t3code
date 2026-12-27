@@ -1,9 +1,8 @@
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   formatCommandProgress,
   type OrchestrationV2CommandProgress,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
-
+} from "@t3tools/contracts/orchestrationV2";
 import { useThreadStructureValue } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";

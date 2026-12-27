@@ -4,7 +4,8 @@ import {
   PUSH_HOOKS_APPROVAL_QUESTION,
   type ThreadPendingApproval,
 } from "@t3tools/client-runtime/state/thread-requests";
-import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";

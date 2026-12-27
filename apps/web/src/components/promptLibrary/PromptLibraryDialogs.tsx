@@ -1,14 +1,13 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   type MessageClosing,
   type MessageClosingMode,
   type MessageClosingScope,
   PROMPT_LIBRARY_NAME_MAX_LENGTH,
   PROMPT_LIBRARY_TEXT_MAX_LENGTH,
   type PromptLibraryItemId,
-  type ProjectId,
   type SavedPrompt,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/promptLibrary";
 import { T, useGT } from "gt-react";
 import { type ReactNode, useState } from "react";
 

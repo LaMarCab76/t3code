@@ -1,4 +1,5 @@
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 export function createThreadInsightsRefreshAtom(
   revisions: Atom.Atom<ReadonlyMap<string, string | undefined>>,

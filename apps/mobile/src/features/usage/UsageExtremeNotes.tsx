@@ -4,7 +4,7 @@ import {
   type UsageChartColumn,
   type UsageExtremes,
 } from "@t3tools/client-runtime/state/usage-chart";
-import type { UsageResolution } from "@t3tools/contracts";
+import type { UsageResolution } from "@t3tools/contracts/usage";
 import { useMessages } from "gt-react-native";
 import { View } from "react-native";
 

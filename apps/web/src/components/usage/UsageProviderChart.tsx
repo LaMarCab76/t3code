@@ -10,7 +10,7 @@ import {
   type UsageExtreme,
   type UsageExtremes,
 } from "@t3tools/client-runtime/state/usage-chart";
-import type { UsageProviderKind } from "@t3tools/contracts";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useLayoutEffect, useRef, useState } from "react";
 

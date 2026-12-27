@@ -1,5 +1,4 @@
-import type { OrchestrationV2CommandProgress } from "@t3tools/contracts";
-
+import type { OrchestrationV2CommandProgress } from "@t3tools/contracts/orchestrationV2";
 type CommandProgressCount = Omit<OrchestrationV2CommandProgress, "itemId">;
 
 const TAIL_CHARS = 4096;

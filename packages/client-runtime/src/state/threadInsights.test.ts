@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  EnvironmentId,
-  ThreadId,
-  type OrchestrationV2GetThreadInsightsResult,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2GetThreadInsightsResult } from "@t3tools/contracts/orchestrationV2";
 import { scopedThreadKey } from "../environment/scoped.ts";
 import { mergeThreadInsights, type ThreadInsightsAnswer } from "./threadInsights.ts";
 

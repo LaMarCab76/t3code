@@ -1,5 +1,5 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import type { MessageClosing, SavedPrompt } from "@t3tools/contracts";
+import type { MessageClosing, SavedPrompt } from "@t3tools/contracts/promptLibrary";
 import { foldSearchText } from "@t3tools/shared/path";
 import {
   BookmarkIcon,

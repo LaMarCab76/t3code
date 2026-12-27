@@ -4,7 +4,7 @@ import {
   PromptLibrary,
   type PromptLibraryChange,
   PromptLibraryError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/promptLibrary";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import * as Context from "effect/Context";

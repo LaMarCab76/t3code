@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/global-date -- This fixture pins the viewer's current day.
-import type { UsageProviderKind } from "@t3tools/contracts";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { formatUsageDay } from "@t3tools/shared/usageFormat";
 import type { DailyTotals } from "@t3tools/shared/usageMerge";
 import { describe, expect, it } from "vite-plus/test";

@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationReadScope } from "@t3tools/contracts";
+import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
 import { formatDateTimeShort } from "@t3tools/shared/usageFormat";
 import { limitChartPlot, type limitChartMembers } from "@t3tools/shared/usageLimits";
 import { useGT, useLocale } from "gt-react";
