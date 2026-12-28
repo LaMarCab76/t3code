@@ -135,6 +135,7 @@ import {
   type SkillMeta,
 } from "@t3tools/client-runtime/composer-editor/rich-text-doc";
 import {
+  closedCodeBlockNode,
   convertCodeFenceOnEnter,
   exitCodeBlockOnClosingFence,
   exitCodeBlockOnTrailingBlankLines,
@@ -288,7 +289,7 @@ export type ComposerCitationCommentRequest = {
   previousValue: string;
   value: string;
   citationStart: number;
-  sourceAnchor: AssistantCitationSourceAnchor;
+  sourceAnchor: AssistantCitationSourceAnchor | undefined;
   insertedSpaces: CitationInsertedSpaces;
 };
 
@@ -304,7 +305,7 @@ type CitationInsertedSpaces = { before: boolean; after: boolean };
 
 type OpenCitationComment = {
   key: string;
-  sourceAnchor?: AssistantCitationSourceAnchor;
+  sourceAnchor?: AssistantCitationSourceAnchor | undefined;
   removeOnCancel?: CitationInsertedSpaces;
   voiceIdentity?: AssistantCitationOccurrence | undefined;
 };
@@ -1714,6 +1715,11 @@ function ComposerPromptEditorTiptapInner(
               $paste.node(-1),
             )
           : undefined;
+      // A list or quote cannot hold a code block, so a paste of exactly one closed block ends it.
+      const pastedCode =
+        nested && !onNewLine && !literalLength
+          ? closedCodeBlockNode(view.state.schema, text)
+          : null;
       insertMarkdownParagraphs(
         text,
         skillLabelFor,
@@ -1749,6 +1755,22 @@ function ComposerPromptEditorTiptapInner(
                     orderedStyleFromHtmlType(tr.doc.nodeAt(listPos)?.attrs.type),
                   );
                 }
+                return true;
+              }
+              if (pastedCode) {
+                tr.delete(tr.selection.from, tr.selection.to);
+                const { $from, from } = tr.selection;
+                if ($from.depth < 4 && $from.parentOffset === 0 && $from.parent.content.size > 0) {
+                  // Before the first character it goes above the item, which keeps its marker.
+                  tr.insert($from.before($from.index(1) === 0 ? 1 : 2), pastedCode);
+                  return true;
+                }
+                // The rest of the caret's line goes on a new line below. Unlike replaceSelection,
+                // this keeps a list whose only item is empty.
+                const line = tr.doc.type.schema.nodes.paragraph!.create();
+                tr.replace(from, from, new Slice(Fragment.from([pastedCode, line]), 0, 1));
+                const below = from + $from.depth + pastedCode.nodeSize + 1;
+                tr.setSelection(TextSelection.create(tr.doc, below));
                 return true;
               }
               const nodes = Array.isArray(content)

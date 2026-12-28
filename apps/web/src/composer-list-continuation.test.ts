@@ -23,6 +23,14 @@ describe("composer list continuation", () => {
     );
   });
 
+  it("keeps the tick with the text when splitting before it", () => {
+    const value = "1. [x] done\n2. next";
+    const edit = listContinuationForEnter(value, value.indexOf("done"))!;
+    const after = applyEdit(value, edit);
+    expect(after).toBe("1. [ ] \n2. [x] done\n3. next");
+    expect(edit.cursorAfter).toBe(after.indexOf("done"));
+  });
+
   it.each([
     ["-  [x] done", "-  [x] done\n- [ ] "],
     ["-  [ ] ", ""],
@@ -201,6 +209,7 @@ describe("composer list indentation", () => {
 
   it.each([
     ["- a\n- b\n  - c\n- d", "- a\n  - b\n    - c\n- d"],
+    ["- b\n```yaml\nsteps:\n  - c\n```", "  - b\n```yaml\nsteps:\n  - c\n```"],
     ["1. a\n2. b\n3. c\n4. d", "1. a\n   a. b\n   b. c\n2. d"],
     ["1. a\n2. b\n   1. x\n   2. y\n3. c", "1. a\n   a. b\n      1. x\n      2. y\n   b. c"],
   ])("nests the selected lines of %j and undoes it with Shift+Tab", (value, expected) => {
@@ -280,7 +289,8 @@ describe("composer list indentation", () => {
   });
 
   it.each([
-    ["1. a\n2. b\n   1. x\n   2. y\n3. c", "1. a\n   1. b\n   2. x\n   3. y\n2. c"],
+    ["1. a\n2. b\n   a. x\n   b. y\n3. c", "1. a\n   a. b\n   b. x\n   c. y\n2. c"],
+    ["1. a\n2. b\n   1. x\n   2. y\n3. c", "1. a\n   a. b\n   1. x\n   2. y\n2. c"],
     [
       "1. a\n   1. a1\n2. b\n   1. x\n   2. y\n3. c",
       "1. a\n   1. a1\n   2. b\n   3. x\n   4. y\n2. c",
@@ -290,8 +300,8 @@ describe("composer list indentation", () => {
       "1. a\n   8. a1\n2. b\n   1. x\n      - deep\n   2. y\n3. c",
       "1. a\n   8. a1\n   9. b\n   10. x\n       - deep\n   11. y\n2. c",
     ],
-    ["1. a\n2. b\n   1) x\n   2) y\n3. c", "1. a\n   1. b\n   1) x\n   2) y\n2. c"],
-    ["1. a\n2. b\n   1. x\n   2. y\n\n3. c", "1. a\n   1. b\n   2. x\n   3. y\n\n3. c"],
+    ["1. a\n2. b\n   1) x\n   2) y\n3. c", "1. a\n   a. b\n   1) x\n   2) y\n2. c"],
+    ["1. a\n2. b\n   a. x\n   b. y\n\n3. c", "1. a\n   a. b\n   b. x\n   c. y\n\n3. c"],
     // Sub-items indented differently from the new siblings stay a separate list.
     [
       "1. a\n\t1. a1\n2. b\n    1. x\n    2. y\n3. c",
