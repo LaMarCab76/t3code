@@ -2000,9 +2000,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               className={cn(
                 rowSurfaceClassName,
                 outline && skipOffscreenClassName,
-                multiline
-                  ? "flex flex-col justify-center px-2.5 py-1.5"
-                  : "flex flex-col justify-center px-2.5",
+                "flex flex-col justify-center px-2.5",
+                multiline && "py-1.5",
                 // Lines titles up with the folder name, past its chevron and icon.
                 outline ? "ps-3" : inFolder && "ps-9",
               )}
@@ -2016,8 +2015,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             />
           }
         >
-          {/* `contents` keeps one-line rows a single flex row. */}
-          <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
+          <div className={cn("flex min-w-0 items-center gap-2.5", multiline ? "h-6" : "h-9")}>
             {inFolder || !shows("projectIcon") ? null : (
               <span
                 className={cn(
