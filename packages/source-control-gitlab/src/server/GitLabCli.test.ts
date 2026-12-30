@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 layer("GitLabCli.layer", (it) => {
-  it.effect.each(["42", "https://other.gitlab.example/group/repo/-/merge_requests/42"])(
+  it.effect.each(["#42\u00a0", "https://other.gitlab.example/group/repo/-/merge_requests/42"])(
     "parses merge request view output for %s",
     (reference) =>
       Effect.gen(function* () {
@@ -90,7 +90,7 @@ layer("GitLabCli.layer", (it) => {
           expect.objectContaining({
             command: "glab",
             cwd: "/repo",
-            args: ["mr", "view", "--output", "json", "--", reference],
+            args: ["mr", "view", "--output", "json", "--", byUrl ? reference : "42"],
           }),
         );
         if (byUrl) {

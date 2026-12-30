@@ -40,6 +40,7 @@ replaceOnce(
 );
 
 const icons = [
+  ["Assets.car", "Assets.car"],
   ["nightly-macos-1024.png", "black-macos-1024.png"],
   ["nightly-universal-1024.png", "black-universal-1024.png"],
   ["nightly-windows.ico", "t3-black-windows.ico"],

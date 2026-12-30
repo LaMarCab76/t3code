@@ -20,7 +20,14 @@ const SECTIONS = [
       { id: "SettingsVoice", label: "Voice" },
     ],
   },
-  { title: "Code", rows: [{ id: "SettingsProjectOverview", label: "Projects" }] },
+  { title: "Preferences", rows: [{ id: "SettingsOrganization", label: "General" }] },
+  {
+    title: "Code",
+    rows: [
+      { id: "SettingsProjectOverview", label: "Projects" },
+      { id: "SettingsWorktrees", label: "Worktrees" },
+    ],
+  },
   {
     title: "Server settings",
     rows: [
@@ -62,7 +69,7 @@ describe("filterSettingsSections", () => {
     },
     {
       query: "accounts",
-      expected: [["Server settings", ["Provider accounts"]]],
+      expected: [["Server settings", ["Provider accounts", "Source control & issues"]]],
     },
     {
       query: "usage",
@@ -70,12 +77,15 @@ describe("filterSettingsSections", () => {
         [null, ["Usage"]],
         ["Connections", ["Environments"]],
         ["Interface", ["Appearance"]],
+        ["Server settings", ["Provider accounts"]],
       ],
     },
     { query: "usage synchronization", expected: [["Connections", ["Environments"]]] },
     { query: "pin", expected: [["Code", ["Projects"]]] },
     { query: "pin project", expected: [["Code", ["Projects"]]] },
     { query: "pinned projects", expected: [["Code", ["Projects"]]] },
+    { query: "boring sidebar", expected: [["Preferences", ["General"]]] },
+    { query: "fast worktree checkout", expected: [["Code", ["Worktrees"]]] },
     { query: "zzzz", expected: [] },
   ])("$query", ({ query, expected }) => {
     expect(visible(query)).toEqual(expected);
