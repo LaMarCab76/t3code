@@ -432,10 +432,13 @@ export class ServerSettingsService extends Context.Service<
       patch?: ProjectSettingsOverrides,
     ) => Effect.Effect<ServerSettings, ServerSettingsError>;
 
-    /** Skipping materialization applies managed locks and retains stored values, including legacy inline secrets. */
+    /**
+     * `requireDecoded` fails where reads give defaults or leave out an instance with a bad key.
+     * Skipping materialization applies managed locks and retains stored values, including legacy inline secrets.
+     */
     readonly withSettingsSnapshot: <A, E, R>(
       use: (settings: ServerSettings) => Effect.Effect<A, E, R>,
-      options?: { readonly materializeSecrets: false },
+      options?: { readonly materializeSecrets?: boolean; readonly requireDecoded?: boolean },
     ) => Effect.Effect<A, E | ServerSettingsError, R>;
 
     readonly streamChanges: Stream.Stream<ServerSettings>;
@@ -1475,6 +1478,19 @@ const make = Effect.gen(function* () {
   const reloadSettings = Cache.invalidate(settingsCache, cacheKey).pipe(
     Effect.andThen(Cache.get(settingsCache, cacheKey)),
   );
+  const reloadDecodedSettings = reloadSettings.pipe(
+    Effect.tap(({ parseFailure }) =>
+      Option.isSome(parseFailure)
+        ? Effect.fail(
+            new ServerSettingsError({
+              settingsPath,
+              operation: "read-file",
+              cause: parseFailure.value,
+            }),
+          )
+        : Effect.void,
+    ),
+  );
 
   const materializeSettingsSecrets = Effect.fn("serverSettings.materializeSettingsSecrets")(
     function* (settings: ServerSettings): Effect.fn.Return<ServerSettings, ServerSettingsError> {
@@ -1771,14 +1787,7 @@ const make = Effect.gen(function* () {
   ): Effect.Effect<ServerSettings, ServerSettingsError> =>
     writeSemaphore.withPermits(1)(
       Effect.gen(function* () {
-        const { settings: current, parseFailure, skippedProviderInstances } = yield* reloadSettings;
-        if (Option.isSome(parseFailure)) {
-          return yield* new ServerSettingsError({
-            settingsPath,
-            operation: "read-file",
-            cause: parseFailure.value,
-          });
-        }
+        const { settings: current, skippedProviderInstances } = yield* reloadDecodedSettings;
         if (guard) {
           // Stored settings contain redaction markers in place of the credentials being compared.
           const snapshot = yield* getMaterializedSettings;
@@ -1862,10 +1871,27 @@ const make = Effect.gen(function* () {
     options,
   ) =>
     writeSemaphore.withPermits(1)(
-      (options?.materializeSecrets === false
-        ? getSettingsFromCache.pipe(Effect.map(toEffective))
-        : getMaterializedSettings
-      ).pipe(Effect.flatMap(use)),
+      (options?.requireDecoded
+        ? reloadDecodedSettings.pipe(
+            Effect.filterOrFail(
+              ({ skippedProviderInstances }) => skippedProviderInstances.ids.length === 0,
+              () =>
+                new ServerSettingsError({
+                  settingsPath,
+                  operation: "read-file",
+                  cause: "Invalid provider instance keys",
+                }),
+            ),
+          )
+        : Effect.void
+      ).pipe(
+        Effect.andThen(
+          options?.materializeSecrets === false
+            ? getSettingsFromCache.pipe(Effect.map(toEffective))
+            : getMaterializedSettings,
+        ),
+        Effect.flatMap(use),
+      ),
     );
 
   // Changes carry secrets read under the lock, so a late consumer can't pair them with a later save.
