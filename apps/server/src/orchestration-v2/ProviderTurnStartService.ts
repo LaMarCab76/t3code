@@ -102,6 +102,7 @@ import {
   latestNativeContextUsage,
 } from "@t3tools/provider-core/server/handoffBudget";
 import {
+  defersInlineContext,
   deliverContextHandoffs,
   groupedCommandName,
   isSlashCommandMessage,
@@ -1356,7 +1357,11 @@ export const layer: Layer.Layer<
             commandMessageIds.add(source.userMessageId);
         }
       }
-      const sentSlashCommand = (
+      const deferringMessageIds = new Set([
+        ...commandMessageIds,
+        ...projection.messages.filter(defersInlineContext).map((candidate) => candidate.id),
+      ]);
+      const sentDeferringMessage = (
         source: OrchestrationV2Run,
         sourceAttempt?: OrchestrationV2RunAttempt,
       ) => {
@@ -1368,7 +1373,7 @@ export const layer: Layer.Layer<
           sourceAttempt?.reason !== "steering_restart"
             ? unsentManualContinuationSource(source, projection)
             : undefined;
-        return commandMessageIds.has(
+        return deferringMessageIds.has(
           sourceAttempt?.promptMessageId ?? resumedSource?.userMessageId ?? source.userMessageId,
         );
       };
@@ -1416,11 +1421,16 @@ export const layer: Layer.Layer<
         isRewoundBoundaryHandoff && keptAcceptedAfterFirstHandoff.length === 0
           ? firstHandoff
           : undefined;
-      // Slash commands defer inline delivery, so keep the rewound handoff pending until a prompt consumes it.
+      // Slash commands and provider wake-ups defer inline delivery, so keep the rewound handoff pending until a prompt consumes it.
       const deferredRewoundHandoff =
         isRewoundBoundaryHandoff &&
         firstHandoff.delivery === undefined &&
-        keptAcceptedAfterFirstHandoff.every((source) => commandMessageIds.has(source.userMessageId))
+        keptAcceptedAfterFirstHandoff.every((source) =>
+          sentDeferringMessage(
+            source,
+            source.activeAttemptId === null ? undefined : attemptsById.get(source.activeAttemptId),
+          ),
+        )
           ? firstHandoff
           : undefined;
       // A server stopped before the prompt went out queues the run again, and the session it had
@@ -1455,6 +1465,8 @@ export const layer: Layer.Layer<
         isOwnSummary(handoff) &&
         (projection.attempts.some(
           (source) =>
+            // The handoff's own run started without the turns it summarizes.
+            source.runId !== handoff.targetRunId &&
             source.providerThreadId === providerThread?.id &&
             source.nativeThreadId === nativeThreadId &&
             source.startedAt !== null &&
@@ -1494,8 +1506,8 @@ export const layer: Layer.Layer<
                   )) ||
                   (source.status === "completed" &&
                     handoff.delivery === undefined &&
-                    // Slash command turns defer history to the next turn.
-                    sentSlashCommand(
+                    // Slash commands and provider wake-ups defer history to the next turn.
+                    sentDeferringMessage(
                       source,
                       source.activeAttemptId === null
                         ? undefined
@@ -2371,6 +2383,7 @@ export const layer: Layer.Layer<
       let effectiveHandoffs = handoffs;
       let resumeFellBack = false;
       const slashCommand = isSlashCommandMessage(providerMessage);
+      const deferInline = defersInlineContext(providerMessage);
       const goalDriver =
         session.driver === "codex" ||
         session.driver === "claudeAgent" ||
@@ -2850,25 +2863,72 @@ export const layer: Layer.Layer<
                   }),
                 ];
           // History delivery (inline or injected) is text only, so missed images ride on prompts
-          // until a later run's is accepted. Slash command starts carry none. A missed run's
+          // until a later run's is accepted. Slash commands and wake-ups carry none. A missed run's
           // own accepted attempt predates its unsent steering input, so it does not count.
-          const runsById = new Map(projection.runs.map((source) => [source.id, source]));
-          let lastPromptOrdinal = 0;
-          for (const attempt of acceptedAttempts) {
-            if (missedRunIds.has(attempt.runId)) continue;
-            const source = runsById.get(attempt.runId);
-            if (source === undefined) continue;
-            if (sentSlashCommand(source, attempt)) continue;
-            lastPromptOrdinal = Math.max(lastPromptOrdinal, source.ordinal);
+          const promptsAfter = (
+            ordinal: number,
+            runs: ReadonlyArray<OrchestrationV2Run>,
+            accepted: ReadonlyArray<OrchestrationV2RunAttempt>,
+          ) => {
+            const acceptedByRun = new Map<RunId, Array<OrchestrationV2RunAttempt>>();
+            for (const source of accepted) {
+              const list = acceptedByRun.get(source.runId);
+              if (list === undefined) acceptedByRun.set(source.runId, [source]);
+              else list.push(source);
+            }
+            return runs.filter((source) => {
+              if (source.ordinal <= ordinal || missedRunIds.has(source.id)) return false;
+              const runAttempts = acceptedByRun.get(source.id);
+              return (
+                runAttempts !== undefined &&
+                runAttempts.some((attempt) => !sentDeferringMessage(source, attempt))
+              );
+            });
+          };
+          const ordinals = new Map(missedRuns.map((source) => [source.id, source.ordinal]));
+          const files = missedHistory.flatMap((item) => {
+            if (!("type" in item) || item.type !== "user_message" || item.runId === null) return [];
+            const ordinal = ordinals.get(item.runId);
+            return ordinal === undefined || item.attachments.length === 0
+              ? []
+              : [{ ordinal, attachments: item.attachments }];
+          });
+          if (files.length === 0) return { handoffs, attachments: [] };
+          const firstFile = Math.min(...files.map((file) => file.ordinal));
+          let prompts = promptsAfter(firstFile, projection.runs, acceptedAttempts);
+          const latest = prompts.at(-1);
+          const latestWakeUp =
+            latest === undefined
+              ? 0
+              : (yield* projectionStore.getProviderWakeUpIds(input.threadId, [
+                  latest.userMessageId,
+                ])).size;
+          // The bounded turn start records can omit a prompt that took the files before the wake-up.
+          if (latestWakeUp > 0) {
+            const records = yield* fullTurnRecords;
+            const prompted = new Set(
+              records.providerTurns
+                .filter((turn) => isDeliveredProviderTurn(turn) && turn.contextDeferred !== true)
+                .map((turn) => turn.runAttemptId),
+            );
+            const candidates = promptsAfter(
+              firstFile,
+              records.runs,
+              records.attempts.filter(
+                (source) =>
+                  source.providerThreadId === providerThread.id && prompted.has(source.id),
+              ),
+            );
+            const wakeUps = yield* projectionStore.getProviderWakeUpIds(
+              input.threadId,
+              candidates.map((source) => source.userMessageId),
+            );
+            prompts = candidates.filter((source) => !wakeUps.has(source.userMessageId));
           }
-          const attachments = missedHistory.flatMap((item) =>
-            "type" in item &&
-            item.type === "user_message" &&
-            item.runId !== null &&
-            (runsById.get(item.runId)?.ordinal ?? 0) > lastPromptOrdinal
-              ? item.attachments
-              : [],
-          );
+          const lastPromptOrdinal = Math.max(0, ...prompts.map((source) => source.ordinal));
+          const attachments = files
+            .filter((file) => file.ordinal > lastPromptOrdinal)
+            .flatMap((file) => file.attachments);
           return { handoffs, attachments };
         },
       );
@@ -2966,11 +3026,23 @@ export const layer: Layer.Layer<
         const recovery = yield* recoveryHandoff;
         if (recovery === undefined) return { handoff: undefined, turnItem: undefined, events: [] };
         const { handoff, transferId, createdAt } = recovery;
-        // A session no prompt reached has nothing to recover; its stopped messages still go along.
+        const hasKeptTurn = (records: Effect.Success<typeof fullTurnRecords>) => {
+          const rewoundRunIds = new Set(
+            records.runs.filter((source) => source.status === "rolled_back").map(({ id }) => id),
+          );
+          const rewoundAttemptIds = new Set<RunAttemptId | null>(
+            records.attempts.filter(({ runId }) => rewoundRunIds.has(runId)).map(({ id }) => id),
+          );
+          return records.providerTurns.some(
+            (turn) => deliveredHere(turn) && !rewoundAttemptIds.has(turn.runAttemptId),
+          );
+        };
+        // A session with no prompts, or only rewound ones, has nothing to recover; its stopped
+        // messages still go along.
         const hadConversation =
           providerThread.forkedFrom !== null ||
           projection.thread.historyOrigin === "v1_import" ||
-          (yield* fullTurnRecords).providerTurns.some(deliveredHere);
+          hasKeptTurn(yield* fullTurnRecords);
         const previousRun = projection.runs.findLast(
           (candidate) =>
             candidate.providerThreadId === providerThread.id &&
@@ -3462,7 +3534,7 @@ export const layer: Layer.Layer<
             handoffs: [...handoffs, ...resumedRetryHandoff.handoffs],
             providerThread: { ...resumed.success, id: providerThread.id },
             budget: context.budget,
-            deferInline: slashCommand,
+            deferInline,
             alreadyDeliveredItemIds: context.deliveredItemIds,
             persist: () => Effect.void,
           }).pipe(
@@ -3624,40 +3696,53 @@ export const layer: Layer.Layer<
       // provider thread never answered (e.g. a voice note that hit a usage limit) ride on this
       // prompt.
       const deliveryRuns = effectiveHandoffs.length === 0 ? [] : yield* handoffRuns;
+      const switched = effectiveHandoffs.flatMap((handoff) => {
+        if (
+          handoff.threadId !== projection.thread.id ||
+          handoff.toProviderThreadId !== providerThread.id
+        )
+          return [];
+        // Merge-back ranges number another thread's runs, so only this thread's provider
+        // threads count. The destination's own answers still end what is owed.
+        const covered = deliveryRuns.filter(
+          (source) =>
+            source.ordinal >= handoff.coveredRunOrdinals.from &&
+            source.ordinal <= handoff.coveredRunOrdinals.to &&
+            source.ordinal < run.ordinal &&
+            source.providerThreadId !== null &&
+            (source.providerThreadId === providerThread.id ||
+              handoff.fromProviderThreadIds.includes(source.providerThreadId)),
+        );
+        const missed = covered.filter(
+          (source) =>
+            source.providerThreadId !== providerThread.id &&
+            (source.status === "failed" || source.status === "interrupted"),
+        );
+        const [firstMissed] = missed;
+        if (firstMissed === undefined) return [];
+        const answers = covered.filter(
+          (source) =>
+            source.status === "completed" &&
+            source.ordinal > firstMissed.ordinal &&
+            !deferringMessageIds.has(source.userMessageId),
+        );
+        return [{ missed, answers }];
+      });
+      // A wake-up before the switch answered nothing either, and turn start did not load it.
+      const switchedWakeUps = yield* projectionStore.getProviderWakeUpIds(
+        input.threadId,
+        switched.flatMap(({ answers }) => answers.map((source) => source.userMessageId)),
+      );
       const unansweredRunIds = new Set(
-        effectiveHandoffs.flatMap((handoff) => {
-          if (
-            handoff.threadId !== projection.thread.id ||
-            handoff.toProviderThreadId !== providerThread.id
-          )
-            return [];
-          // Merge-back ranges number another thread's runs, so only this thread's provider
-          // threads count. The destination's own answers still end what is owed.
-          const covered = deliveryRuns.filter(
-            (source) =>
-              source.ordinal >= handoff.coveredRunOrdinals.from &&
-              source.ordinal <= handoff.coveredRunOrdinals.to &&
-              source.ordinal < run.ordinal &&
-              source.providerThreadId !== null &&
-              (source.providerThreadId === providerThread.id ||
-                handoff.fromProviderThreadIds.includes(source.providerThreadId)),
-          );
+        switched.flatMap(({ missed, answers }) => {
           const lastAnswered = Math.max(
             0,
-            ...covered
-              .filter(
-                (source) =>
-                  source.status === "completed" && !commandMessageIds.has(source.userMessageId),
-              )
+            ...answers
+              .filter((source) => !switchedWakeUps.has(source.userMessageId))
               .map((source) => source.ordinal),
           );
-          return covered
-            .filter(
-              (source) =>
-                source.providerThreadId !== providerThread.id &&
-                (source.status === "failed" || source.status === "interrupted") &&
-                source.ordinal > lastAnswered,
-            )
+          return missed
+            .filter((source) => source.ordinal > lastAnswered)
             .map((source) => source.id);
         }),
       );
@@ -3976,12 +4061,13 @@ export const layer: Layer.Layer<
           const unstoredHandoffIds = new Set(retryHandoffIds);
           const delivery = yield* deliverContextHandoffs({
             handoffs: [...effectiveHandoffs, ...retryHandoff.handoffs],
-            deferInline: compact || slashCommand,
+            deferInline: compact || deferInline,
             providerThread: targetThread,
             runId: run.id,
             budget: deliveryTarget.budget,
             alreadyDeliveredItemIds: deliveryTarget.deliveredItemIds,
-            ...(session.injectHistory === undefined
+            // Injected history would settle the handoff without the files that wait for a prompt.
+            ...(session.injectHistory === undefined || (deferInline && !slashCommand)
               ? {}
               : {
                   inject: (history: ProviderAdapter.ProviderAdapterHistoricalContext) =>
@@ -4010,7 +4096,7 @@ export const layer: Layer.Layer<
           const redeliveredSideChatHandoff =
             activeSideChatHandoff?.delivery === undefined ? undefined : pendingSideChatHandoff;
           const deferSideChatContext =
-            activeSideChatHandoff !== undefined && (compact || slashCommand);
+            activeSideChatHandoff !== undefined && (compact || deferInline);
           // Like history, the side chat context waits for a turn that sends a prompt.
           const sideChatContext =
             activeSideChatHandoff === undefined || deferSideChatContext
@@ -4033,7 +4119,7 @@ export const layer: Layer.Layer<
           const { resume: _resume, ...contextInput } = startInput;
           const { message: resumeMessage, resume: _resumeIntent, ...resumeInput } = startInput;
           const missedAttachments =
-            compact || slashCommand
+            compact || deferInline
               ? []
               : pendingAttachments(retryHandoff).filter(
                   (missed) =>

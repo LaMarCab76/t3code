@@ -122,6 +122,7 @@ function filterPrivateCheckpointRefs(stdout: string): string {
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
+const GIT_TIMEOUT_DETAIL = "Git command timed out.";
 /** T3's record of the branch, named as on the host, that a branch was cut from. */
 const branchBaseConfigKey = (branch: string) => `branch.${branch}.t3-merge-base`;
 /**
@@ -2236,7 +2237,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             () =>
               new GitCommandError({
                 ...gitCommandContext(commandInput),
-                detail: "Git command timed out.",
+                detail: GIT_TIMEOUT_DETAIL,
               }),
           ),
         ),
@@ -2586,14 +2587,48 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       const result = yield* executeGit(
         "GitVcsDriver.resolveCurrentUpstream",
         cwd,
-        ["rev-parse", "--symbolic-full-name", revision, "refs/remotes/origin/HEAD"],
+        [
+          "rev-parse",
+          "--revs-only",
+          `refs/heads/${branch}`,
+          revision,
+          "--symbolic-full-name",
+          revision,
+          "refs/remotes/origin/HEAD",
+          "--",
+        ],
         { allowNonZeroExit: true },
       );
-      const [upstreamLine = "", originHeadLine = ""] = result.stdout.split("\n", 2);
+      // On an unborn branch, `refs/heads/${branch}` fails first and stops rev-parse before `@{upstream}`.
+      if (result.exitCode !== 0 && result.stdout === "") {
+        const unbornResult = yield* executeGit(
+          "GitVcsDriver.resolveCurrentUpstream",
+          cwd,
+          ["rev-parse", "--symbolic-full-name", revision, "refs/remotes/origin/HEAD"],
+          { allowNonZeroExit: true },
+        );
+        const [upstreamLine = "", originHeadLine = ""] = unbornResult.stdout.split("\n", 2);
+        const fullRef = trimAsciiWhitespace(upstreamLine);
+        const fullUpstreamRef = fullRef === "" || fullRef === revision ? null : fullRef;
+        return {
+          fullUpstreamRef,
+          atUpstream: false,
+          originDefault:
+            fullUpstreamRef === null
+              ? undefined
+              : unbornResult.exitCode === 0
+                ? parseDefaultBranchFromRemoteHeadRef(originHeadLine, "origin")
+                : null,
+        };
+      }
+      const lines = result.stdout.split("\n");
+      const [headCommit, upstreamCommit] = lines.splice(0, 2);
+      const [upstreamLine = "", originHeadLine = ""] = lines;
       const fullRef = trimAsciiWhitespace(upstreamLine);
       const fullUpstreamRef = fullRef === "" || fullRef === revision ? null : fullRef;
       return {
         fullUpstreamRef,
+        atUpstream: headCommit !== undefined && headCommit !== "" && headCommit === upstreamCommit,
         originDefault:
           fullUpstreamRef === null
             ? undefined
@@ -2854,7 +2889,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       allowNonZeroExit: true,
       // Only `git config` honors this selector. Fetch reads the normal config stack.
       env: override("GIT_CONFIG", undefined),
-    });
+      // `git config` starts no hooks, so listing them to turn them off would only add a process.
+    }).pipe(Effect.provideService(GitVcsDriver.RepositoryHooks, { _tag: "all" }));
     const unreadable = new GitCommandError({
       ...gitCommandContext({ operation, cwd, args }),
       detail: "Could not read SSH settings for background Git fetch.",
@@ -4605,9 +4641,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     // branch's upstream or divergence. `<branch>@{upstream}` rejects a full ref.
     const statusBranch = headRef.startsWith("refs/heads/") && branch ? branch : undefined;
     // `%(upstream:remotename)` is empty exactly when `@{upstream}` does not resolve.
-    const { fullUpstreamRef, originDefault } =
+    const { fullUpstreamRef, originDefault, atUpstream } =
       statusBranch === undefined || upstreamRemoteName === ""
-        ? { fullUpstreamRef: null, originDefault: undefined }
+        ? { fullUpstreamRef: null, originDefault: undefined, atUpstream: false }
         : yield* readBranchUpstreamRefAndOriginDefault(cwd, statusBranch);
     const currentUpstreamRef = fullUpstreamRef === null ? null : shortUpstreamRef(fullUpstreamRef);
     let upstreamRef = currentUpstreamRef;
@@ -4619,7 +4655,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     let aheadCount = 0;
     let behindCount = 0;
 
-    if (upstreamRef && fullUpstreamRef) {
+    if (upstreamRef && fullUpstreamRef && (requireDivergence || !atUpstream)) {
       const divergence = yield* executeGit(
         "GitVcsDriver.statusDetailsRemote.divergence",
         cwd,
@@ -4643,7 +4679,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           stderrLength: divergence.stderr.length,
         });
       }
-    } else if (branch && (includeAheadOfDefault || forPush)) {
+    } else if (!upstreamRef && branch && (includeAheadOfDefault || forPush)) {
       // Pushing without an upstream still needs this count to tell whether there is anything to push.
       aheadCount = yield* computeAheadCountAgainstBase(
         cwd,
@@ -5672,7 +5708,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         refreshedIndexKeys.delete(resolvedIndexPath);
       }
     };
-    const [[statusResult, numstatResult, skippedRefresh, read], [hasPrimaryRemote, defaultBranch]] =
+    const [[statusResult, numstatResult, read], [hasPrimaryRemote, defaultBranch]] =
       yield* withPrivateLfs((env) =>
         Effect.all(
           [
@@ -5717,7 +5753,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
                       }),
                     ),
                   );
-                  return [status, numstat, skippedRefresh, { args, config }] as const;
+                  return [status, numstat, { args, config }] as const;
                 }),
               ),
             ),
@@ -5910,10 +5946,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }
     const fileStatMap = new Map<string, { insertions: number; deletions: number }>();
     for (const entry of numstatEntries.files) {
-      // A skipped index refresh can leave a touched-but-unchanged binary file stat-dirty,
-      // making `diff-index --numstat` emit `-\t-` (0/0) for a path `git status` proved clean.
+      // An index refresh that was skipped or not saved can leave a touched-but-unchanged binary
+      // file stat-dirty, making `diff-index --numstat` emit `-\t-` (0/0) for a path `git status`
+      // proved clean.
       if (
-        skippedRefresh &&
         entry.additions === 0 &&
         entry.deletions === 0 &&
         !changedFilesWithoutNumstat.has(entry.path)
@@ -6574,6 +6610,31 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
   ];
   const diffCached = [...commitDiff, "--cached"];
 
+  const readContextPatch = (
+    operation: string,
+    cwd: string,
+    revisions: readonly string[],
+    maxOutputBytes: number,
+    env?: NodeJS.ProcessEnv,
+  ) => {
+    const patch = (algorithm: string, timeoutMs?: number) =>
+      runGitStdoutWithOptions(
+        operation,
+        cwd,
+        [...commitDiff, "--no-color", "--submodule=short", "--patch", algorithm, ...revisions],
+        { env, timeoutMs, maxOutputBytes, appendTruncationMarker: true, stopAtOutputLimit: true },
+      );
+    // Minimal diffs fit more context in the prompt, but can take over 20 seconds on large reorders.
+    // Use the command timeout so waiting for a Git process slot doesn't spend the budget.
+    return patch("--minimal", 2_000).pipe(
+      Effect.catchIf(
+        (error) => error.detail === GIT_TIMEOUT_DETAIL,
+        () => patch("--diff-algorithm=myers"),
+      ),
+      Effect.map(collapseBinaryFormatPatches),
+    );
+  };
+
   const prepareCommitContext: GitVcsDriver.GitVcsDriver["Service"]["prepareCommitContext"] =
     Effect.fn("prepareCommitContext")(function* (cwd, filePaths, options) {
       return yield* Effect.scoped(
@@ -6662,16 +6723,13 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           // A user-supplied message needs change detection, but no patch for generation.
           if (options?.includePatch === false) return { stagedSummary, stagedPatch: "" };
 
-          const stagedPatch = yield* runGitStdoutWithOptions(
+          const stagedPatch = yield* readContextPatch(
             "GitVcsDriver.prepareCommitContext.stagedPatch",
             cwd,
-            [...diffCached, "--no-color", "--submodule=short", "--patch", "--minimal"],
-            {
-              env,
-              maxOutputBytes: PREPARED_COMMIT_PATCH_MAX_OUTPUT_BYTES,
-              appendTruncationMarker: true,
-            },
-          ).pipe(Effect.map(collapseBinaryFormatPatches));
+            ["--cached"],
+            PREPARED_COMMIT_PATCH_MAX_OUTPUT_BYTES,
+            env,
+          );
 
           return {
             stagedSummary,
@@ -7199,9 +7257,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       return true;
     },
     Effect.catch((cause) =>
-      Effect.logWarning("pushed, but could not record the branch upstream", { cause }).pipe(
-        Effect.as(false),
-      ),
+      Effect.logWarning("could not record the branch upstream", { cause }).pipe(Effect.as(false)),
     ),
   );
 
@@ -7234,15 +7290,26 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           };
         }
       }
-      const remoteName = yield* resolvePushRemoteName(cwd, branch, goneUpstream?.remoteName);
+      // Without a merge ref the branch remote is where plain `git push` goes; with one it may be the base's.
+      const branchRemote =
+        mergeRef === null && configuredRemoteName !== "." ? configuredRemoteName : null;
+      const remoteName = yield* resolvePushRemoteName(
+        cwd,
+        branch,
+        branchRemote ?? goneUpstream?.remoteName,
+      );
       if (!remoteName) return null;
-      // A gone local upstream still gets the full local name, as below.
+      // A gone local upstream still gets the full local name, as below. So does the branch remote,
+      // or `fork/main` would land on the fork's `main`.
       const branchName =
         goneUpstream?.branchName ??
-        (configuredRemoteName === "." ? branch : resolvePublishBranchName(branch, remoteName));
+        (configuredRemoteName === "." || remoteName === branchRemote
+          ? branch
+          : resolvePublishBranchName(branch, remoteName));
       return {
         remoteName,
         branchName,
+        viaBranchRemote: remoteName === branchRemote,
         publishes: true,
         upstream: goneBaseUpstream,
         pushRemote: null,
@@ -7372,6 +7439,12 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       details.hasUpstream,
       details.upstreamRef,
     );
+    // The local ref can be stale when a branch was deleted or rewound elsewhere.
+    const refreshAndCheck = (remoteName: string, remoteBranch: string) =>
+      fetchRemoteTrackingBranch({ cwd, remoteName, remoteBranch }).pipe(
+        Effect.andThen(remoteRefContainsHead(cwd, `${remoteName}/${remoteBranch}`, source)),
+        Effect.orElseSucceed(() => false),
+      );
     if (hasNoLocalDelta && details.hasUpstream) {
       if (!destination?.pushRemote) {
         // A local upstream and a separate push URL both leave the publish destination unchecked.
@@ -7392,17 +7465,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       } else {
         const { pushRemote, branchName } = destination;
         const pushRemoteRef = `${pushRemote}/${branchName}`;
-        // The local ref can be stale when the branch was deleted or rewound elsewhere.
         const pushRemoteHasHead =
           (yield* pushesOnlyToFetchUrl(cwd, pushRemote)) &&
-          (yield* fetchRemoteTrackingBranch({
-            cwd,
-            remoteName: pushRemote,
-            remoteBranch: branchName,
-          }).pipe(
-            Effect.andThen(remoteRefContainsHead(cwd, pushRemoteRef, source)),
-            Effect.orElseSucceed(() => false),
-          ));
+          (yield* refreshAndCheck(pushRemote, branchName));
         if (pushRemoteHasHead) {
           return {
             status: "skipped_up_to_date" as const,
@@ -7425,19 +7490,24 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         }
 
         // The configured diff base can contain HEAD while the publish branch is still behind.
+        const { remoteName, branchName } = destination;
+        const remoteRef = `${remoteName}/${branchName}`;
         if (
-          (yield* remoteRefContainsHead(
-            cwd,
-            `${destination.remoteName}/${destination.branchName}`,
-            source,
-          )) &&
-          (yield* pushesOnlyToFetchUrl(cwd, destination.remoteName)) &&
-          !(yield* remoteBranchGone(cwd, destination.remoteName, destination.branchName))
+          (yield* remoteRefContainsHead(cwd, remoteRef, source)) &&
+          (yield* pushesOnlyToFetchUrl(cwd, remoteName))
         ) {
-          return {
-            status: "skipped_up_to_date" as const,
-            branch,
-          };
+          if (!destination.viaBranchRemote) {
+            if (!(yield* remoteBranchGone(cwd, remoteName, branchName))) {
+              return { status: "skipped_up_to_date" as const, branch };
+            }
+          } else if (yield* refreshAndCheck(remoteName, branchName)) {
+            return {
+              status: "skipped_up_to_date" as const,
+              branch,
+              upstreamBranch: remoteRef,
+              setUpstream: yield* recordPushedUpstream(cwd, branch, remoteName, branchName),
+            };
+          }
         }
       }
     }
@@ -7730,23 +7800,12 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             appendTruncationMarker: true,
           },
         ),
-        runGitStdoutWithOptions(
+        readContextPatch(
           "GitVcsDriver.readRangeContext.diffPatch",
           cwd,
-          [
-            ...commitDiff,
-            "--no-color",
-            "--submodule=short",
-            "--patch",
-            "--minimal",
-            "--end-of-options",
-            diffRange,
-          ],
-          {
-            maxOutputBytes: RANGE_DIFF_PATCH_MAX_OUTPUT_BYTES,
-            appendTruncationMarker: true,
-          },
-        ).pipe(Effect.map(collapseBinaryFormatPatches)),
+          ["--end-of-options", diffRange],
+          RANGE_DIFF_PATCH_MAX_OUTPUT_BYTES,
+        ),
       ],
       { concurrency: "unbounded" },
     );
@@ -8268,12 +8327,13 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
   });
 
   const readEmptyTreeHash = Effect.fn("readEmptyTreeHash")(function* (cwd: string) {
-    const stdout = yield* runGitStdout("GitVcsDriver.review.emptyTree", cwd, [
-      "hash-object",
-      "-t",
-      "tree",
-      (yield* HostProcess.Platform) === "win32" ? "NUL" : "/dev/null",
-    ]);
+    // Git for Windows resolves a NUL argument against the subfolder it runs in, so hash empty stdin.
+    const { stdout } = yield* executeGit(
+      "GitVcsDriver.review.emptyTree",
+      cwd,
+      ["hash-object", "-t", "tree", "--stdin"],
+      { stdin: "" },
+    );
     return stdout.trim();
   });
 
@@ -13587,6 +13647,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }),
     listLocalBranchNames,
     listWorktreePaths,
+    readBranchWorktree,
     findWorktreePath,
   });
 });
